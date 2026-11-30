@@ -14356,22 +14356,45 @@
   }
   function renderAdventPick() {
     const q = normalizeText($('#adventPickSearch').value);
-    const pool = pickType === 'deco'
-      ? [...state.decos.values()].filter((d) => d.kind === 'wall' || d.kind === 'floor')
-      : contestObjectPool(true);
-    const list = pool.filter((i) => !q || normalizeText(pickType === 'deco' ? i.name || '' : objectLabel(i)).includes(q)).slice(0, 60);
+    const label = (i) => (pickType === 'deco' ? i.name || 'Décor' : objectLabel(i));
+    const match = (i) => !q || normalizeText(label(i)).includes(q);
     const box = $('#adventPickList');
-    box.innerHTML = list.length ? '' : '<p class="muted">Aucun résultat.</p>';
-    for (const it of list) {
+    box.innerHTML = '';
+    const item = (it) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'advent-pick';
       b.innerHTML = '<img alt=""><span></span>';
       b.querySelector('img').src = it.url;
-      b.querySelector('span').textContent = pickType === 'deco' ? it.name || 'Décor' : objectLabel(it);
+      b.querySelector('span').textContent = label(it);
       b.addEventListener('click', () => { $('#adventPick').hidden = true; saveAdventGift(pickDay, { type: pickType, id: it.id }); });
-      box.appendChild(b);
+      return b;
+    };
+    const section = (title, list) => {
+      if (!list.length) return;
+      const h = document.createElement('h3');
+      h.className = 'advent-pick-group';
+      h.textContent = title;
+      box.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'advent-pick-grid';
+      list.forEach((it) => grid.appendChild(item(it)));
+      box.appendChild(grid);
+    };
+    if (pickType === 'deco') {
+      section('Papiers peints et sols', [...state.decos.values()].filter((d) => (d.kind === 'wall' || d.kind === 'floor') && match(d)).slice(0, 80));
+    } else {
+      // D'abord les objets de l'enveloppe « Calendrier de l'Avent » (même si elle n'est pas publiée), puis tous les autres.
+      const adventEnvs = state.envelopes.filter((e) => normalizeText(e.name || '').includes('avent'));
+      const ids = new Set();
+      for (const env of adventEnvs) {
+        const list = stickersOf(env.id).filter((i) => i.url && match(i));
+        list.forEach((i) => ids.add(i.id));
+        section(`🎄 Enveloppe « ${env.name || 'Calendrier de l\'Avent'} »${isLive(env) ? '' : ' (pas publiée)'}`, list);
+      }
+      section('Tous les autres objets', contestObjectPool(true).filter((i) => !ids.has(i.id) && match(i)).slice(0, 60));
     }
+    if (!box.children.length) box.innerHTML = '<p class="muted">Aucun résultat.</p>';
   }
   $('#adventPickSearch').addEventListener('input', renderAdventPick);
   $('#adventPickClose').addEventListener('click', () => { $('#adventPick').hidden = true; if (!screens.adventAdmin.hidden) renderAdventAdmin(); if (!$('#adventEdit').hidden) openAdventEdit(pickDay); });
