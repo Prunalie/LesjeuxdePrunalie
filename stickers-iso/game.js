@@ -3384,7 +3384,7 @@
       if (state.profile.lastDaily !== today()) {
         setTimeout(() => {
           if (document.querySelector('.modal:not([hidden])') || !$('#tourLayer').hidden) return;
-          if (libOn()) { if (!$('#screenHome').hidden && state.profile.lastDaily !== today()) $('#libOwlBtn').click(); } else openCarnet();
+          if (!libOn()) openCarnet(); // accueil « bibliothèque » : c'est la joueuse qui touche la chouette (rien ne s'ouvre tout seul)
         }, 1200);
       }
     }
@@ -3934,7 +3934,7 @@
     levels: { label: 'Étages', cost: 2, desc: 'Ajoute jusqu\'à 3 niveaux surélevés au fond de la pièce. Un escalier gratuit 🪜 t\'est envoyé par message.' },
   };
   const UNLOCK_ICONS = { garden: '🌳', size: '📐', decor: '🎨', levels: '🏢' };
-  const unlockCost = (key) => setting('unlock_' + key);
+  const unlockCost = () => 4; // options d'aménagement : 4 étoiles chacune (en attendant les sortilèges du grimoire)
   const isUnlocked = (key) => adminView() || !!(state.profile.unlocks && state.profile.unlocks[key]);
   // Le décor : l'administratrice peut tester comme un joueur (à débloquer avec des étoiles).
   const decorUnlocked = () => (adminView() && !decoAsPlayer) || !!(state.profile.unlocks && state.profile.unlocks.decor);
@@ -13189,7 +13189,9 @@
   // ils débloquent une option pour toujours. En vue administratrice, tout est déjà ouvert (la vue joueuse suit les règles).
   // profile.cristaux = éclats ; profile.sorts = { grow: nombre, paint, found, floor: true }.
   // ---------------------------------------------------------------------------
-  function grimoireOn() { return trialView(); }
+  // Le grimoire (et les éclats) n'est pas encore ouvert : un ruban « À venir » le ferme sur l'accueil.
+  // L'administratrice, en vue admin, peut encore l'ouvrir pour le préparer.
+  function grimoireOn() { return adminView(); }
   let cristauxPending = 0;
   function addCristaux(n) {
     n = Math.max(0, Math.round(Number(n) || 0));
@@ -13532,7 +13534,7 @@
   function libGo(tileId) { const t = $(tileId); if (t) t.click(); }
   $('#libPotions').addEventListener('click', () => (potionsOn() ? openPotions() : null));
   $('#libGrimObj').addEventListener('click', () => libGo('#homeCollection'));
-  $('#libGrimSorts').addEventListener('click', () => openGrimoire('home'));
+  $('#libGrimSorts').addEventListener('click', () => { if (grimoireOn()) openGrimoire('home'); else toast('📖 Le grimoire des sortilèges arrive bientôt ✨'); });
   $('#libMaison').addEventListener('click', () => { if (maisonOn()) openMaison(); else toast('Ma grande maison arrive bientôt ✨'); });
   $('#libRooms').addEventListener('click', () => libGo('#homeRooms'));
   $('#libShop').addEventListener('click', () => libGo('#homeShop'));
@@ -13584,7 +13586,7 @@
     ['#libOwlBtn', 'La bourse du matin', 'Chaque matin, la chouette t’apporte une bourse. Touche-la pour récolter tes pièces du jour.'],
     ['#libPotions', 'La salle des potions', 'Fais tes actions du jour pour remplir ta potion. Avec 7 potions, le chaudron te donne un objet que tu n’as pas encore.'],
     ['#libGrimObj', 'Le grimoire des objets', 'Tous les stickers que tu as collectionnés, rangés par thèmes et par collections.'],
-    ['#libGrimSorts', 'Le grimoire des sortilèges', 'Tes sortilèges et tes éclats de cristal.'],
+    ['#libGrimSorts', 'Le grimoire des sortilèges', grimoireOn() ? 'Tes sortilèges et tes éclats de cristal.' : 'Bientôt : tes sortilèges et tes éclats de cristal, pour faire grandir ton manoir.'],
     ['#libMaison', 'Ma grande maison', maisonOn() ? 'Ta grande maison sur plusieurs étages, à construire et à décorer.' : 'Bientôt : une grande maison sur plusieurs étages à décorer.'],
     ['#libRooms', 'Mes pièces', 'Tes pièces à décorer avec tous les objets que tu as obtenus.'],
     ['#libShop', 'La boutique', 'Dépense tes pièces et tes étoiles : enveloppes du jour et papiers peints.'],
@@ -14231,6 +14233,7 @@
     el.addEventListener('pointermove', (e) => {
       if (sx === null) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 8) return; // on attend un vrai geste avant de décider
       if (!moved && Math.abs(dy) > Math.abs(dx)) { sx = null; return; }
       if (Math.abs(dx) > 10) moved = true;
       if (moved && Math.sign(dx) === dir) el.style.transform = `translateX(${dx * 0.6}px)`;
