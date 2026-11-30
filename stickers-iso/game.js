@@ -14356,7 +14356,7 @@
   }
   function renderAdventPick() {
     const q = normalizeText($('#adventPickSearch').value);
-    const label = (i) => (pickType === 'deco' ? i.name || 'Décor' : objectLabel(i));
+    const label = (i) => (pickType === 'deco' ? `${i.adminOnly ? '🔒 ' : ''}${i.name || 'Décor'}` : objectLabel(i));
     const match = (i) => !q || normalizeText(label(i)).includes(q);
     const box = $('#adventPickList');
     box.innerHTML = '';
@@ -14382,7 +14382,12 @@
       box.appendChild(grid);
     };
     if (pickType === 'deco') {
-      section('Papiers peints et sols', [...state.decos.values()].filter((d) => (d.kind === 'wall' || d.kind === 'floor') && match(d)).slice(0, 80));
+      // D'abord ceux de la collection « Calendrier de l'Avent » (même privés 🔒 / pas en vente), puis tous les autres.
+      const all = [...state.decos.values()].filter((d) => (d.kind === 'wall' || d.kind === 'floor') && match(d)).sort(decoByName);
+      const isAdvent = (d) => normalizeText(d.collection || '').includes('avent');
+      const mine = all.filter(isAdvent);
+      if (mine.length) section(`🎄 Collection « ${mine[0].collection} »`, mine);
+      section(mine.length ? 'Tous les autres papiers peints et sols' : 'Papiers peints et sols', all.filter((d) => !isAdvent(d)).slice(0, 80));
     } else {
       // D'abord les objets de l'enveloppe « Calendrier de l'Avent » (même si elle n'est pas publiée), puis tous les autres.
       const adventEnvs = state.envelopes.filter((e) => normalizeText(e.name || '').includes('avent'));
