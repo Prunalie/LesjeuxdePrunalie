@@ -14066,6 +14066,25 @@
     big.innerHTML = `<img class="ev-holly l" src="manoir/evenements/houx.svg" alt=""><span class="ev-big-plate">✦ 25 ✦</span><img class="ev-holly r" src="manoir/evenements/houx.svg" alt="">${st25 === 'open' ? '<span class="ev-big-check">✓</span>' : ''}${st25 === 'missed' ? `<span class="ev-big-price">${price} 🪙</span>` : ''}`;
     big.setAttribute('aria-label', drawerLabel(25, st25, price));
     big.onclick = () => drawerTap(25, big);
+    // Vue administratrice : un bouton pour passer en mode « choisir les cadeaux » ; chaque tiroir montre alors son cadeau.
+    const eb = $('#evEditBtn');
+    eb.hidden = !adminView();
+    if (!adminView()) adventEditMode = false;
+    eb.textContent = adventEditMode ? '✓ Terminer les réglages' : '✏️ Choisir les cadeaux';
+    eb.classList.toggle('on', adventEditMode);
+    $('#evCab').classList.toggle('editing', adventEditMode);
+    if (adventEditMode) {
+      for (const el of [...grid.children, big]) {
+        const day = el === big ? 25 : Number(el.dataset.day);
+        const g = adventGifts()[day];
+        const tag = document.createElement('span');
+        tag.className = 'ev-edit-tag' + (g ? '' : ' unset');
+        tag.innerHTML = g ? `<img src="${escXml(giftInfo(g).url)}" alt="">` : '?';
+        tag.title = g ? giftInfo(g).name : `Pas encore choisi (${setting('adventDefault')} pièces)`;
+        el.appendChild(tag);
+        el.setAttribute('aria-label', `${adventDateLabel(day)} : ${g ? giftInfo(g).name : 'cadeau pas encore choisi'} — toucher pour changer`);
+      }
+    }
     fitEvents();
   }
   function drawerLabel(day, st, price) {
@@ -14098,6 +14117,7 @@
   window.addEventListener('resize', () => fitEvents());
   function evSay(msg) { $('#evStatus').textContent = msg; toast(msg); }
   function drawerTap(day, el) {
+    if (adventEditMode && adminView()) { openAdventEdit(day); return; }
     const st = drawerState(day);
     if (st === 'future') {
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -14191,6 +14211,7 @@
   $('#evGift').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGift(); });
   // Onglets et balayage entre l'accueil et les évènements (flèches du clavier aussi).
   $('#libToEvents').addEventListener('click', openEvents);
+  $('#evEditBtn').addEventListener('click', () => { adventEditMode = !adventEditMode; renderEvents(); });
   $('#evToHome').addEventListener('click', () => goHome());
   $('#eventsBack').addEventListener('click', () => goHome());
   function renderHomeLibTab() {
@@ -14250,8 +14271,24 @@
     if (g) all[day] = g; else delete all[day];
     state.settings.adventGifts = all;
     await saveSettings();
-    renderAdventAdmin();
+    if (!screens.adventAdmin.hidden) renderAdventAdmin();
+    if (!$('#adventEdit').hidden) openAdventEdit(day);
+    if (!screens.events.hidden) renderEvents();
   }
+  // Cabinet en mode « choisir les cadeaux » (vue administratrice) : toucher un tiroir ouvre son réglage.
+  let adventEditMode = false;
+  function openAdventEdit(day) {
+    const box = $('#adventEditBody');
+    box.innerHTML = '';
+    const ol = document.createElement('ol');
+    ol.className = 'advent-list';
+    ol.appendChild(adventRow(day));
+    box.appendChild(ol);
+    $('#adventEditTitle').textContent = `Cadeau du ${adventDateLabel(day)}`;
+    $('#adventEdit').hidden = false;
+  }
+  $('#adventEditClose').addEventListener('click', () => { $('#adventEdit').hidden = true; });
+  $('#adventEdit').addEventListener('click', (e) => { if (e.target.id === 'adventEdit') $('#adventEdit').hidden = true; });
   function renderAdventAdmin() {
     // Outils de test
     const test = $('#adventTest');
@@ -14273,7 +14310,10 @@
     // Les 25 jours
     const ol = $('#adventList');
     ol.innerHTML = '';
-    for (let day = 1; day <= 25; day++) {
+    for (let day = 1; day <= 25; day++) ol.appendChild(adventRow(day));
+  }
+  // Une ligne de réglage : le cadeau d'un jour (dans l'écran admin et dans la fenêtre du cabinet).
+  function adventRow(day) {
       const g = adventGifts()[day] || null;
       const li = document.createElement('li');
       li.className = 'advent-row' + (g ? '' : ' empty');
@@ -14303,8 +14343,7 @@
         b.addEventListener('click', () => openAdventPick(day, g.type));
         val.appendChild(b);
       }
-      ol.appendChild(li);
-    }
+      return li;
   }
   let pickDay = 0, pickType = 'sticker';
   function openAdventPick(day, type) {
@@ -14335,7 +14374,7 @@
     }
   }
   $('#adventPickSearch').addEventListener('input', renderAdventPick);
-  $('#adventPickClose').addEventListener('click', () => { $('#adventPick').hidden = true; renderAdventAdmin(); });
+  $('#adventPickClose').addEventListener('click', () => { $('#adventPick').hidden = true; if (!screens.adventAdmin.hidden) renderAdventAdmin(); if (!$('#adventEdit').hidden) openAdventEdit(pickDay); });
 
   init();
 })();

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202611301000">
+  <link rel="stylesheet" href="style.css?v=202611301110">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -896,6 +896,7 @@
         <div><p class="ev-kicker">Évènements · Décembre</p><h2>Le cabinet de l'Avent</h2></div>
         <p id="evCount" class="ev-count"></p>
       </div>
+      <button id="evEditBtn" class="ev-edit-btn" type="button" hidden></button>
       <div id="evCab" class="ev-cab">
         <img class="ev-garland" src="manoir/evenements/guirlande-sapin.svg" alt="">
         <div id="evGrid" class="ev-grid"></div>
@@ -938,6 +939,13 @@
       <p>Tu n'es pas passée ce jour-là. Tu peux encore ouvrir ce tiroir en payant le serrurier.</p>
       <p id="evPayMsg" class="ev-pay-msg" role="status"></p>
       <div class="modal-actions"><button id="evPayLater" class="btn" type="button">Plus tard</button><button id="evPayOk" class="btn btn-primary" type="button"></button></div>
+    </div>
+  </div>
+
+  <div id="adventEdit" class="modal" hidden>
+    <div class="modal-box advent-edit-box" role="dialog" aria-modal="true" aria-labelledby="adventEditTitle">
+      <div class="modal-head"><h2 id="adventEditTitle" class="modal-title">Cadeau</h2><button id="adventEditClose" class="modal-x" type="button" aria-label="Fermer">✕</button></div>
+      <div id="adventEditBody"></div>
     </div>
   </div>
 
@@ -1636,7 +1644,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202611301000"></script>
-  <script src="game.js?v=202611301000"></script>
+  <script src="firebase-config.js?v=202611301110"></script>
+  <script src="game.js?v=202611301110"></script>
 </body>
 </html>
