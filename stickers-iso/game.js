@@ -1057,7 +1057,8 @@
   const decoPrice = (d) => setting(d.kind === 'floor' ? 'decoPriceFloor' : 'decoPriceWall');
   function addDeco(rec) {
     if (!rec.data) return;
-    if ((rec.adminOnly || rec.kind === 'halfwall' || rec.kind === 'post') && !state.isAdmin) return; // décor privé : les joueurs ne le voient pas
+    if ((rec.kind === 'halfwall' || rec.kind === 'post') && !state.isAdmin) return; // pas encore pour les joueuses
+    // Un décor privé reste en mémoire : la joueuse ne le voit que si elle l'a reçu (ex. cadeau du calendrier de l'Avent).
     state.decos.set(rec.id, { ...rec, url: rec.data });
   }
 
@@ -5357,7 +5358,7 @@
   const decoOwned = (id) => (state.isAdmin && !decoAsPlayer) || isGrass(state.decos.get(id)) || !!(state.profile && state.profile.decos && state.profile.decos[id]);
   const decoByName = (a, b) => (a.collection || '').localeCompare(b.collection || '', 'fr') || (a.name || '').localeCompare(b.name || '', 'fr');
   // Les décors privés (🔒) ne sont ni en vente ni chez les joueurs : l'administratrice les pose gratuitement.
-  const decoList = (kind, forShop = false) => [...state.decos.values()].filter((d) => d.kind === kind && !(forShop && isGrass(d)) && ((!d.adminOnly && d.kind !== 'halfwall' && d.kind !== 'post') || (!forShop && state.isAdmin && !decoAsPlayer))).sort(decoByName);
+  const decoList = (kind, forShop = false) => [...state.decos.values()].filter((d) => d.kind === kind && !(forShop && isGrass(d)) && ((d.kind !== 'halfwall' && d.kind !== 'post' && (!d.adminOnly || (!forShop && !!(state.profile && state.profile.decos && state.profile.decos[d.id])))) || (!forShop && state.isAdmin && !decoAsPlayer))).sort(decoByName);
   // Aperçu à plat : la largeur de la vignette représente 4 carreaux de pièce, donc un motif de « taille 2 »
   // y apparaît deux fois, un motif de « taille 1 » quatre fois (au plus un motif entier si la taille est grande).
   const decoBgSize = (d) => `${Math.min(100, Math.max(8, ((Number(d.size) || 2) / 4) * 100))}% auto`;
@@ -13977,8 +13978,11 @@
   // Les cadeaux se règlent dans le menu admin (settings.adventGifts = { '1': { type, n | id } }), au fur et à mesure ;
   // un jour sans cadeau choisi donne le cadeau par défaut. La joueuse : profile.advent = { year, opened: { jour: date } }.
   // ---------------------------------------------------------------------------
-  const eventsOn = () => libOn();
-  const ADVENT_TYPES = [['points', '🪙 Pièces'], ['stars', '🌟 Étoiles'], ['cristaux', '🔮 Éclats de cristal'], ['sticker', '🧸 Un objet (sticker)'], ['deco', '🖼️ Un papier peint ou sol'], ['potion', '🧪 Une potion']];
+  // Ouvert à toutes les joueuses pendant le mois de décembre (heure de Paris) ; l'administratrice le voit toujours.
+  const adventSeason = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', month: '2-digit' }).format(new Date()) === '12';
+  const eventsOn = () => !!state.isAdmin || adventSeason();
+  // (Potions et éclats de cristal ne sont pas encore ouverts aux joueuses : pas proposés en cadeau.)
+  const ADVENT_TYPES = [['points', '🪙 Pièces'], ['stars', '🌟 Étoiles'], ['sticker', '🧸 Un objet (sticker)'], ['deco', '🖼️ Un papier peint ou sol']];
   const adventGifts = () => (state.settings && state.settings.adventGifts) || {};
   // Jour de décembre à Paris (0 avant le 1er, 26 après Noël). L'administratrice peut simuler un jour pour tester.
   function adventToday() {
@@ -13997,7 +14001,7 @@
   }
   function giftOf(day) {
     const g = adventGifts()[day];
-    if (g && g.type) return g;
+    if (g && ADVENT_TYPES.some(([t]) => t === g.type)) return g;
     return { type: 'points', n: setting('adventDefault'), byDefault: true };
   }
   function giftInfo(g) {
@@ -14016,7 +14020,7 @@
     if (g.type === 'points') p.points = (p.points || 0) + n;
     else if (g.type === 'stars') p.stars = (p.stars || 0) + n;
     else if (g.type === 'cristaux') addCristaux(n);
-    else if (g.type === 'sticker' && state.images.get(g.id)) p.inventory[g.id] = (p.inventory[g.id] || 0) + 1;
+    else if (g.type === 'sticker' && g.id) p.inventory[g.id] = (p.inventory[g.id] || 0) + 1;
     else if (g.type === 'deco' && g.id) p.decos = { ...(p.decos || {}), [g.id]: true };
     else if (g.type === 'potion') { const d = potionsData(); if (d.shelf.length < PO_MAX) d.shelf.push({ c: (d.shelf.length % PO_MAX) + 1, day: today() }); else addCristaux(1); }
   }
@@ -14047,9 +14051,18 @@
     return 'future';
   }
   const adventDateLabel = (day) => `${day === 1 ? '1er' : day} décembre`;
+  // Les cadeaux viennent souvent d'une enveloppe pas en vente (ou d'un décor privé) : la joueuse n'a pas leur image.
+  // On va chercher ceux des jours déjà passés (pas ceux à venir : la surprise reste entière).
+  async function adventLoadGifts() {
+    const { day: D } = adventToday();
+    const gifts = Object.entries(adventGifts()).filter(([d]) => state.isAdmin || Number(d) <= D).map(([, g]) => g);
+    if (gifts.some((g) => g.type === 'deco' && g.id && !state.decos.has(g.id))) await ensureDecos().catch(() => {});
+    const ids = gifts.filter((g) => g.type === 'sticker' && g.id && !state.images.has(g.id)).map((g) => g.id);
+    if (ids.length) (await cloudDb.listImagesByIds(ids).catch(() => [])).forEach((r) => { if (r.data) addImageToLibrary(r); });
+  }
   async function openEvents() {
     if (!eventsOn()) return;
-    await loadDrawers();
+    await Promise.all([loadDrawers(), adventLoadGifts().catch(() => {})]);
     showScreen('events');
     window.scrollTo(0, 0);
     renderEvents();
@@ -14213,16 +14226,20 @@
   $('#evGift').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGift(); });
   // Onglets et balayage entre l'accueil et les évènements (flèches du clavier aussi).
   $('#libToEvents').addEventListener('click', openEvents);
+  $('#homeAvent').addEventListener('click', openEvents);
   $('#evEditBtn').addEventListener('click', () => { adventEditMode = !adventEditMode; renderEvents(); });
   $('#evToHome').addEventListener('click', () => goHome());
   $('#eventsBack').addEventListener('click', () => goHome());
   function renderHomeLibTab() {
-    const tab = $('#libToEvents');
-    tab.hidden = !eventsOn();
+    const tab = $('#libToEvents'), tile = $('#homeAvent');
+    tab.hidden = !eventsOn() || !libOn(); // accueil habituel : la tuile suffit (l'onglet chevaucherait les tuiles)
+    tile.hidden = !eventsOn();
     if (!eventsOn()) return;
     const { day: D } = adventToday();
     const todo = D >= 1 && D <= 25 && state.profile && !adventState().opened[D];
     showFee(tab, todo, 'Le tiroir du jour t\'attend');
+    showFee(tile, todo, 'Le tiroir du jour t\'attend');
+    $('#homeAventSub').textContent = D < 1 ? 'Ouverture le 1er décembre' : D > 25 ? 'Joyeux Noël !' : todo ? `Le tiroir du ${adventDateLabel(D)} t'attend` : 'Reviens demain pour le tiroir suivant';
   }
   function swipeNav(el, dir, go) {
     let sx = null, sy = null, moved = false;
@@ -14251,7 +14268,7 @@
     el.addEventListener('pointercancel', () => { sx = null; el.style.transform = ''; });
     el.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
-  swipeNav($('#screenHome'), -1, () => { if (libOn() && $('#tourLayer').hidden) openEvents(); });
+  swipeNav($('#screenHome'), -1, () => { if ($('#tourLayer').hidden) openEvents(); });
   swipeNav($('#screenEvents'), 1, () => goHome());
   window.addEventListener('keydown', (e) => {
     if (!eventsOn() || document.querySelector('.modal:not([hidden])') || !$('#evGift').hidden || !$('#tourLayer').hidden) return;

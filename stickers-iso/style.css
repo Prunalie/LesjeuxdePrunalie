@@ -3684,7 +3684,7 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 
 /* ---------- Évènements : le cabinet de l'Avent (essai administratrice) ---------- */
 .screen-events { position: relative; background: radial-gradient(circle at 50% 15%, #3A2358, #170C28 70%); color: #F7E9C4; overflow-x: hidden; }
-.screen-events, .home-lib-mode { touch-action: pan-y; }
+.screen-events, .home-lib-mode, .screen-home { touch-action: pan-y; }
 .ev-body { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 6px 14px 10px; font-family: 'Cormorant Garamond', Georgia, serif; }
 .ev-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 6px; }
 .ev-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #E6B85C; }
