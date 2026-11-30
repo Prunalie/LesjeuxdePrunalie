@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202611281800">
+  <link rel="stylesheet" href="style.css?v=202611301000">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -65,6 +65,7 @@
         </button>
       </div>
     </header>
+    <button id="libToEvents" class="ev-tab ev-tab-right" type="button" hidden aria-label="Aller aux évènements"><span aria-hidden="true">🎁 ›</span></button>
     <div class="rooms-body home-body">
       <nav class="home-main" aria-label="Menu principal">
         <div class="mn-greet"><p class="home-greeting" aria-hidden="true">Bonjour <span id="playerName2" class="home-name"></span></p><span class="points-pill mn-only mn-greet-pill"></span><button type="button" id="libGuide" class="lib-guide" hidden aria-label="Visite guidée : la luciole te présente chaque menu"><span id="libGuideFee" class="lib-guide-fee" aria-hidden="true"></span><span class="lib-guide-q" aria-hidden="true">?</span></button></div>
@@ -186,6 +187,10 @@
             <button id="homeAdminContest" class="mini home-card admin-card">
               <span class="tile-icon" style="background:#FFF3CC"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5 H23 V13 A7 7 0 0 1 9 13 Z" fill="#FFC84A" stroke="#5A3E3A" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 8 H4 C4 14 6 16 9 16 M23 8 H28 C28 14 26 16 23 16" fill="none" stroke="#5A3E3A" stroke-width="2.4" stroke-linecap="round"/><rect x="14.5" y="19" width="3" height="5" fill="#5A3E3A"/><rect x="10" y="24" width="12" height="5" rx="1.5" fill="#B07AD8" stroke="#5A3E3A" stroke-width="2.4"/></svg></span>
               <span class="small-text"><span class="card-title">Concours</span><span class="card-sub">Thèmes et résultats en direct</span></span>
+            </button>
+            <button id="homeAdvent" class="mini home-card admin-card" hidden>
+              <span class="tile-icon" style="background:#FBE3E3"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="15" rx="1.5" fill="#9E3346" stroke="#5A3E3A" stroke-width="2.2"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#9E3346" stroke="#5A3E3A" stroke-width="2.2"/><path d="M16 9 V28" stroke="#E6B85C" stroke-width="3"/><path d="M16 9 C10 2 5 6 9 9 Z M16 9 C22 2 27 6 23 9Z" fill="#E6B85C" stroke="#5A3E3A" stroke-width="1.5"/></svg></span>
+              <span class="small-text"><span class="card-title">Calendrier de l'Avent</span><span class="card-sub">Les 25 cadeaux</span></span>
             </button>
             <button id="homeAdminCouncil" class="mini home-card admin-card">
               <span class="tile-icon" style="background:#F3E6FF"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="12" width="20" height="15" rx="2.5" fill="#B58AD6" stroke="#5A3E3A" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 12 V7 H21 V12" fill="#FBEFD2" stroke="#5A3E3A" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 17 H20" stroke="#5A3E3A" stroke-width="2.4" stroke-linecap="round"/></svg></span>
@@ -875,6 +880,75 @@
     </div>
   </section>
 
+  <!-- Évènements (essai administratrice) : le cabinet de l'Avent, à droite de l'accueil -->
+  <section id="screenEvents" class="screen screen-events" hidden>
+    <header class="topbar">
+      <div class="room-title">
+        <button id="eventsBack" class="btn btn-ghost" title="Retour à l'accueil">←<span class="label-long">&nbsp;Accueil</span></button>
+        <h1>Évènements</h1>
+      </div>
+      <div class="topbar-actions"><span class="points-pill"></span></div>
+    </header>
+    <div class="ev-snow" aria-hidden="true"></div>
+    <div class="ev-body">
+      <div class="ev-dots" aria-hidden="true"><i></i><i class="on"></i></div>
+      <div class="ev-head">
+        <div><p class="ev-kicker">Évènements · Décembre</p><h2>Le cabinet de l'Avent</h2></div>
+        <p id="evCount" class="ev-count"></p>
+      </div>
+      <div id="evCab" class="ev-cab">
+        <img class="ev-garland" src="manoir/evenements/guirlande-sapin.svg" alt="">
+        <div id="evGrid" class="ev-grid"></div>
+        <button id="evBig" class="ev-big" type="button"></button>
+      </div>
+      <p id="evFoot" class="ev-foot">Un tiroir s'ouvre chaque jour jusqu'au 25 décembre.</p>
+    </div>
+    <button id="evToHome" class="ev-tab ev-tab-left" type="button" aria-label="Revenir à l'accueil"><span aria-hidden="true">‹ 🏠</span></button>
+    <p id="evStatus" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="evGift" class="ev-gift" hidden role="dialog" aria-modal="true" aria-labelledby="evGiftName">
+      <div class="ev-rays" aria-hidden="true"></div>
+      <div id="evPackage" class="ev-package" aria-hidden="true"></div>
+      <div class="ev-medal" aria-hidden="true"><div id="evMedalImg" class="ev-medal-img"></div></div>
+      <p class="ev-gift-kicker" id="evGiftKicker"></p>
+      <h2 id="evGiftName"></h2>
+      <p id="evGiftText" class="ev-gift-text"></p>
+      <button id="evGiftOk" class="ev-gift-ok" type="button">Merci !</button>
+    </div>
+  </section>
+
+  <!-- Calendrier de l'Avent : réglages de l'administratrice (les 25 cadeaux) -->
+  <section id="screenAdventAdmin" class="screen" hidden>
+    <header class="topbar">
+      <div class="room-title">
+        <button id="adventAdminBack" class="btn btn-ghost" title="Menu principal">←<span class="label-long">&nbsp;Menu</span></button>
+        <h1>Calendrier de l'Avent 🎄</h1>
+      </div>
+    </header>
+    <div class="rooms-body advent-admin">
+      <p class="muted">Choisis le cadeau de chaque tiroir. Les jours sans cadeau choisi donnent le cadeau par défaut. Tu peux les remplir au fur et à mesure.</p>
+      <div id="adventTest" class="advent-test"></div>
+      <ol id="adventList" class="advent-list"></ol>
+    </div>
+  </section>
+
+  <div id="evPay" class="modal" hidden>
+    <div class="modal-box ev-pay-box" role="dialog" aria-modal="true" aria-labelledby="evPayTitle">
+      <p class="ev-pay-kicker">Tiroir manqué</p>
+      <h2 id="evPayTitle"></h2>
+      <p>Tu n'es pas passée ce jour-là. Tu peux encore ouvrir ce tiroir en payant le serrurier.</p>
+      <p id="evPayMsg" class="ev-pay-msg" role="status"></p>
+      <div class="modal-actions"><button id="evPayLater" class="btn" type="button">Plus tard</button><button id="evPayOk" class="btn btn-primary" type="button"></button></div>
+    </div>
+  </div>
+
+  <div id="adventPick" class="modal" hidden>
+    <div class="modal-box advent-pick-box" role="dialog" aria-modal="true" aria-labelledby="adventPickTitle">
+      <div class="modal-head"><h2 id="adventPickTitle" class="modal-title">Choisir</h2><button id="adventPickClose" class="modal-x" type="button" aria-label="Fermer">✕</button></div>
+      <input id="adventPickSearch" class="field" type="search" placeholder="Chercher par nom…">
+      <div id="adventPickList" class="advent-pick-list"></div>
+    </div>
+  </div>
+
   <!-- Grimoire des sortilèges (essai) : les éclats de cristal et les sortilèges du manoir -->
   <section id="screenGrimoire" class="screen screen-grimoire" hidden>
     <header class="topbar">
@@ -1562,7 +1636,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202611281800"></script>
-  <script src="game.js?v=202611281800"></script>
+  <script src="firebase-config.js?v=202611301000"></script>
+  <script src="game.js?v=202611301000"></script>
 </body>
 </html>

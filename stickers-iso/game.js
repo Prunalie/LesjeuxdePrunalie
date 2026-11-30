@@ -95,6 +95,8 @@
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_decor', label: '🎨 Décor (papiers peints et sols)', unit: '🌟', def: () => 2, max: 100, step: 1 },
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_levels', label: '🏢 Étages', unit: '🌟', def: () => 2, max: 100, step: 1 },
     { group: 'Accueil « grande bibliothèque » (essai)', key: 'libRibbon', label: 'Ma grande maison à venir : 1 = ruban « À venir » sur la boule à neige et sortilèges de la maison bloqués ; 0 = maison ouverte', unit: '', def: () => 1, min: 0, max: 1, step: 1 },
+    { hidden: true, group: 'Calendrier de l\'Avent', key: 'adventCatchUp', label: 'Prix du rattrapage d\'un tiroir manqué', unit: '🪙', def: () => 100, max: 100000, step: 10 },
+    { hidden: true, group: 'Calendrier de l\'Avent', key: 'adventDefault', label: 'Cadeau par défaut', unit: '🪙', def: () => 150, max: 100000, step: 10 },
     { group: 'Salle des potions (essai)', key: 'potionPoisonPrice', label: 'Prix de rachat d\'une potion empoisonnée', unit: '🪙', def: () => 10, max: 100000, step: 5 },
     { group: 'Salle des potions (essai)', key: 'potionCristaux', label: 'Éclats de cristal en plus quand on verse les 7 potions', unit: '🔮', def: () => 3, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalCarnet', label: 'Éclats pour un Carnet du jour complet', unit: '🔮', def: () => 1, max: 1000, step: 1 },
@@ -3014,6 +3016,8 @@
     house: $('#screenHouse'),
     grimoire: $('#screenGrimoire'),
     potions: $('#screenPotions'),
+    events: $('#screenEvents'),
+    adventAdmin: $('#screenAdventAdmin'),
     settings: $('#screenSettings'),
     adminContest: $('#screenAdminContest'),
     adminCouncil: $('#screenAdminCouncil'),
@@ -3425,7 +3429,7 @@
     try {
       const fresh = await db.getPlayer(playerDocId(state.player.key));
       if (!fresh) return;
-      for (const k of ['points', 'inventory', 'stars', 'stamps', 'unlocks', 'savedColors', 'contestChecked', 'contestWins', 'newsSeen', 'lastDaily', 'voteRewardDay', 'carnetLast', 'carnetStreak', 'themeVoteDay', 'joinRewardDay', 'contestCount', 'contestMilestones', 'stairsGift', 'decos', 'decoSeen', 'tourSeen', 'potions', 'carnetTest', 'house', 'maison', 'cristaux', 'sorts', 'cristalMilestones', 'nightPlayer']) {
+      for (const k of ['points', 'inventory', 'stars', 'stamps', 'unlocks', 'savedColors', 'contestChecked', 'contestWins', 'newsSeen', 'lastDaily', 'voteRewardDay', 'carnetLast', 'carnetStreak', 'themeVoteDay', 'joinRewardDay', 'contestCount', 'contestMilestones', 'stairsGift', 'decos', 'decoSeen', 'tourSeen', 'potions', 'carnetTest', 'advent', 'house', 'maison', 'cristaux', 'sorts', 'cristalMilestones', 'nightPlayer']) {
         if (fresh[k] !== undefined) state.profile[k] = fresh[k];
       }
       state.profile.inventory = state.profile.inventory || {};
@@ -6343,6 +6347,7 @@
     // L'administratrice a une seule entrée : « Ma maison » (pièces placées + brouillons).
     $('#homeMaison').hidden = !trialView();
     $('#homeGrimoire').hidden = !grimoireOn();
+    $('#homeAdvent').hidden = !(state.isAdmin && trialView());
     renderHomeLib();
     if (grimoireOn()) $('#homeGrimoireSub').textContent = `${state.profile.cristaux || 0} éclat${(state.profile.cristaux || 0) > 1 ? 's' : ''} de cristal 🔮`;
     $('#homeRooms .card-title').textContent = houseOn() ? 'Ma maison' : 'Mes pièces';
@@ -12628,6 +12633,8 @@
     else if (place.screen === 'coffre') openCoffre();
     else if (place.screen === 'players') openPlayers();
     else if (place.screen === 'grimoire') openGrimoire();
+    else if (place.screen === 'events') openEvents();
+    else if (place.screen === 'adventAdmin') openAdventAdmin();
   }
 
   // ---------------------------------------------------------------------------
@@ -13481,6 +13488,7 @@
     $('#homeLib').hidden = !on;
     $('#libGuide').hidden = !on;
     $('#screenHome').classList.toggle('home-lib-mode', on);
+    renderHomeLibTab();
     if (!on) return;
     potionsCheckBreak();
     tourMaybeAuto();
@@ -13960,6 +13968,374 @@
     btn('☠️ Simuler une série perdue', () => { const d = potionsData(); delete d.brokeFor; p.carnetLast = shiftDay(today(), -3); const n = potionsCheckBreak(); delete potionsData().poisonNew; toast(n ? `${n} potion${n > 1 ? 's' : ''} empoisonnée${n > 1 ? 's' : ''} (test).` : 'Aucune bonne potion à empoisonner.'); if (n) setTimeout(openPoison, 400); });
     btn('↺ Tout recommencer', () => { p.potions = { shelf: [] }; p.lastDaily = shiftDay(today(), -1); p.carnetLast = shiftDay(today(), -1); delete p.carnetTest; toast('Tout est remis à zéro : chouette, potion du jour et étagère (la série d\'hier est gardée).'); });
   }
+
+  // ---------------------------------------------------------------------------
+  // Évènements (essai administratrice) : la page à droite de l'accueil, avec le cabinet de l'Avent.
+  // 25 tiroirs, un cadeau par jour du 1er au 25 décembre (date de Paris). Un tiroir manqué se rattrape en payant.
+  // Les cadeaux se règlent dans le menu admin (settings.adventGifts = { '1': { type, n | id } }), au fur et à mesure ;
+  // un jour sans cadeau choisi donne le cadeau par défaut. La joueuse : profile.advent = { year, opened: { jour: date } }.
+  // ---------------------------------------------------------------------------
+  const eventsOn = () => libOn();
+  const ADVENT_TYPES = [['points', '🪙 Pièces'], ['stars', '🌟 Étoiles'], ['cristaux', '🔮 Éclats de cristal'], ['sticker', '🧸 Un objet (sticker)'], ['deco', '🖼️ Un papier peint ou sol'], ['potion', '🧪 Une potion']];
+  const adventGifts = () => (state.settings && state.settings.adventGifts) || {};
+  // Jour de décembre à Paris (0 avant le 1er, 26 après Noël). L'administratrice peut simuler un jour pour tester.
+  function adventToday() {
+    let sim = null;
+    try { sim = sessionStorage.getItem('ma-petite-piece:avent-jour'); } catch (e) { /* rien */ }
+    if (state.isAdmin && sim) return { year: Number(sim.split(':')[0]), day: Number(sim.split(':')[1]) };
+    const [y, m, d] = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+    if (m === 12) return { year: y, day: Math.min(d, 26) };
+    return { year: m === 11 ? y : y - 1, day: m === 11 ? 0 : 26 };
+  }
+  function adventState() {
+    const p = state.profile;
+    const { year } = adventToday();
+    if (!p.advent || p.advent.year !== year) p.advent = { year, opened: {} };
+    return p.advent;
+  }
+  function giftOf(day) {
+    const g = adventGifts()[day];
+    if (g && g.type) return g;
+    return { type: 'points', n: setting('adventDefault'), byDefault: true };
+  }
+  function giftInfo(g) {
+    const img = g.type === 'sticker' ? state.images.get(g.id) : g.type === 'deco' ? state.decos.get(g.id) : null;
+    const n = Number(g.n) || 0;
+    const name = {
+      points: `${n} pièces`, stars: `${n} étoile${n > 1 ? 's' : ''}`, cristaux: `${n} éclat${n > 1 ? 's' : ''} de cristal`,
+      sticker: img ? objectLabel(img) : 'Un objet surprise', deco: img ? (img.name || 'Un décor') : 'Un décor surprise', potion: 'Une potion bonus',
+    }[g.type] || 'Un cadeau surprise';
+    const icon = { points: 'cadeau-pieces', stars: 'cadeau-etoiles', cristaux: 'cadeau-surprise', sticker: 'cadeau-sticker', deco: 'cadeau-papier-peint', potion: 'cadeau-potion' }[g.type] || 'cadeau-surprise';
+    return { name, url: img ? img.url : `manoir/evenements/${icon}.svg`, real: !!img };
+  }
+  // Ajoute le cadeau au profil de la joueuse.
+  function giveGift(g) {
+    const p = state.profile, n = Number(g.n) || 0;
+    if (g.type === 'points') p.points = (p.points || 0) + n;
+    else if (g.type === 'stars') p.stars = (p.stars || 0) + n;
+    else if (g.type === 'cristaux') addCristaux(n);
+    else if (g.type === 'sticker' && state.images.get(g.id)) p.inventory[g.id] = (p.inventory[g.id] || 0) + 1;
+    else if (g.type === 'deco' && g.id) p.decos = { ...(p.decos || {}), [g.id]: true };
+    else if (g.type === 'potion') { const d = potionsData(); if (d.shelf.length < PO_MAX) d.shelf.push({ c: (d.shelf.length % PO_MAX) + 1, day: today() }); else addCristaux(1); }
+  }
+  // Dessins des tiroirs (ceux du paquet), avec le bon numéro.
+  const drawerSvg = {};
+  async function loadDrawers() {
+    if (drawerSvg.ferme) return;
+    const get = async (f) => (await fetch(`manoir/evenements/${f}.svg?v=1`)).text();
+    const [ferme, jour, manque, ouvert, paquet] = await Promise.all(['tiroir-ferme', 'tiroir-du-jour', 'tiroir-manque-100', 'tiroir-ouvert', 'cadeau-paquet'].map(get));
+    Object.assign(drawerSvg, { ferme, jour, manque, ouvert, paquet });
+  }
+  const strip = (svg) => svg.replace(/ width="\d+" height="\d+"/, '');
+  function drawerHtml(day, st, price, gift) {
+    if (st === 'open') {
+      const gi = giftInfo(gift);
+      return strip(drawerSvg.ouvert).replace('<g class="gico"></g>', `<image href="${escXml(gi.url)}" x="25" y="1" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>`);
+    }
+    if (st === 'today') return strip(drawerSvg.jour).replace(/>7<\/text>/, `>${day}</text>`);
+    if (st === 'missed') return strip(drawerSvg.manque).replace(/>3<\/text>/, `>${day}</text>`).replace(/>100<\/text>/, `>${price}</text>`);
+    return strip(drawerSvg.ferme).replace(/>12<\/text>/, `>${day}</text>`);
+  }
+  function drawerState(day) {
+    const { day: D } = adventToday();
+    const opened = adventState().opened;
+    if (opened[day]) return 'open';
+    if (day === D) return 'today';
+    if (day < D) return 'missed';
+    return 'future';
+  }
+  const adventDateLabel = (day) => `${day === 1 ? '1er' : day} décembre`;
+  async function openEvents() {
+    if (!eventsOn()) return;
+    await loadDrawers();
+    showScreen('events');
+    window.scrollTo(0, 0);
+    renderEvents();
+  }
+  function renderEvents() {
+    const { day: D } = adventToday();
+    const price = setting('adventCatchUp');
+    $('#evCount').innerHTML = D < 1 ? 'Ouverture<br>le 1er décembre' : D > 25 ? 'Joyeux Noël !<br>Le calendrier est terminé' : `Jour ${D}<br>${D === 25 ? 'C\'est Noël !' : `encore ${25 - D} avant Noël`}`;
+    $('#evFoot').textContent = D > 25 ? 'Le calendrier est terminé : à l\'année prochaine !' : 'Un tiroir s\'ouvre chaque jour jusqu\'au 25 décembre.';
+    const grid = $('#evGrid');
+    grid.innerHTML = '';
+    for (let day = 1; day <= 24; day++) grid.appendChild(drawerButton(day, price));
+    const big = $('#evBig');
+    const st25 = drawerState(25);
+    big.className = `ev-big st-${st25}`;
+    big.innerHTML = `<img class="ev-holly l" src="manoir/evenements/houx.svg" alt=""><span class="ev-big-plate">✦ 25 ✦</span><img class="ev-holly r" src="manoir/evenements/houx.svg" alt="">${st25 === 'open' ? '<span class="ev-big-check">✓</span>' : ''}${st25 === 'missed' ? `<span class="ev-big-price">${price} 🪙</span>` : ''}`;
+    big.setAttribute('aria-label', drawerLabel(25, st25, price));
+    big.onclick = () => drawerTap(25, big);
+    fitEvents();
+  }
+  function drawerLabel(day, st, price) {
+    return `${adventDateLabel(day)} : ${{ open: 'ouvert', today: 'à ouvrir aujourd\'hui', missed: `manqué, à rattraper pour ${price} pièces`, future: 'pas encore' }[st]}`;
+  }
+  function drawerButton(day, price) {
+    const st = drawerState(day);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `ev-drawer st-${st}`;
+    b.dataset.day = day;
+    b.setAttribute('aria-label', drawerLabel(day, st, price));
+    b.innerHTML = drawerHtml(day, st, price, giftOf(day));
+    if (st === 'today') b.insertAdjacentHTML('beforeend', `<span class="ev-fee" aria-hidden="true">${FEE_SVG}</span>`);
+    b.addEventListener('click', () => drawerTap(day, b));
+    return b;
+  }
+  // Toute la page tient dans l'écran : la largeur du cabinet suit la hauteur disponible.
+  function fitEvents() {
+    const cab = $('#evCab');
+    if (!cab || screens.events.hidden) return;
+    cab.style.width = '';
+    const top = cab.getBoundingClientRect().top + window.scrollY;
+    const foot = $('#evFoot').offsetHeight + 18;
+    const avail = window.innerHeight - top - foot;
+    const maxW = cab.parentElement.clientWidth;
+    const ratio = cab.offsetHeight / cab.offsetWidth || 1.6;
+    cab.style.width = `${Math.floor(Math.min(maxW, avail / ratio))}px`;
+  }
+  window.addEventListener('resize', () => fitEvents());
+  function evSay(msg) { $('#evStatus').textContent = msg; toast(msg); }
+  function drawerTap(day, el) {
+    const st = drawerState(day);
+    if (st === 'future') {
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      evSay(`Patience ! Ce tiroir s'ouvrira le ${adventDateLabel(day)}.`);
+      return;
+    }
+    if (st === 'open') { showGift(day, false); return; }
+    if (st === 'missed') { openPay(day); return; }
+    openDrawer(day, el);
+  }
+  let payDay = 0;
+  function openPay(day) {
+    payDay = day;
+    const price = setting('adventCatchUp');
+    $('#evPayTitle').textContent = `Le ${adventDateLabel(day)}`;
+    $('#evPayOk').textContent = `Ouvrir · ${price} 🪙`;
+    $('#evPayMsg').textContent = '';
+    $('#evPay').hidden = false;
+    $('#evPayOk').focus();
+  }
+  $('#evPayLater').addEventListener('click', () => { $('#evPay').hidden = true; });
+  $('#evPay').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#evPay').hidden = true; });
+  $('#evPayOk').addEventListener('click', () => {
+    const price = setting('adventCatchUp');
+    if ((state.profile.points || 0) < price) { $('#evPayMsg').textContent = 'Il te manque des pièces pour ouvrir ce tiroir.'; return; }
+    state.profile.points -= price;
+    renderPoints();
+    $('#evPay').hidden = true;
+    const el = payDay === 25 ? $('#evBig') : document.querySelector(`.ev-drawer[data-day="${payDay}"]`);
+    openDrawer(payDay, el);
+  });
+  // Ouverture : le tiroir frémit et s'ouvre, le paquet s'envole au centre, tremble, se déballe, puis l'objet apparaît.
+  async function openDrawer(day, el) {
+    const g = giftOf(day);
+    const adv = adventState();
+    adv.opened[day] = today();
+    giveGift(g);
+    saveProfile();
+    renderPoints();
+    const reduce = tourReduce();
+    if (!reduce && el) {
+      await el.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(1.5deg)' }, { transform: 'rotate(-1.5deg)' }, { transform: 'rotate(0)' }], { duration: 400 }).finished;
+      await el.animate([{ transform: 'none' }, { transform: 'translateY(10%) scale(1.12)' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'forwards' }).finished;
+    }
+    showGift(day, !reduce, el);
+  }
+  async function showGift(day, animate, fromEl = null) {
+    const g = giftOf(day);
+    const gi = giftInfo(g);
+    const box = $('#evGift');
+    const opened = adventState().opened[day];
+    $('#evGiftKicker').textContent = adventDateLabel(day);
+    $('#evGiftName').textContent = gi.name;
+    $('#evGiftText').textContent = animate || opened === today()
+      ? (day >= 25 ? 'Ajouté à ton inventaire. Joyeux Noël !' : 'Ajouté à ton inventaire. Reviens demain pour le tiroir suivant !')
+      : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
+    $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
+    const pack = $('#evPackage');
+    pack.innerHTML = animate ? strip(drawerSvg.paquet) : '';
+    box.classList.toggle('anim', animate);
+    box.classList.remove('reveal');
+    box.hidden = false;
+    if (!animate) { box.classList.add('reveal'); $('#evGiftOk').focus(); return; }
+    // Le paquet part du tiroir et s'envole au centre en grandissant.
+    const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2 - 30, top: innerHeight / 2 - 30, width: 60, height: 60 };
+    const pr = pack.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - (pr.left + pr.width / 2), dy = r.top + r.height / 2 - (pr.top + pr.height / 2);
+    await pack.animate([
+      { transform: `translate(${dx}px, ${dy}px) scale(.25)` },
+      { transform: `translate(${dx}px, ${dy - 40}px) scale(.35) rotate(-8deg)`, offset: 0.25 },
+      { transform: 'translate(0, 0) scale(1) rotate(0)' },
+    ], { duration: 900, easing: 'cubic-bezier(.3,.7,.3,1)' }).finished;
+    await pack.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }], { duration: 400 }).finished;
+    // Déballage : le nœud s'envole, le couvercle saute, les côtés tombent.
+    const part = (sel) => pack.querySelector(sel);
+    const anims = [];
+    const bow = part('.bow'), lid = part('.lid'), hl = part('.hl'), hr = part('.hr');
+    [bow, lid, hl, hr].forEach((x) => { if (x) { x.style.transformBox = 'fill-box'; x.style.transformOrigin = 'center'; } });
+    if (bow) anims.push(bow.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-90px) scale(1.6) rotate(40deg)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).finished);
+    if (lid) anims.push(lid.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-70px) rotate(-25deg)', opacity: 0 }], { duration: 800, delay: 120, easing: 'ease-out', fill: 'forwards' }).finished);
+    if (hl) anims.push(hl.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(-40px, 30px) rotate(-35deg)', opacity: 0 }], { duration: 800, delay: 250, easing: 'ease-in', fill: 'forwards' }).finished);
+    if (hr) anims.push(hr.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(40px, 30px) rotate(35deg)', opacity: 0 }], { duration: 800, delay: 250, easing: 'ease-in', fill: 'forwards' }).finished);
+    box.classList.add('burst');
+    await Promise.all(anims);
+    pack.innerHTML = '';
+    box.classList.add('reveal');
+    $('#evGiftOk').focus();
+  }
+  function closeGift() { $('#evGift').hidden = true; $('#evGift').classList.remove('anim', 'reveal', 'burst'); renderEvents(); renderHomeLibTab(); }
+  $('#evGiftOk').addEventListener('click', closeGift);
+  $('#evGift').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGift(); });
+  // Onglets et balayage entre l'accueil et les évènements (flèches du clavier aussi).
+  $('#libToEvents').addEventListener('click', openEvents);
+  $('#evToHome').addEventListener('click', () => goHome());
+  $('#eventsBack').addEventListener('click', () => goHome());
+  function renderHomeLibTab() {
+    const tab = $('#libToEvents');
+    tab.hidden = !eventsOn();
+    if (!eventsOn()) return;
+    const { day: D } = adventToday();
+    const todo = D >= 1 && D <= 25 && state.profile && !adventState().opened[D];
+    showFee(tab, todo, 'Le tiroir du jour t\'attend');
+  }
+  function swipeNav(el, dir, go) {
+    let sx = null, sy = null, moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (!eventsOn() || e.pointerType === 'mouse' || e.target.closest('.modal, .ev-gift, input, select, textarea')) { sx = null; return; }
+      sx = e.clientX; sy = e.clientY; moved = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.abs(dy) > Math.abs(dx)) { sx = null; return; }
+      if (Math.abs(dx) > 10) moved = true;
+      if (moved && Math.sign(dx) === dir) el.style.transform = `translateX(${dx * 0.6}px)`;
+    });
+    const end = (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx;
+      el.style.transition = 'transform .25s ease';
+      el.style.transform = '';
+      setTimeout(() => { el.style.transition = ''; }, 260);
+      if (moved && Math.sign(dx) === dir && Math.abs(dx) > 70) go();
+      sx = null;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', () => { sx = null; el.style.transform = ''; });
+    el.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  }
+  swipeNav($('#screenHome'), -1, () => { if (libOn() && $('#tourLayer').hidden) openEvents(); });
+  swipeNav($('#screenEvents'), 1, () => goHome());
+  window.addEventListener('keydown', (e) => {
+    if (!eventsOn() || document.querySelector('.modal:not([hidden])') || !$('#evGift').hidden || !$('#tourLayer').hidden) return;
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowRight' && !screens.home.hidden) openEvents();
+    else if (e.key === 'ArrowLeft' && !screens.events.hidden) goHome();
+  });
+
+  // --- Réglages de l'administratrice : les 25 cadeaux, et des outils de test ---
+  function openAdventAdmin() {
+    if (!state.isAdmin) return;
+    showScreen('adventAdmin');
+    window.scrollTo(0, 0);
+    renderAdventAdmin();
+  }
+  $('#homeAdvent').addEventListener('click', openAdventAdmin);
+  $('#adventAdminBack').addEventListener('click', goHome);
+  async function saveAdventGift(day, g) {
+    const all = { ...adventGifts() };
+    if (g) all[day] = g; else delete all[day];
+    state.settings.adventGifts = all;
+    await saveSettings();
+    renderAdventAdmin();
+  }
+  function renderAdventAdmin() {
+    // Outils de test
+    const test = $('#adventTest');
+    let sim = '';
+    try { sim = sessionStorage.getItem('ma-petite-piece:avent-jour') || ''; } catch (e) { /* rien */ }
+    const real = (() => { try { sessionStorage.removeItem('ma-petite-piece:avent-jour'); } catch (e) { /* rien */ } const r = adventToday(); try { if (sim) sessionStorage.setItem('ma-petite-piece:avent-jour', sim); } catch (e) { /* rien */ } return r; })();
+    test.innerHTML = `<p class="advent-test-title">🧪 Pour tester (ton compte seulement)</p>
+      <label>Faire comme si on était le <select id="adventSim"><option value="">vrai jour (${real.day < 1 ? 'avant le 1er' : real.day > 25 ? 'après Noël' : adventDateLabel(real.day)})</option>${Array.from({ length: 26 }, (_, i) => i + 1).map((d) => `<option value="${real.year}:${d}">${d > 25 ? 'après Noël' : adventDateLabel(d)}</option>`).join('')}</select></label>
+      <div class="advent-test-row"><button id="adventReset" class="btn" type="button">↺ Remettre mes tiroirs à zéro</button><button id="adventSee" class="btn btn-primary" type="button">🎄 Voir le cabinet (vue joueuse)</button></div>
+      <label>Prix du rattrapage d'un tiroir manqué <input id="adventPrice" class="field" type="number" min="0" step="10" value="${setting('adventCatchUp')}"> 🪙</label>
+      <label>Cadeau par défaut (jour pas encore choisi) <input id="adventDefault" class="field" type="number" min="0" step="10" value="${setting('adventDefault')}"> 🪙</label>`;
+    $('#adventSim').value = sim;
+    $('#adventSim').addEventListener('change', (e) => { try { if (e.target.value) sessionStorage.setItem('ma-petite-piece:avent-jour', e.target.value); else sessionStorage.removeItem('ma-petite-piece:avent-jour'); } catch (err) { /* rien */ } toast('Jour de test enregistré pour cette session.'); });
+    $('#adventReset').addEventListener('click', () => { state.profile.advent = { year: adventToday().year, opened: {} }; saveProfile(); toast('Tes tiroirs sont refermés ✓'); });
+    $('#adventSee').addEventListener('click', openEvents);
+    const num = (id, key) => $(id).addEventListener('change', async (e) => { state.settings[key] = Math.max(0, Math.round(Number(e.target.value) || 0)); await saveSettings(); });
+    num('#adventPrice', 'adventCatchUp');
+    num('#adventDefault', 'adventDefault');
+    // Les 25 jours
+    const ol = $('#adventList');
+    ol.innerHTML = '';
+    for (let day = 1; day <= 25; day++) {
+      const g = adventGifts()[day] || null;
+      const li = document.createElement('li');
+      li.className = 'advent-row' + (g ? '' : ' empty');
+      const gi = g ? giftInfo(g) : null;
+      li.innerHTML = `<span class="advent-day">${day}</span><span class="advent-thumb">${gi ? `<img src="${escXml(gi.url)}" alt="">` : '—'}</span>
+        <span class="advent-what"><strong></strong><select class="field advent-type"><option value="">Pas encore choisi (${setting('adventDefault')} pièces)</option>${ADVENT_TYPES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><span class="advent-val"></span></span>`;
+      li.querySelector('strong').textContent = gi ? gi.name : 'Pas encore choisi';
+      const sel = li.querySelector('.advent-type');
+      sel.value = g ? g.type : '';
+      sel.addEventListener('change', () => {
+        const t = sel.value;
+        if (!t) { saveAdventGift(day, null); return; }
+        if (t === 'sticker' || t === 'deco') { openAdventPick(day, t); return; }
+        saveAdventGift(day, { type: t, n: t === 'points' ? 200 : t === 'potion' ? 1 : 2 });
+      });
+      const val = li.querySelector('.advent-val');
+      if (g && (g.type === 'points' || g.type === 'stars' || g.type === 'cristaux')) {
+        val.innerHTML = '<input class="field advent-n" type="number" min="1" step="1">';
+        const inp = val.querySelector('input');
+        inp.value = g.n;
+        inp.addEventListener('change', () => saveAdventGift(day, { type: g.type, n: Math.max(1, Math.round(Number(inp.value) || 1)) }));
+      } else if (g && (g.type === 'sticker' || g.type === 'deco')) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn advent-change';
+        b.textContent = 'Changer';
+        b.addEventListener('click', () => openAdventPick(day, g.type));
+        val.appendChild(b);
+      }
+      ol.appendChild(li);
+    }
+  }
+  let pickDay = 0, pickType = 'sticker';
+  function openAdventPick(day, type) {
+    pickDay = day; pickType = type;
+    $('#adventPickTitle').textContent = type === 'deco' ? `Tiroir ${day} : un papier peint ou sol` : `Tiroir ${day} : un objet`;
+    $('#adventPickSearch').value = '';
+    renderAdventPick();
+    $('#adventPick').hidden = false;
+    $('#adventPickSearch').focus();
+  }
+  function renderAdventPick() {
+    const q = normalizeText($('#adventPickSearch').value);
+    const pool = pickType === 'deco'
+      ? [...state.decos.values()].filter((d) => d.kind === 'wall' || d.kind === 'floor')
+      : contestObjectPool(true);
+    const list = pool.filter((i) => !q || normalizeText(pickType === 'deco' ? i.name || '' : objectLabel(i)).includes(q)).slice(0, 60);
+    const box = $('#adventPickList');
+    box.innerHTML = list.length ? '' : '<p class="muted">Aucun résultat.</p>';
+    for (const it of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'advent-pick';
+      b.innerHTML = '<img alt=""><span></span>';
+      b.querySelector('img').src = it.url;
+      b.querySelector('span').textContent = pickType === 'deco' ? it.name || 'Décor' : objectLabel(it);
+      b.addEventListener('click', () => { $('#adventPick').hidden = true; saveAdventGift(pickDay, { type: pickType, id: it.id }); });
+      box.appendChild(b);
+    }
+  }
+  $('#adventPickSearch').addEventListener('input', renderAdventPick);
+  $('#adventPickClose').addEventListener('click', () => { $('#adventPick').hidden = true; renderAdventAdmin(); });
 
   init();
 })();
