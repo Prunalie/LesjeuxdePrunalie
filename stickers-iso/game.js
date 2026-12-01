@@ -3351,7 +3351,7 @@
         setTimeout(() => toast('Ta carte de tampons est complète : tu gagnes une étoile 🌟 !'), 2500);
       }
       // Points du jour : une fois par jour, à la première connexion.
-      if (state.profile.lastDaily !== today() && !carnetOn()) {
+      if (state.profile.lastDaily !== today() && !carnetOn() && !libOn()) {
         state.profile.points = (state.profile.points || 0) + dailyPoints();
         state.profile.lastDaily = today();
         gained = dailyPoints();
@@ -12558,13 +12558,14 @@
   // ---------------------------------------------------------------------------
   // Nouveautés programmées dans le calendrier de l'Avent (cadeau « Nouveauté ») : ouvertes à toutes les joueuses à partir
   // de la date du tiroir (gift.on = 'AAAA-MM-JJ'). L'administratrice (et la vue « joueuse + nouveautés ») les voit avant.
-  // Le nouvel affichage contient la salle des potions : il l'ouvre aussi.
+  // Chacune a sa date : le nouvel affichage peut sortir avant les potions (la salle des potions y est alors sous un ruban
+  // « À venir », et la chouette apporte les pièces du jour habituelles).
   const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage' };
   function featureOn(key) {
     if (trialView()) return true;
     const gifts = (state.settings && state.settings.adventGifts) || {};
     const t = today();
-    return Object.values(gifts).some((g) => g && g.type === 'feature' && g.on && g.on <= t && (g.id === key || (key === 'potions' && g.id === 'lib')));
+    return Object.values(gifts).some((g) => g && g.type === 'feature' && g.on && g.on <= t && g.id === key);
   }
   const carnetOn = () => featureOn('potions');
   const carnetStreakBefore = () => {
@@ -13668,6 +13669,8 @@
     requestAnimationFrame(fitHomeLib);
     // Ruban « À venir » sur la boule à neige : affiché ou non selon le réglage (à mettre à 0 quand la maison sort).
     $('#libRuban').hidden = !setting('libRibbon');
+    $('#libPotRuban').hidden = potionsOn();
+    $('#libPotions').setAttribute('aria-label', potionsOn() ? 'Salle des potions' : 'Salle des potions : à venir');
   }
   // Toute la bibliothèque tient dans l'écran du téléphone (le menu admin reste en dessous) : on règle sa largeur
   // d'après la hauteur disponible sous la ligne « Bonjour … ».
@@ -13694,7 +13697,8 @@
   }
   window.addEventListener('resize', () => fitHomeLib());
   function libGo(tileId) { const t = $(tileId); if (t) t.click(); }
-  $('#libPotions').addEventListener('click', () => (potionsOn() ? openPotions() : null));
+  // La salle des potions pas encore ouverte : ruban « À venir » (voir renderHomeLib), et un petit mot si on la touche.
+  $('#libPotions').addEventListener('click', () => (potionsOn() ? openPotions() : toast('🧪 La salle des potions arrive bientôt ✨')));
   $('#libGrimObj').addEventListener('click', () => libGo('#homeCollection'));
   $('#libGrimSorts').addEventListener('click', () => { if (grimoireOn()) openGrimoire('home'); else toast('📖 Le grimoire des sortilèges arrive bientôt ✨'); });
   $('#libMaison').addEventListener('click', () => { if (maisonOn()) openMaison(); else toast('Ma grande maison arrive bientôt ✨'); });
@@ -13702,15 +13706,19 @@
   $('#libShop').addEventListener('click', () => libGo('#homeShop'));
   $('#libContest').addEventListener('click', () => libGo('#homeContest'));
   $('#libSticker').addEventListener('click', () => libGo('#homeCreations'));
+  // La bourse de la chouette : celle des potions (qui grossit avec la série) ou, sans les potions, les pièces du jour habituelles.
+  const owlAmount = () => (carnetOn() ? bourseAmount() : dailyPoints());
   // La chouette apporte la bourse du matin.
   $('#libOwlBtn').addEventListener('click', () => {
     if (!state.profile) return;
     if (state.profile.lastDaily === today()) { toast('La chouette fait la sieste 💤 Elle revient demain matin avec ta bourse.'); return; }
-    const amount = bourseAmount();
-    const streak = carnetStreakBefore();
-    const next = bourseAmount(streak + 1);
+    const amount = owlAmount();
     $('#bourseAmount').textContent = `+${amount}`;
-    $('#bourseText').innerHTML = `${streak ? `Série de ${plural(streak, 'jour')}. ` : ''}Complète ta potion du jour : demain, la chouette t’apportera <b>${next}</b> pièces.`;
+    if (carnetOn()) {
+      const streak = carnetStreakBefore();
+      const next = bourseAmount(streak + 1);
+      $('#bourseText').innerHTML = `${streak ? `Série de ${plural(streak, 'jour')}. ` : ''}Complète ta potion du jour : demain, la chouette t’apportera <b>${next}</b> pièces.`;
+    } else $('#bourseText').textContent = 'Tes pièces du jour ! Reviens demain matin : la chouette t’apportera une nouvelle bourse.';
     const coins = $('#bourseDialog .bourse-coins');
     coins.innerHTML = '';
     for (let i = 0; i < 11; i++) {
@@ -13727,7 +13735,7 @@
   $('#bourseOk').addEventListener('click', () => {
     $('#bourseDialog').hidden = true;
     if (state.profile.lastDaily === today()) return;
-    const amount = bourseAmount();
+    const amount = owlAmount();
     state.profile.points = (state.profile.points || 0) + amount;
     state.profile.lastDaily = today();
     saveProfile();
@@ -13746,7 +13754,7 @@
   // ---------------------------------------------------------------------------
   const TOUR_STEPS = () => [
     ['#libOwlBtn', 'La bourse du matin', 'Chaque matin, la chouette t’apporte une bourse. Touche-la pour récolter tes pièces du jour.'],
-    ['#libPotions', 'La salle des potions', 'Fais tes actions du jour pour remplir ta potion. Avec 7 potions, le chaudron te donne un objet que tu n’as pas encore.'],
+    ['#libPotions', 'La salle des potions', potionsOn() ? 'Fais tes actions du jour pour remplir ta potion. Avec 7 potions, le chaudron te donne un objet que tu n’as pas encore.' : 'Bientôt : fais tes actions du jour pour remplir des potions et gagner des objets que tu n’as pas encore.'],
     ['#libGrimObj', 'Le grimoire des objets', 'Tous les stickers que tu as collectionnés, rangés par thèmes et par collections.'],
     ['#libGrimSorts', 'Le grimoire des sortilèges', grimoireOn() ? 'Tes sortilèges et tes éclats de cristal.' : 'Bientôt : tes sortilèges et tes éclats de cristal, pour faire grandir ton manoir.'],
     ['#libMaison', 'Ma grande maison', maisonOn() ? 'Ta grande maison sur plusieurs étages, à construire et à décorer.' : 'Bientôt : une grande maison sur plusieurs étages à décorer.'],
@@ -13860,10 +13868,19 @@
     if (e.key === 'Escape') { e.preventDefault(); tourEnd(); } else if (e.key === 'ArrowRight') { e.preventDefault(); tourNextStep(); }
   });
   // Première connexion d'une joueuse : la visite se lance d'elle-même (une seule fois). Pas chez l'administratrice.
+  // Une fenêtre est ouverte (nouveautés, mot d'accueil…) : on réessaie quand elle est fermée, tant qu'on est sur l'accueil.
+  // (L'accueil n'est pas encore affiché au premier appel : on attend qu'il le soit, une minute au plus.)
+  let tourWait = null, tourTries = 0;
   function tourMaybeAuto() {
-    if (!libOn() || state.isAdmin || !state.profile || state.profile.tourSeen) return;
-    if (document.querySelector('.modal:not([hidden])') || $('#screenHome').hidden) return;
-    setTimeout(() => { if (!$('#screenHome').hidden && !document.querySelector('.modal:not([hidden])')) tourStart(); }, 900);
+    if (!libOn() || state.isAdmin || !state.profile || state.profile.tourSeen || tourWait) return;
+    const busy = () => $('#screenHome').hidden || !!document.querySelector('.modal:not([hidden])') || !$('#tourLayer').hidden;
+    tourWait = setTimeout(() => {
+      tourWait = null;
+      if (!libOn() || !state.profile || state.profile.tourSeen) return;
+      if (busy()) { if (++tourTries < 40) tourMaybeAuto(); return; }
+      tourTries = 0;
+      tourStart();
+    }, busy() ? 1500 : 900);
   }
 
   // ---------------------------------------------------------------------------
@@ -14357,7 +14374,7 @@
       ? (day >= 25 ? 'Ajouté à ton inventaire. Joyeux Noël !' : 'Ajouté à ton inventaire. Reviens demain pour le tiroir suivant !')
       : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
     $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
-    if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
+    if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? (potionsOn() ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'Ton manoir fait peau neuve : une bibliothèque magique t\'attend, et chaque matin la chouette t\'apporte tes pièces. La salle des potions ouvre bientôt !') : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
     const go = $('#evGiftGo');
     go.hidden = g.type !== 'feature';
     go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); };
