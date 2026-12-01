@@ -10220,6 +10220,9 @@
     for (let i = -10; i <= 0; i++) {
       const day = shiftDay(today(), i);
       if (day < CONTEST_NEW_FROM) { if (!frozen[day]) frozen[day] = themeOf(day); continue; }
+      // Depuis le conseil, le thème du jour est celui élu (enregistré à part, il ne dépend pas des listes) : on ne fige
+      // rien, sinon le tirage figé passerait devant l'idée élue (ex. Halloween remplacé par un objet).
+      if (day >= THEME_VOTE_FROM) continue;
       const p = planOf(day);
       if (p.kind === 'general' && !(plans[day] && plans[day].value)) plans[day] = { ...(plans[day] || {}), value: p.value };
     }
