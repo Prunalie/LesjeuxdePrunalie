@@ -12556,7 +12556,17 @@
   // les duels du concours d'hier). Carnet complet → la bourse du lendemain vaut 40 pièces de plus (réglable) (jusqu'au 7e jour).
   // Un jour manqué : on retombe à la bourse de base (300), jamais en dessous.
   // ---------------------------------------------------------------------------
-  const carnetOn = () => trialView();
+  // Nouveautés programmées dans le calendrier de l'Avent (cadeau « Nouveauté ») : ouvertes à toutes les joueuses à partir
+  // de la date du tiroir (gift.on = 'AAAA-MM-JJ'). L'administratrice (et la vue « joueuse + nouveautés ») les voit avant.
+  // Le nouvel affichage contient la salle des potions : il l'ouvre aussi.
+  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage' };
+  function featureOn(key) {
+    if (trialView()) return true;
+    const gifts = (state.settings && state.settings.adventGifts) || {};
+    const t = today();
+    return Object.values(gifts).some((g) => g && g.type === 'feature' && g.on && g.on <= t && (g.id === key || (key === 'potions' && g.id === 'lib')));
+  }
+  const carnetOn = () => featureOn('potions');
   const carnetStreakBefore = () => {
     const p = state.profile || {};
     if (p.carnetLast === shiftDay(today(), -1)) return p.carnetStreak || 0;
@@ -13634,7 +13644,7 @@
   // Les objets sont de vrais boutons transparents (avec leur nom pour les lecteurs d'écran) posés sur le dessin ;
   // ils ouvrent les mêmes écrans que les tuiles de l'accueil habituel (cachées dans ce mode).
   // ---------------------------------------------------------------------------
-  const libOn = () => trialView();
+  const libOn = () => featureOn('lib');
   // Objet de la scène ↔ tuile de l'accueil habituel (la fée des alertes passe de l'une à l'autre).
   const LIB_TWINS = { homeContest: 'libContest', homeCollection: 'libGrimObj', homeCarnet: 'libPotions', homeGrimoire: 'libGrimSorts', homeShop: 'libShop', homeRooms: 'libRooms', homeCreations: 'libSticker', homeMaison: 'libMaison' };
   function renderHomeLib() {
@@ -14133,7 +14143,8 @@
   const adventSeason = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', month: '2-digit' }).format(new Date()) === '12';
   const eventsOn = () => !!state.isAdmin || adventSeason();
   // (Potions et éclats de cristal ne sont pas encore ouverts aux joueuses : pas proposés en cadeau.)
-  const ADVENT_TYPES = [['points', '🪙 Pièces'], ['stars', '🌟 Étoiles'], ['sticker', '🧸 Un objet (sticker)'], ['deco', '🖼️ Un papier peint ou sol']];
+  const ADVENT_TYPES = [['points', '🪙 Pièces'], ['stars', '🌟 Étoiles'], ['sticker', '🧸 Un objet (sticker)'], ['deco', '🖼️ Un papier peint ou sol'], ['feature', '✨ Une nouveauté']];
+  const isFeatureDay = (day) => { const g = adventGifts()[day]; return !!(g && g.type === 'feature' && ADVENT_FEATURES[g.id]); };
   const adventGifts = () => (state.settings && state.settings.adventGifts) || {};
   // Jour de décembre à Paris (0 avant le 1er, 26 après Noël). L'administratrice peut simuler un jour pour tester.
   function adventToday() {
@@ -14161,8 +14172,9 @@
     const name = {
       points: `${n} pièces`, stars: `${n} étoile${n > 1 ? 's' : ''}`, cristaux: `${n} éclat${n > 1 ? 's' : ''} de cristal`,
       sticker: img ? objectLabel(img) : 'Un objet surprise', deco: img ? (img.name || 'Un décor') : 'Un décor surprise', potion: 'Une potion bonus',
+      feature: `Nouveauté : ${(ADVENT_FEATURES[g.id] || 'une surprise').replace(/^L[ae] /, (m) => m.toLowerCase())}`,
     }[g.type] || 'Un cadeau surprise';
-    const icon = { points: 'cadeau-pieces', stars: 'cadeau-etoiles', cristaux: 'cadeau-surprise', sticker: 'cadeau-sticker', deco: 'cadeau-papier-peint', potion: 'cadeau-potion' }[g.type] || 'cadeau-surprise';
+    const icon = { points: 'cadeau-pieces', stars: 'cadeau-etoiles', cristaux: 'cadeau-surprise', sticker: 'cadeau-sticker', deco: 'cadeau-papier-peint', potion: 'cadeau-potion', feature: 'cadeau-nouveaute' }[g.type] || 'cadeau-surprise';
     return { name, url: img ? img.url : `manoir/evenements/${icon}.svg`, real: !!img };
   }
   // Ajoute le cadeau au profil de la joueuse.
@@ -14198,7 +14210,7 @@
     const opened = adventState().opened;
     if (opened[day]) return 'open';
     if (day === D) return 'today';
-    if (day < D) return 'missed';
+    if (day < D) return isFeatureDay(day) ? 'today' : 'missed';
     return 'future';
   }
   const adventDateLabel = (day) => `${day === 1 ? '1er' : day} décembre`;
@@ -14223,14 +14235,17 @@
     const price = setting('adventCatchUp');
     $('#evCount').innerHTML = D < 1 ? 'Ouverture<br>le 1er décembre' : D > 25 ? 'Joyeux Noël !<br>Le calendrier est terminé' : `Jour ${D}<br>${D === 25 ? 'C\'est Noël !' : `encore ${25 - D} avant Noël`}`;
     $('#evFoot').textContent = D > 25 ? 'Le calendrier est terminé : à l\'année prochaine !' : 'Un tiroir s\'ouvre chaque jour jusqu\'au 25 décembre.';
+    // Légende : l'étoile dorée = une nouveauté du jeu (seulement s'il y en a une de programmée).
+    if (Object.keys(adventGifts()).some((d) => isFeatureDay(Number(d)))) $('#evFoot').insertAdjacentHTML('beforeend', '<span class="ev-legend"><span class="ev-legend-star" aria-hidden="true">★</span> = une nouveauté du jeu</span>');
     const grid = $('#evGrid');
     grid.innerHTML = '';
     for (let day = 1; day <= 24; day++) grid.appendChild(drawerButton(day, price));
     const big = $('#evBig');
     const st25 = drawerState(25);
-    big.className = `ev-big st-${st25}`;
+    big.className = `ev-big st-${st25}${isFeatureDay(25) ? ' nouveaute' : ''}`;
     big.innerHTML = `<img class="ev-holly l" src="manoir/evenements/houx.svg" alt=""><span class="ev-big-plate">✦ 25 ✦</span><img class="ev-holly r" src="manoir/evenements/houx.svg" alt="">${st25 === 'open' ? '<span class="ev-big-check">✓</span>' : ''}${st25 === 'missed' ? `<span class="ev-big-price">${price} 🪙</span>` : ''}`;
-    big.setAttribute('aria-label', drawerLabel(25, st25, price));
+    if (isFeatureDay(25)) big.insertAdjacentHTML('beforeend', '<span class="ev-star" aria-hidden="true">★</span>');
+    big.setAttribute('aria-label', drawerLabel(25, st25, price) + (isFeatureDay(25) ? ' · nouveauté' : ''));
     big.onclick = () => drawerTap(25, big);
     // Vue administratrice : un bouton pour passer en mode « choisir les cadeaux » ; chaque tiroir montre alors son cadeau.
     const eb = $('#evEditBtn');
@@ -14260,11 +14275,12 @@
     const st = drawerState(day);
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `ev-drawer st-${st}`;
+    b.className = `ev-drawer st-${st}${isFeatureDay(day) ? ' nouveaute' : ''}`;
     b.dataset.day = day;
     b.setAttribute('aria-label', drawerLabel(day, st, price));
     b.innerHTML = drawerHtml(day, st, price, giftOf(day));
     if (st === 'today') b.insertAdjacentHTML('beforeend', `<span class="ev-fee" aria-hidden="true">${FEE_SVG}</span>`);
+    if (isFeatureDay(day)) { b.insertAdjacentHTML('beforeend', '<span class="ev-star" aria-hidden="true">★</span>'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')} · nouveauté`); }
     b.addEventListener('click', () => drawerTap(day, b));
     return b;
   }
@@ -14341,6 +14357,10 @@
       ? (day >= 25 ? 'Ajouté à ton inventaire. Joyeux Noël !' : 'Ajouté à ton inventaire. Reviens demain pour le tiroir suivant !')
       : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
     $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
+    if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
+    const go = $('#evGiftGo');
+    go.hidden = g.type !== 'feature';
+    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); };
     const pack = $('#evPackage');
     pack.innerHTML = animate ? strip(drawerSvg.paquet) : '';
     box.classList.toggle('anim', animate);
@@ -14437,6 +14457,8 @@
   }
   $('#homeAdvent').addEventListener('click', openAdventAdmin);
   $('#adventAdminBack').addEventListener('click', goHome);
+  // Cadeau « Nouveauté » : la date de sortie (le jour du tiroir, en décembre de l'année du calendrier).
+  const featureGift = (day, id) => ({ type: 'feature', id, on: `${adventToday().year}-12-${String(day).padStart(2, '0')}` });
   async function saveAdventGift(day, g) {
     const all = { ...adventGifts() };
     if (g) all[day] = g; else delete all[day];
@@ -14498,6 +14520,7 @@
         const t = sel.value;
         if (!t) { saveAdventGift(day, null); return; }
         if (t === 'sticker' || t === 'deco') { openAdventPick(day, t); return; }
+        if (t === 'feature') { saveAdventGift(day, featureGift(day, 'potions')); return; }
         saveAdventGift(day, { type: t, n: t === 'points' ? 200 : t === 'potion' ? 1 : 2 });
       });
       const val = li.querySelector('.advent-val');
@@ -14506,6 +14529,12 @@
         const inp = val.querySelector('input');
         inp.value = g.n;
         inp.addEventListener('change', () => saveAdventGift(day, { type: g.type, n: Math.max(1, Math.round(Number(inp.value) || 1)) }));
+      } else if (g && g.type === 'feature') {
+        val.innerHTML = `<select class="field advent-feature" aria-label="Quelle nouveauté">${Object.entries(ADVENT_FEATURES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>`;
+        const fs = val.querySelector('select');
+        fs.value = g.id;
+        fs.addEventListener('change', () => saveAdventGift(day, featureGift(day, fs.value)));
+        li.classList.add('nouveaute');
       } else if (g && (g.type === 'sticker' || g.type === 'deco')) {
         const b = document.createElement('button');
         b.type = 'button';

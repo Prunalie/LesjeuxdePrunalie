@@ -3794,3 +3794,15 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .ph-list .ph-row .tv-main { flex: 1 1 auto; min-width: 0; }
 .ph-add { flex: 0 0 auto; white-space: nowrap; padding: 4px 10px; font-size: .82rem; }
 .ph-inlist { flex: 0 0 auto; font-size: .78rem; opacity: .8; white-space: nowrap; }
+
+/* Calendrier de l'Avent : tiroir « nouveauté » (doré, avec une étoile) et sa légende */
+.ev-drawer.nouveaute svg { filter: sepia(.9) saturate(2.4) hue-rotate(-8deg) brightness(1.18); }
+.ev-drawer.nouveaute.st-open svg { filter: sepia(.6) saturate(1.8) brightness(1.1); }
+.ev-drawer.nouveaute { box-shadow: 0 0 0 2px #F4D58A, 0 0 12px rgba(244, 213, 138, .65); }
+.ev-big.nouveaute { background: linear-gradient(#F6DC8F, #C9912F); box-shadow: inset 0 0 0 4px #B07A22, 0 0 0 2px #F4D58A, 0 0 14px rgba(244, 213, 138, .6); }
+.ev-star { position: absolute; top: -9px; left: -7px; z-index: 2; font-size: 17px; line-height: 1; color: #FFE9A8; text-shadow: 0 0 2px #1B0F14, 0 0 2px #1B0F14, 0 0 8px rgba(255, 220, 120, .9); pointer-events: none; }
+.ev-legend { display: block; margin-top: 4px; font-size: .85em; color: #F4D58A; }
+.ev-legend-star { color: #FFE9A8; text-shadow: 0 0 2px #1B0F14, 0 0 6px rgba(255, 220, 120, .8); }
+.ev-gift-go { margin-top: 8px; background: linear-gradient(#F6DC8F, #C9912F); }
+.ev-gift-go[hidden] { display: none; }
+.advent-row.nouveaute { border-color: #E6B85C; background: rgba(230, 184, 92, .14); }
