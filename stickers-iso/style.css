@@ -3780,3 +3780,10 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .advent-pick-group { margin: 10px 0 6px; font-size: .95rem; }
 .advent-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
 .lib-grim-ruban { transform: rotate(-18deg); transform-origin: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+
+/* Atelier du conseil : historique des propositions */
+.ph-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px; }
+.ph-tools .ph-search { flex: 1 1 180px; min-width: 0; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--c-line); background: var(--c-surface); color: inherit; font: inherit; }
+.ph-status { display: block; font-size: .82rem; margin-top: 2px; }
+.ph-row.ph-won { border-color: #E6B85C; }
+.ph-row.ph-refused { opacity: .6; }

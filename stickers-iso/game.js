@@ -10450,7 +10450,76 @@
       themeVoteData = d;
       const reload = () => { themeVoteData = null; openAdminCouncil(); };
       tvAdminCards(box, d, reload);
+      propHistory(box, d);
     } catch (e) { box.innerHTML = '<p class="muted">Réserve d\'idées indisponible. Vérifie ta connexion.</p>'; }
+  }
+  // Historique de toutes les idées proposées par les joueuses : gagnée (et quand), passée au vote sans gagner,
+  // dans le vote, en file d'attente, refusée ou à valider. Les idées proposées plusieurs fois sont signalées.
+  let phFilter = 'all', phQuery = '';
+  function propHistory(wrap, d) {
+    const wins = Object.values(d.recs || {}).filter((r) => r && r.win);
+    const liveIds = new Set(d.queue.live.map((p) => p.id));
+    const waitIds = new Set(d.queue.waiting.map((p) => p.id));
+    const dupKey = (c) => `${c.type}|${elemKey(c)}`;
+    const items = d.pool.map((p) => {
+      const c = ideaOfDoc(p);
+      const won = wins.filter((r) => r.win.propId === p.id || (r.win.owner && r.win.owner === p.owner && elemKey(r.win) === elemKey(c))).map((r) => r.day).sort();
+      let st;
+      if (p.status === 'pending') st = 'pending';
+      else if (p.status === 'refused') st = 'refused';
+      else if (won.length) st = 'won';
+      else if (liveIds.has(p.id)) st = 'live';
+      else if (waitIds.has(p.id)) st = 'wait';
+      else st = 'lost';
+      return { p, c, won, st };
+    });
+    const dups = new Map();
+    for (const it of items) if (it.st !== 'refused') dups.set(dupKey(it.c), (dups.get(dupKey(it.c)) || 0) + 1);
+    const ST = {
+      won: ['🏆', 'Gagnée'], lost: ['🥈', 'Passée au vote, pas gagnée'], live: ['🗳️', 'Dans le vote en ce moment'],
+      wait: ['⏳', 'En file d\'attente'], pending: ['📝', 'À valider'], refused: ['✕', 'Refusée'],
+    };
+    const TYPE = { theme: 'Thème', color: 'Couleur', object: 'Objet' };
+    const card = document.createElement('section');
+    card.className = 'cv3-card ph-card';
+    const count = (k) => items.filter((it) => it.st === k).length;
+    const nDup = items.filter((it) => it.st !== 'refused' && dups.get(dupKey(it.c)) > 1).length;
+    card.innerHTML = `<h3 class="cv3-h3">📜 Historique des propositions (${items.length})</h3>
+      <p class="cv3-note">🏆 ${count('won')} gagnée${count('won') > 1 ? 's' : ''} · 🥈 ${count('lost')} pas gagnée${count('lost') > 1 ? 's' : ''} · 🗳️ ${count('live')} dans le vote · ⏳ ${count('wait')} en file · 📝 ${count('pending')} à valider · ✕ ${count('refused')} refusée${count('refused') > 1 ? 's' : ''}${nDup ? ` · 👯 ${nDup} en double` : ''}</p>
+      <div class="ph-tools"><input type="search" class="ph-search" placeholder="Chercher une idée ou une joueuse" aria-label="Chercher une idée ou une joueuse">
+      <select class="ph-filter coffre-select" aria-label="Filtrer">
+        <option value="all">Toutes</option><option value="won">🏆 Gagnées</option><option value="lost">🥈 Pas gagnées</option><option value="live">🗳️ Dans le vote</option>
+        <option value="wait">⏳ En file d'attente</option><option value="pending">📝 À valider</option><option value="refused">✕ Refusées</option><option value="dup">👯 En double</option>
+      </select></div>
+      <div class="tv-list ph-list"></div>`;
+    const list = card.querySelector('.ph-list');
+    const search = card.querySelector('.ph-search'), filter = card.querySelector('.ph-filter');
+    search.value = phQuery; filter.value = phFilter;
+    const draw = () => {
+      const q = normalizeText(phQuery);
+      const shown = items
+        .filter((it) => phFilter === 'all' || (phFilter === 'dup' ? it.st !== 'refused' && dups.get(dupKey(it.c)) > 1 : it.st === phFilter))
+        .filter((it) => !q || normalizeText(`${candText(it.c)} ${ADMIN_PSEUDOS.includes(it.p.owner) ? ADMIN_DISPLAY_NAME : `${it.p.ownerName || ''} ${it.p.owner || ''}`}`).includes(q))
+        .sort((a, b) => (phFilter === 'dup' ? dupKey(a.c).localeCompare(dupKey(b.c)) : 0) || (b.p.created || 0) - (a.p.created || 0));
+      list.innerHTML = '';
+      if (!shown.length) { list.innerHTML = '<p class="muted">Aucune proposition.</p>'; return; }
+      for (const it of shown) {
+        const [ico, lab] = ST[it.st];
+        const when = it.p.proposedDay || (it.p.created ? ymd(new Date(it.p.created)) : '');
+        const row = tvRow(it.c, `${TYPE[it.c.type] || 'Idée'}${it.p.form === 'compo' ? (it.c.type === 'color' ? ' composée' : ' composé') : ''} · par ${ADMIN_PSEUDOS.includes(it.p.owner) ? ADMIN_DISPLAY_NAME : (it.p.ownerName || it.p.owner || '?')}${when ? ` · le ${dayShort(when)}` : ''}`);
+        row.classList.add('ph-row', `ph-${it.st}`);
+        const n = dups.get(dupKey(it.c)) || 0;
+        const stEl = document.createElement('span');
+        stEl.className = 'ph-status';
+        stEl.textContent = `${ico} ${lab}${it.won.length ? ` : jouée ${it.won.map((x) => `le ${dayShort(x)}`).join(', ')}` : ''}${it.st !== 'refused' && n > 1 ? ` · 👯 proposée ${n} fois` : ''}`;
+        row.querySelector('.tv-main').appendChild(stEl);
+        list.appendChild(row);
+      }
+    };
+    search.addEventListener('input', () => { phQuery = search.value; draw(); });
+    filter.addEventListener('change', () => { phFilter = filter.value; draw(); });
+    draw();
+    wrap.appendChild(card);
   }
   $('#homeAdminCouncil').addEventListener('click', openAdminCouncil);
   $('#adminCouncilBack').addEventListener('click', goHome);
