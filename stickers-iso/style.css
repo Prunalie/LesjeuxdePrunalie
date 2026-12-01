@@ -3787,3 +3787,10 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .ph-status { display: block; font-size: .82rem; margin-top: 2px; }
 .ph-row.ph-won { border-color: #E6B85C; }
 .ph-row.ph-refused { opacity: .6; }
+/* Historique des propositions : une idée par ligne, séparées par un trait */
+.ph-list { gap: 0; }
+.ph-list .ph-row { border: 0; border-bottom: 1px solid rgba(230,184,92,.45); border-radius: 0; background: transparent; padding: 10px 4px; }
+.ph-list .ph-row:last-child { border-bottom: 0; }
+.ph-list .ph-row .tv-main { flex: 1 1 auto; min-width: 0; }
+.ph-add { flex: 0 0 auto; white-space: nowrap; padding: 4px 10px; font-size: .82rem; }
+.ph-inlist { flex: 0 0 auto; font-size: .78rem; opacity: .8; white-space: nowrap; }

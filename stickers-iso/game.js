@@ -10204,6 +10204,17 @@
     const themes = $('#acThemes').value.split('\n').map((x) => x.trim()).filter(Boolean);
     // Modifier la liste décale le tirage au sort : on fige d'abord les jours déjà joués et aujourd'hui,
     // pour que seuls les jours à venir suivent la nouvelle liste.
+    freezeContestDraws();
+    state.settings.contestRooms = rooms;
+    state.settings.contestColors = colors;
+    state.settings.contestThemes = themes;
+    await saveSettings(`Listes enregistrées ✓ ${plural(rooms.length || DEFAULT_CONTEST_ROOMS.length, 'pièce')}, ${themes.length ? plural(themes.length, 'thème') : 'thèmes par défaut'}, ${plural(colors.length || DEFAULT_CONTEST_COLORS.length, 'couleur')}.`);
+    renderPlanAdmin();
+    renderContestTile();
+  });
+
+  // Avant de changer une liste du concours : on fige les jours déjà joués et aujourd'hui (le tirage dépend des listes).
+  function freezeContestDraws() {
     const frozen = { ...(state.settings.contestThemeOverrides || {}) };
     const plans = { ...(state.settings.contestPlanOverrides || {}) };
     for (let i = -10; i <= 0; i++) {
@@ -10214,14 +10225,7 @@
     }
     state.settings.contestThemeOverrides = frozen;
     state.settings.contestPlanOverrides = plans;
-    state.settings.contestRooms = rooms;
-    state.settings.contestColors = colors;
-    state.settings.contestThemes = themes;
-    await saveSettings(`Listes enregistrées ✓ ${plural(rooms.length || DEFAULT_CONTEST_ROOMS.length, 'pièce')}, ${themes.length ? plural(themes.length, 'thème') : 'thèmes par défaut'}, ${plural(colors.length || DEFAULT_CONTEST_COLORS.length, 'couleur')}.`);
-    renderPlanAdmin();
-    renderContestTile();
-  });
-
+  }
   // Atelier du conseil : choisir à la main l'idée qui remplace une proposition (même sorte : objet, couleur ou thème).
   function councilPick(day, old, onPick, opts = {}) {
     const type = old.type;
@@ -10462,13 +10466,15 @@
       themeVoteData = d;
       const reload = () => { themeVoteData = null; openAdminCouncil(); };
       tvAdminCards(box, d, reload);
-      propHistory(box, d);
+      propHistory(box, d, reload);
     } catch (e) { box.innerHTML = '<p class="muted">Réserve d\'idées indisponible. Vérifie ta connexion.</p>'; }
   }
   // Historique de toutes les idées proposées par les joueuses : gagnée (et quand), passée au vote sans gagner,
   // dans le vote, en file d'attente, refusée ou à valider. Les idées proposées plusieurs fois sont signalées.
-  let phFilter = 'all', phQuery = '';
-  function propHistory(wrap, d) {
+  let phFilter = 'all', phQuery = '', phSort = 'all';
+  // Sorte d'une idée proposée : thème composé (de la liste), nouveau thème (écrit par la joueuse), couleur ou objet.
+  const phSortOf = (p) => { const t = p.etype || 'theme'; return t === 'theme' ? (p.form === 'compo' ? 'theme' : 'new') : t; };
+  function propHistory(wrap, d, reload) {
     const wins = Object.values(d.recs || {}).filter((r) => r && r.win);
     const liveIds = new Set(d.queue.live.map((p) => p.id));
     const waitIds = new Set(d.queue.waiting.map((p) => p.id));
@@ -10499,17 +10505,38 @@
     card.innerHTML = `<h3 class="cv3-h3">📜 Historique des propositions (${items.length})</h3>
       <p class="cv3-note">🏆 ${count('won')} gagnée${count('won') > 1 ? 's' : ''} · 🥈 ${count('lost')} pas gagnée${count('lost') > 1 ? 's' : ''} · 🗳️ ${count('live')} dans le vote · ⏳ ${count('wait')} en file · 📝 ${count('pending')} à valider · ✕ ${count('refused')} refusée${count('refused') > 1 ? 's' : ''}${nDup ? ` · 👯 ${nDup} en double` : ''}</p>
       <div class="ph-tools"><input type="search" class="ph-search" placeholder="Chercher une idée ou une joueuse" aria-label="Chercher une idée ou une joueuse">
+      <select class="ph-sort coffre-select" aria-label="Sorte d'idée">
+        <option value="all">Toutes les sortes</option><option value="theme">📖 Thèmes</option><option value="new">✨ Nouveaux thèmes</option><option value="color">🎨 Couleurs</option><option value="object">🧸 Objets</option>
+      </select>
       <select class="ph-filter coffre-select" aria-label="Filtrer">
         <option value="all">Toutes</option><option value="won">🏆 Gagnées</option><option value="lost">🥈 Pas gagnées</option><option value="live">🗳️ Dans le vote</option>
         <option value="wait">⏳ En file d'attente</option><option value="pending">📝 À valider</option><option value="refused">✕ Refusées</option><option value="dup">👯 En double</option>
       </select></div>
       <div class="tv-list ph-list"></div>`;
     const list = card.querySelector('.ph-list');
-    const search = card.querySelector('.ph-search'), filter = card.querySelector('.ph-filter');
-    search.value = phQuery; filter.value = phFilter;
+    const search = card.querySelector('.ph-search'), filter = card.querySelector('.ph-filter'), sortSel = card.querySelector('.ph-sort');
+    search.value = phQuery; filter.value = phFilter; sortSel.value = phSort;
+    const inList = (text) => contestThemes().some((t) => normalizeText(t) === normalizeText(text));
+    // Ajoute un nouveau thème de joueuse à la liste des thèmes du concours (et l'accepte s'il attendait la validation).
+    const addToList = async (it, btn) => {
+      btn.disabled = true;
+      if (it.p.status === 'pending') {
+        try {
+          if (!(await putThemeDocChecked({ ...it.p, status: 'accepted', readyDay: today(), readyAt: Date.now() }))) { toast('⚠️ La validation n\'a pas été enregistrée. Réessaie.'); btn.disabled = false; return; }
+        } catch (e) { toast('La validation n\'a pas pu être enregistrée.'); btn.disabled = false; return; }
+      }
+      const list = Array.isArray(state.settings.contestThemes) && state.settings.contestThemes.filter(Boolean).length ? [...state.settings.contestThemes] : [...DEFAULT_THEMES];
+      if (!list.some((t) => normalizeText(t) === normalizeText(it.p.text))) {
+        freezeContestDraws();
+        state.settings.contestThemes = [...list, it.p.text];
+        if (!(await saveSettings(`« ${it.p.text} » est ajouté à ta liste de thèmes ✓`))) { btn.disabled = false; return; }
+      }
+      if (reload) reload(); else draw();
+    };
     const draw = () => {
       const q = normalizeText(phQuery);
       const shown = items
+        .filter((it) => phSort === 'all' || phSortOf(it.p) === phSort)
         .filter((it) => phFilter === 'all' || (phFilter === 'dup' ? it.st !== 'refused' && dups.get(dupKey(it.c)) > 1 : it.st === phFilter))
         .filter((it) => !q || normalizeText(`${candText(it.c)} ${ADMIN_PSEUDOS.includes(it.p.owner) ? ADMIN_DISPLAY_NAME : `${it.p.ownerName || ''} ${it.p.owner || ''}`}`).includes(q))
         .sort((a, b) => (phFilter === 'dup' ? dupKey(a.c).localeCompare(dupKey(b.c)) : 0) || (b.p.created || 0) - (a.p.created || 0));
@@ -10525,11 +10552,29 @@
         stEl.className = 'ph-status';
         stEl.textContent = `${ico} ${lab}${it.won.length ? ` : jouée ${it.won.map((x) => `le ${dayShort(x)}`).join(', ')}` : ''}${it.st !== 'refused' && n > 1 ? ` · 👯 proposée ${n} fois` : ''}`;
         row.querySelector('.tv-main').appendChild(stEl);
+        if (phSortOf(it.p) === 'new' && it.st !== 'refused') {
+          if (inList(it.p.text)) {
+            const ok = document.createElement('span');
+            ok.className = 'ph-inlist';
+            ok.textContent = '✓ Dans ta liste';
+            row.appendChild(ok);
+          } else {
+            const add = document.createElement('button');
+            add.type = 'button';
+            add.className = 'btn btn-ghost ph-add';
+            add.textContent = '＋ Ma liste';
+            add.title = it.st === 'pending' ? 'Accepter cette idée et l\'ajouter à ta liste de thèmes' : 'Ajouter ce thème à ta liste de thèmes du concours';
+            add.setAttribute('aria-label', `Ajouter « ${it.p.text} » à ta liste de thèmes`);
+            add.addEventListener('click', () => addToList(it, add));
+            row.appendChild(add);
+          }
+        }
         list.appendChild(row);
       }
     };
     search.addEventListener('input', () => { phQuery = search.value; draw(); });
     filter.addEventListener('change', () => { phFilter = filter.value; draw(); });
+    sortSel.addEventListener('change', () => { phSort = sortSel.value; draw(); });
     draw();
     wrap.appendChild(card);
   }
