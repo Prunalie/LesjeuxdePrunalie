@@ -8205,7 +8205,7 @@
       <form class="tv-compo"><select class="field tv-etype"><option value="color">une couleur</option><option value="theme">un thème</option><option value="object">un objet</option></select><select class="field tv-elem"></select><button class="btn btn-primary" type="submit">Proposer</button>
         <div class="tv-objpick" hidden><input class="field tv-objsearch" type="search" placeholder="Chercher un objet…" aria-label="Chercher un objet"><div class="tv-objgrid" role="listbox" aria-label="Choisis un objet"></div></div></form>
       <form class="tv-form tv-new" hidden><input class="field tv-input" type="text" maxlength="${THEME_TEXT_MAX}" placeholder="Ton idée (ex : Fête foraine)" aria-label="Ton idée de thème"><button class="btn btn-primary" type="submit">Proposer</button></form>
-      <p class="cv3-note tv-new-note" hidden>Un nouveau thème passe d'abord par l'administratrice.</p>
+      <p class="cv3-note tv-new-note" hidden>Un thème qui n'existe pas encore passe d'abord par l'administratrice. Un thème, une couleur ou un objet qui existe déjà entre directement dans la file.</p>
       <div class="tv-mine"></div>`;
     wrap.appendChild(propCard);
     const elemSel = propCard.querySelector('.tv-elem');
@@ -8284,7 +8284,19 @@
       e.preventDefault();
       const text = propCard.querySelector('.tv-input').value.trim().replace(/\s+/g, ' ');
       if (text.length < 2) { toast('Écris un thème d\'au moins 2 lettres.'); return; }
-      if (themeList.some((t) => normalizeText(t) === normalizeText(text)) || d.pool.some((p) => p.form !== 'compo' && p.status !== 'refused' && normalizeText(p.text) === normalizeText(text))) { toast('Ce thème existe déjà : utilise « Composer » pour le proposer.'); return; }
+      // Un thème, une couleur ou un objet qui existe déjà : pas besoin de la validation de l'administratrice,
+      // l'idée est enregistrée comme si elle avait été composée (pièce au choix pour une couleur ou un objet).
+      const n = normalizeText(text);
+      const theme = themeList.find((t) => normalizeText(t) === n);
+      const col = !theme && colList.find((c) => normalizeText(c.name) === n);
+      const obj = !theme && !col && objList.find((o) => normalizeText(o.label) === n);
+      if (theme || col || obj) {
+        const etype = theme ? 'theme' : col ? 'color' : 'object';
+        const known = { form: 'compo', etype, room: '', status: 'accepted', readyDay: today(), readyAt: Date.now(), text: theme || (col ? col.name : obj.label) };
+        if (obj) known.imageId = obj.id;
+        send(known, ideaOfDoc(known));
+        return;
+      }
       const doc = { etype: 'theme', room: '', text, status: 'pending' };
       send(doc, ideaOfDoc(doc));
     });
