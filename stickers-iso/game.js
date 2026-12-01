@@ -13714,6 +13714,7 @@
     if (state.profile.lastDaily === today()) { toast('La chouette fait la sieste 💤 Elle revient demain matin avec ta bourse.'); return; }
     const amount = owlAmount();
     $('#bourseAmount').textContent = `+${amount}`;
+    $('#bourseDialog .bourse-ing').hidden = !carnetOn(); // pas de potion du jour tant que la salle des potions n'est pas ouverte
     if (carnetOn()) {
       const streak = carnetStreakBefore();
       const next = bourseAmount(streak + 1);
