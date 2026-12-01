@@ -14269,8 +14269,10 @@
     const { day: D } = adventToday();
     const opened = adventState().opened;
     if (opened[day]) return 'open';
+    // Une nouveauté est déjà ouverte dès sa sortie (à minuit) : la joueuse l'a vue en arrivant, pas de paquet à déballer.
+    if (isFeatureDay(day) && day <= D) return 'open';
     if (day === D) return 'today';
-    if (day < D) return isFeatureDay(day) ? 'today' : 'missed';
+    if (day < D) return 'missed';
     return 'future';
   }
   const adventDateLabel = (day) => `${day === 1 ? '1er' : day} décembre`;
@@ -14352,7 +14354,8 @@
     const top = cab.getBoundingClientRect().top + window.scrollY;
     const foot = $('#evFoot').offsetHeight + 18;
     const avail = window.innerHeight - top - foot;
-    const maxW = cab.parentElement.clientWidth;
+    const cs = getComputedStyle(cab.parentElement);
+    const maxW = cab.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); // sans les marges du bord
     const ratio = cab.offsetHeight / cab.offsetWidth || 1.6;
     cab.style.width = `${Math.floor(Math.min(maxW, avail / ratio))}px`;
   }
@@ -14411,7 +14414,7 @@
     const gi = giftInfo(g);
     const box = $('#evGift');
     const opened = adventState().opened[day];
-    $('#evGiftKicker').textContent = adventDateLabel(day);
+    $('#evGiftKicker').textContent = g.type === 'feature' ? `${adventDateLabel(day)} · ✨ sortie à minuit` : adventDateLabel(day);
     $('#evGiftName').textContent = gi.name;
     $('#evGiftText').textContent = animate || opened === today()
       ? (day >= 25 ? 'Ajouté à ton inventaire. Joyeux Noël !' : 'Ajouté à ton inventaire. Reviens demain pour le tiroir suivant !')
@@ -14467,7 +14470,7 @@
     tile.hidden = !eventsOn();
     if (!eventsOn()) return;
     const { day: D } = adventToday();
-    const todo = D >= 1 && D <= 25 && state.profile && !adventState().opened[D];
+    const todo = D >= 1 && D <= 25 && state.profile && !adventState().opened[D] && !isFeatureDay(D);
     showFee(tab, todo, 'Le tiroir du jour t\'attend');
     showFee(tile, todo, 'Le tiroir du jour t\'attend');
     $('#homeAventSub').textContent = D < 1 ? 'Ouverture le 1er décembre' : D > 25 ? 'Joyeux Noël !' : todo ? `Le tiroir du ${adventDateLabel(D)} t'attend` : 'Reviens demain pour le tiroir suivant';

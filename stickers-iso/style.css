@@ -3842,3 +3842,6 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 
 /* Ruban « À venir » des potions : à l'horizontale (le dessin est penché de -18° : on le redresse) */
 .lib-pot-ruban { transform: rotate(18deg); transform-origin: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+/* En-tête du cabinet : sur téléphone, le compteur « Jour N » ne sort plus de l'écran (le titre passe sur 2 lignes si besoin). */
+.ev-head > div { flex: 1 1 auto; min-width: 0; }
+.ev-head .ev-count { flex: 0 1 38%; font-size: 14px; }
