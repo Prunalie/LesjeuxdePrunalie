@@ -7421,7 +7421,9 @@
     const idx = Math.round((Date.UTC(y, m - 1, dd) - Date.UTC(2026, 0, 1)) / 86400000);
     // Idée élue par le vote de la veille (côté administratrice pour l'instant) : elle remplace le tirage, sauf choix manuel.
     // L'idée élue porte sa pièce (ou « au choix »).
-    const win = themeVoteOn() && !ov.kind && !ov.value ? themeWinners[day] : null;
+    // Un jour passé : l'idée élue l'emporte sur un tirage figé (un « value » seul, écrit par erreur en enregistrant la liste).
+    const frozenOnly = !ov.kind && !ov.room && !ov.objectId && day < today();
+    const win = themeVoteOn() && !ov.kind && (!ov.value || frozenOnly) ? themeWinners[day] : null;
     if (win) {
       const wr = win.room && win.room !== FREE_ROOM ? win.room : '';
       if (win.type === 'theme') return { day, room: '', kind: 'general', value: win.label, text: win.label };
