@@ -3807,3 +3807,35 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .ev-gift-go { margin-top: 8px; background: linear-gradient(#F6DC8F, #C9912F); }
 .ev-gift-go[hidden] { display: none; }
 .advent-row.nouveaute { border-color: #E6B85C; background: rgba(230, 184, 92, .14); }
+
+/* Menu admin : jour simulé pour la vue joueuse */
+.as-player-row.as-sim { flex-wrap: wrap; cursor: default; }
+.as-sim select { flex: 1 1 100%; }
+
+/* Chouette de la bourse du matin : elle attend (dandinement + 2 petits sauts, halo doré, bourse qui brille),
+   puis fait la sieste (respiration, « z Z ») jusqu'au lendemain. */
+.lib-owl { position: absolute; pointer-events: none; user-select: none; }
+.lib-owl .o-body { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.lib-owl .o-body img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lib-owl .owl-halo, .lib-owl .purse-glow, .lib-owl .p-spark, .lib-owl .zz { display: none; }
+.owl-wait .o-body { animation: owlhop 3.6s ease-in-out infinite; }
+@keyframes owlhop { 0%, 58%, 100% { transform: translateY(0) rotate(0); } 8%, 22% { transform: translateY(-1.5px) rotate(-2deg); } 30%, 44% { transform: translateY(-1.5px) rotate(2deg); }
+  64% { transform: translateY(0) scale(1.04, .94); } 70% { transform: translateY(-12px) scale(.97, 1.04) rotate(-3deg); } 76% { transform: translateY(0) scale(1.05, .95); } 82% { transform: translateY(-6px) rotate(2deg); } 88% { transform: translateY(0) scale(1.02, .98); } }
+.owl-wait .owl-halo { display: block; position: absolute; left: -25%; top: -14.1%; width: 150%; height: 130.3%; border-radius: 50%; background: radial-gradient(#FFF1B8aa, #F4D58A44 45%, transparent 70%); animation: owlHalo 2.4s ease-in-out infinite; }
+@keyframes owlHalo { 0%, 100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+.owl-wait .purse-glow { display: block; position: absolute; left: 26.1%; top: 66.7%; width: 50%; height: 44.4%; border-radius: 50%; background: radial-gradient(#FFE58Acc, #F4C95C55 45%, transparent 70%); animation: owlHalo 1.6s ease-in-out infinite; }
+.owl-wait .p-spark { display: block; position: absolute; top: 82.8%; width: 5px; height: 5px; border-radius: 50%; background: #FFE58A; box-shadow: 0 0 8px #F4D58A; animation: owlSpark 2.2s ease-out infinite; }
+@keyframes owlSpark { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(var(--dx), -34px) scale(1); opacity: 0; } }
+.owl-sleep .o-body { animation: owlBreathe 4s ease-in-out infinite; }
+@keyframes owlBreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
+.owl-sleep .zz { display: block; position: absolute; font-family: 'Cinzel', serif; font-weight: 700; color: #D2BF93; animation: owlZz 3s ease-in infinite; opacity: 0; }
+@keyframes owlZz { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(16px, -30px) scale(1.2); opacity: 0; } }
+/* Fenêtre de la bourse : le montant arrive en grossissant */
+.bourse-amount { animation: bourseAmt .7s .25s cubic-bezier(.2, .8, .3, 1.3) both; }
+@keyframes bourseAmt { 0% { transform: scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .owl-wait .o-body, .owl-wait .owl-halo, .owl-wait .purse-glow, .owl-sleep .o-body, .bourse-amount { animation: none; }
+  .owl-wait .owl-halo, .owl-wait .purse-glow { opacity: .85; }
+  .owl-wait .p-spark { display: none; }
+  .owl-sleep .zz { animation: none; opacity: .8; }
+}

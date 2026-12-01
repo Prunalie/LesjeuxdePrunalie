@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612020030">
+  <link rel="stylesheet" href="style.css?v=202612020100">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -73,7 +73,15 @@
         <section id="homeLib" class="home-lib" hidden aria-label="La pièce du manoir">
           <div class="lib-scene">
             <img class="lib-bg" src="manoir/accueil/scene.svg" alt="" width="390" height="214">
-            <img id="libOwlImg" class="lib-deco" src="manoir/accueil/chouette.svg" alt="" style="left:10.769%;top:50.467%;width:22.564%;height:46.262%">
+            <div id="libOwl" class="lib-owl owl-wait" aria-hidden="true" style="left:10.769%;top:50.467%;width:22.564%;height:46.262%">
+              <span class="owl-halo"></span>
+              <div class="o-body">
+                <img id="libOwlImg" src="manoir/accueil/chouette.svg?v=2" alt="">
+                <span class="purse-glow"></span>
+                <span class="p-spark" style="left:38.6%;--dx:-6px;animation-delay:0s"></span><span class="p-spark" style="left:52.3%;--dx:6px;animation-delay:.7s"></span><span class="p-spark" style="left:45.5%;--dx:0px;animation-delay:1.4s"></span>
+              </div>
+              <span class="zz" style="left:70.5%;top:4%;font-size:13px">z</span><span class="zz" style="left:75%;top:0;font-size:17px;animation-delay:1s">z</span><span class="zz" style="left:79.5%;top:-4%;font-size:21px;animation-delay:2s">Z</span>
+            </div>
             <img id="libFiole" class="lib-deco" src="manoir/accueil/fiole-bleue.svg" alt="" style="left:33.333%;top:72.897%;width:7.692%;height:19.626%">
             <img id="libGrimRuban" class="lib-deco lib-grim-ruban" src="manoir/accueil/ruban-grimoire.svg" alt="" style="left:72.8%;top:39.7%;width:24%;">
             <img id="libPotionImg" class="lib-deco" src="manoir/accueil/potion-jour.svg" alt="" style="left:40.513%;top:66.822%;width:11.795%;height:28.037%">
@@ -180,6 +188,7 @@
             <label class="as-player-row"><input type="radio" name="viewMode" value="admin"><span>En administratrice</span></label>
             <label class="as-player-row"><input type="radio" name="viewMode" value="player"><span>Comme une joueuse <small>(ce qu'elles ont aujourd'hui)</small></span></label>
             <label class="as-player-row"><input type="radio" name="viewMode" value="preview"><span>Comme une joueuse + nouveautés <small>(les essais en cours, sans les outils admin)</small></span></label>
+            <label class="as-player-row as-sim"><span>📅 Faire comme si on était le <small>(« Comme une joueuse » montre les nouveautés du calendrier sorties ce jour-là ; pour toi seulement)</small></span><select id="viewSimDay" class="coffre-select"></select></label>
           </fieldset>
           <div class="admin-grid">
             <button id="homeAtelier" class="mini home-card admin-card" hidden>
@@ -1227,7 +1236,7 @@
   <div id="bourseDialog" class="modal bourse-modal" hidden>
     <div class="bourse-box" role="dialog" aria-modal="true" aria-labelledby="bourseTitle">
       <div class="bourse-rays" aria-hidden="true"></div>
-      <img class="bourse-owl" src="manoir/accueil/chouette-aile-levee.svg" alt="" width="176" height="198">
+      <img class="bourse-owl" src="manoir/accueil/chouette-aile-levee.svg?v=2" alt="" width="176" height="198">
       <div class="bourse-amount"><span id="bourseAmount">+300</span> <span class="bourse-coin" aria-hidden="true"></span></div>
       <h2 id="bourseTitle" class="bourse-title">Ta bourse du matin !</h2>
       <p id="bourseText" class="bourse-text"></p>
@@ -1652,7 +1661,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612020030"></script>
-  <script src="game.js?v=202612020030"></script>
+  <script src="firebase-config.js?v=202612020100"></script>
+  <script src="game.js?v=202612020100"></script>
 </body>
 </html>

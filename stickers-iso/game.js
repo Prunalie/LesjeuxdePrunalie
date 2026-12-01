@@ -5623,6 +5623,21 @@
       : mode === 'preview' ? '👁️ Vue joueuse + nouveautés : comme une joueuse, avec les nouveautés en test.' : 'Retour à la vue administratrice.');
   }
   document.querySelectorAll('input[name="viewMode"]').forEach((r) => r.addEventListener('change', (e) => { if (e.target.checked) setViewMode(e.target.value); }));
+  // Jour simulé (le même que celui des réglages du calendrier) : la vue joueuse montre les nouveautés sorties ce jour-là.
+  function renderViewSim() {
+    const sel = $('#viewSimDay');
+    if (!sel || !state.isAdmin) return;
+    let sim = '';
+    try { sim = sessionStorage.getItem('ma-petite-piece:avent-jour') || ''; } catch (e) { /* rien */ }
+    const y = Number(new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric' }).format(new Date())) - (new Date().getMonth() === 0 ? 1 : 0);
+    sel.innerHTML = `<option value="">Aujourd'hui (vraie date)</option>${Array.from({ length: 25 }, (_, i) => i + 1).map((d) => `<option value="${y}:${d}">${d === 1 ? '1er' : d} décembre</option>`).join('')}`;
+    sel.value = [...sel.options].some((o) => o.value === sim) ? sim : '';
+  }
+  $('#viewSimDay').addEventListener('change', (e) => {
+    try { if (e.target.value) sessionStorage.setItem('ma-petite-piece:avent-jour', e.target.value); else sessionStorage.removeItem('ma-petite-piece:avent-jour'); } catch (err) { /* rien */ }
+    goHome();
+    toast(e.target.value ? `📅 Jour simulé : ${e.target.selectedOptions[0].textContent} (vue joueuse et calendrier, pour toi seulement)` : '📅 Retour à la vraie date.');
+  });
   $('#asPlayerBadge').addEventListener('click', () => setViewMode('admin'));
   $('#decoAsPlayer').addEventListener('change', (e) => {
     decoAsPlayer = e.target.checked;
@@ -6366,6 +6381,7 @@
     $('#homeCollectionBar').style.width = all.length ? `${Math.round((got / all.length) * 100)}%` : '0%';
     $('#homeAdmin').hidden = !state.isAdmin;
     document.querySelectorAll('input[name="viewMode"]').forEach((r) => { r.checked = r.value === viewMode; });
+    renderViewSim();
     $('#asPlayerBadge').hidden = !(state.isAdmin && asPlayer);
     $('#asPlayerBadge').textContent = VIEW_BADGE[viewMode] || '';
     const pending = state.myProposals.filter((x) => x.status === 'pending').length;
@@ -12561,10 +12577,18 @@
   // Chacune a sa date : le nouvel affichage peut sortir avant les potions (la salle des potions y est alors sous un ruban
   // « À venir », et la chouette apporte les pièces du jour habituelles).
   const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage' };
+  // Jour simulé par l'administratrice (Menu admin > Voir le jeu, ou réglages du calendrier) : 'AAAA-12-JJ', ou ''.
+  function adventSimDate() {
+    if (!state.isAdmin) return '';
+    let sim = '';
+    try { sim = sessionStorage.getItem('ma-petite-piece:avent-jour') || ''; } catch (e) { /* rien */ }
+    const [y, d] = sim.split(':').map(Number);
+    return y && d ? `${y}-12-${String(Math.min(d, 31)).padStart(2, '0')}` : '';
+  }
   function featureOn(key) {
     if (trialView()) return true;
     const gifts = (state.settings && state.settings.adventGifts) || {};
-    const t = today();
+    const t = adventSimDate() || today(); // vue « comme une joueuse » : on peut voir une sortie à l'avance
     return Object.values(gifts).some((g) => g && g.type === 'feature' && g.on && g.on <= t && g.id === key);
   }
   const carnetOn = () => featureOn('potions');
@@ -13663,8 +13687,11 @@
     if (g && g.firstChild && g.firstChild.nodeType === 3) g.firstChild.textContent = (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' ';
     // La chouette : avec sa bourse tant qu'elle n'est pas ouverte, puis la sieste jusqu'au lendemain.
     const taken = state.profile && state.profile.lastDaily === today();
-    $('#libOwlImg').src = `manoir/accueil/${taken ? 'chouette-sieste' : 'chouette'}.svg`;
-    $('#libOwlBtn').setAttribute('aria-label', taken ? 'La chouette fait la sieste : ta bourse est déjà ouverte' : 'Bourse du matin : la chouette t’attend');
+    // Elle attend (dandinement, halo, bourse qui brille) ou fait la sieste (yeux fermés, « z Z ») jusqu'au lendemain.
+    $('#libOwlImg').src = `manoir/accueil/${taken ? 'chouette-sieste' : 'chouette'}.svg?v=2`;
+    $('#libOwl').classList.toggle('owl-wait', !taken);
+    $('#libOwl').classList.toggle('owl-sleep', !!taken);
+    $('#libOwlBtn').setAttribute('aria-label', taken ? 'La chouette fait la sieste : ta bourse du jour est déjà récoltée' : 'Bourse du matin : la chouette t’attend');
     fitHomeLib();
     requestAnimationFrame(fitHomeLib);
     // Ruban « À venir » sur la boule à neige : affiché ou non selon le réglage (à mettre à 0 quand la maison sort).
@@ -13706,6 +13733,19 @@
   $('#libShop').addEventListener('click', () => libGo('#homeShop'));
   $('#libContest').addEventListener('click', () => libGo('#homeContest'));
   $('#libSticker').addEventListener('click', () => libGo('#homeCreations'));
+  // Le compteur de pièces monte en douceur de l'ancien au nouveau total (sauf mouvements réduits).
+  function countUpPoints(from, to) {
+    if (tourReduce() || to <= from) return;
+    const t0 = performance.now(), ms = 900;
+    // Le nombre de pièces : le texte au début de la 1re partie de chaque bulle (voir renderPoints).
+    const targets = [...document.querySelectorAll('.points-pill:not(#collectionTotal) .pill-part:first-child')].map((el) => el.firstChild).filter((n) => n && n.nodeType === 3);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      for (const n of targets) n.textContent = n.textContent.replace(/\d+/, String(v));
+      if (k < 1) requestAnimationFrame(step); else renderPoints();
+    };
+    requestAnimationFrame(step);
+  }
   // La bourse de la chouette : celle des potions (qui grossit avec la série) ou, sans les potions, les pièces du jour habituelles.
   const owlAmount = () => (carnetOn() ? bourseAmount() : dailyPoints());
   // La chouette apporte la bourse du matin.
@@ -13737,11 +13777,13 @@
     $('#bourseDialog').hidden = true;
     if (state.profile.lastDaily === today()) return;
     const amount = owlAmount();
+    const before = state.profile.points || 0;
     state.profile.points = (state.profile.points || 0) + amount;
     state.profile.lastDaily = today();
     saveProfile();
     renderPoints();
     document.querySelectorAll('.points-pill').forEach((el) => { el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); });
+    countUpPoints(before, state.profile.points);
     toast(`+${amount} 🪙 : merci, petite chouette !`);
     renderHomeLib();
     carnetCheck();
