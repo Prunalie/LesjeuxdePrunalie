@@ -12134,6 +12134,12 @@
     return `il y a ${days} jours`;
   };
 
+  // Tiroirs du calendrier de l'Avent ouverts cette année par une joueuse (numéros des jours, triés).
+  function adventOpenedDays(p) {
+    const a = p && p.advent;
+    if (!a || a.year !== adventToday().year || !a.opened) return [];
+    return Object.keys(a.opened).map(Number).filter((d) => d >= 1 && d <= 25).sort((x, y) => x - y);
+  }
   function renderPlayers() {
     const total = collectible().length;
     // Collections terminées : toutes les enveloppes en vente (avec des stickers) dont la joueuse a chaque sticker.
@@ -12147,13 +12153,15 @@
         const copies = Object.values(inv).reduce((a, b) => a + (b > 0 ? b : 0), 0);
         const lastSeen = p.lastSeen || (p.lastDaily ? new Date(p.lastDaily).getTime() : 0);
         const done = books.filter((ids) => ids.length && ids.every((id) => inv[id] > 0)).length;
-        return { p, distinct, copies, lastSeen, done };
+        const avent = adventOpenedDays(p);
+        return { p, distinct, copies, lastSeen, done, avent };
       })
       .sort((a, b) => {
         if (playersSort === 'name') return (a.p.pseudo || '').localeCompare(b.p.pseudo || '', 'fr');
         if (playersSort === 'points') return (b.p.points || 0) - (a.p.points || 0);
         if (playersSort === 'collection') return b.distinct - a.distinct;
         if (playersSort === 'done') return b.done - a.done || b.distinct - a.distinct;
+        if (playersSort === 'avent') return b.avent.length - a.avent.length;
         if (playersSort === 'contest') return ((contestStats[playerKey(b.p)] || {}).count || 0) - ((contestStats[playerKey(a.p)] || {}).count || 0);
         return b.lastSeen - a.lastSeen;
       });
@@ -12166,11 +12174,19 @@
     const active7 = players.filter((p) => (p.lastSeen || 0) > Date.now() - 7 * 86400000).length;
     $('#playersCount').textContent = `${plural(players.length, 'joueur')} · ${active7} venu${active7 > 1 ? 's' : ''} ces 7 derniers jours`
       + (Object.keys(contestStats).length ? ` · ${plural(Object.values(contestStats).reduce((a, c) => a + c.count, 0), 'participation')} aux concours` : '')
+      + (() => {
+        // Calendrier de l'Avent : combien ont ouvert le tiroir du jour, et le total de tiroirs ouverts (sans l'administratrice).
+        const { day: D } = adventToday();
+        if (D < 1) return '';
+        const opened = real.map((p) => adventOpenedDays(p));
+        const todayN = opened.filter((d) => d.includes(D)).length;
+        return ` · 🎄 ${D <= 25 ? `${todayN} tiroir${todayN > 1 ? 's' : ''} du jour ouvert${todayN > 1 ? 's' : ''}, ` : ''}${opened.reduce((a, d) => a + d.length, 0)} cadeau${opened.reduce((a, d) => a + d.length, 0) > 1 ? 'x' : ''} ouvert${opened.reduce((a, d) => a + d.length, 0) > 1 ? 's' : ''} en tout`;
+      })()
       + (nights ? ` · 🌙 ${nights} jou${nights > 1 ? 'ent' : 'e'} d'habitude la nuit (minuit-5 h)` : '');
     const body = $('#playersList');
     body.innerHTML = '';
     $('#playersEmpty').hidden = list.length > 0;
-    for (const { p, distinct, copies, lastSeen, done } of list) {
+    for (const { p, distinct, copies, lastSeen, done, avent } of list) {
       const key = playerKey(p);
       const row = document.createElement('article');
       row.className = 'player-row';
@@ -12185,6 +12201,7 @@
           <div><dt>Terminées</dt><dd class="s-done"></dd></div>
           <div><dt>Étoiles</dt><dd class="s-stars"></dd></div>
           <div><dt>Concours</dt><dd class="s-contest"></dd></div>
+          <div><dt>Avent</dt><dd class="s-avent"></dd></div>
         </dl>
         <div class="player-unlocks"></div>
         <div class="player-actions">
@@ -12201,6 +12218,9 @@
       row.querySelector('.s-coll').textContent = total ? `${distinct}/${total}` : `${distinct}`;
       row.querySelector('.s-coll').title = `${copies} exemplaires en tout`;
       row.querySelector('.s-stars').textContent = `🌟 ${p.stars || 0}`;
+      const aD = adventToday().day;
+      row.querySelector('.s-avent').textContent = `🎄 ${avent.length}/${Math.min(Math.max(aD, 0), 25)}`;
+      row.querySelector('.s-avent').title = avent.length ? `Tiroirs ouverts : ${avent.join(', ')}` : 'Aucun tiroir ouvert';
       const cs = contestStats[key];
       row.querySelector('.s-contest').textContent = `🏆 ${cs ? cs.count : 0}`;
       row.querySelector('.s-contest').title = cs ? `${plural(cs.count, 'participation')} · dernière : ${dayLabel(cs.last)}` : 'Aucune participation';
