@@ -3450,8 +3450,32 @@
     const r = currentRoom();
     if (r && r.contestDay) $('#contestBannerText').textContent = contestBannerText(r.contestDay);
   }
+  // Version du jeu : si le site a été mis à jour pendant que la page restait ouverte (ex. la veille au soir), on recharge
+  // dès que rien n'est en cours (au retour sur la page, puis toutes les 30 s). On relit index.html au plus toutes les 10 min.
+  const APP_V = (() => { const sc = [...document.scripts].find((x) => /game\.js\?v=/.test(x.src)); const m = sc && sc.src.match(/v=(\d+)/); return m ? m[1] : ''; })();
+  let newerV = false, versionCheckedAt = 0;
+  async function checkNewVersion(force = false) {
+    if (!APP_V || newerV || (!force && Date.now() - versionCheckedAt < 10 * 60 * 1000)) return newerV;
+    versionCheckedAt = Date.now();
+    try {
+      const t = await (await fetch(`index.html?c=${Date.now()}`, { cache: 'no-store' })).text();
+      const m = t.match(/game\.js\?v=(\d+)/);
+      newerV = !!(m && m[1] !== APP_V);
+    } catch (e) { /* hors ligne : on réessaiera */ }
+    return newerV;
+  }
+  async function reloadIfNewer(force = false) {
+    if (document.visibilityState !== 'visible' || !state.profile || !(await checkNewVersion(force))) return false;
+    if (busyForReload() || !$('#tourLayer').hidden || !$('#evGift').hidden) return false; // on attend que la fenêtre soit fermée
+    try { select(null); await saveRoom(); } catch (e) { /* on recharge quand même */ }
+    toast('Nouvelle version du jeu : mise à jour…');
+    setTimeout(() => location.reload(), 400);
+    return true;
+  }
+  setInterval(() => { reloadIfNewer(); }, 30 * 1000);
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (await reloadIfNewer(true)) return;
     const away = hiddenAt ? Date.now() - hiddenAt : 0;
     hiddenAt = null;
     if (!state.profile) return;
