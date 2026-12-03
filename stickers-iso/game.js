@@ -61,6 +61,13 @@
     smCache.set(id, d);
     return d;
   }
+  // En boutique Décor, chaque motif sur mesure s'achète une fois (au prix d'un papier peint) : « sm:raye », « sm:pois ».
+  // Ensuite, toutes les couleurs sont permises. previewId : un exemple de couleurs pour l'aperçu.
+  const SM_DEFAULT = { raye: ['FFF8EF', 'F7A8B8'], pois: ['FFF8EF', 'B07AD8'] };
+  function smProduct(motif) {
+    const ex = customDeco(`sm:${motif}:${SM_DEFAULT[motif][0]}:${SM_DEFAULT[motif][1]}`);
+    return { ...ex, id: `sm:${motif}`, previewId: ex.id, name: `${SM_MOTIFS[motif]} sur mesure`, collection: '✨ Sur mesure : choisis tes couleurs', product: true };
+  }
   class DecoMap extends Map {
     get(id) { return super.get(id) || customDeco(id) || undefined; }
     has(id) { return super.has(id) || !!customDeco(id); }
@@ -5529,13 +5536,21 @@
     drawRoom();
   }
   const smId = (s) => `sm:${s.motif}:${s.bg}:${s.fg}`;
+  const decoPriceWallText = () => `${setting('decoPriceWall')} 🪙`;
   function smSection(list, cur) {
     const c = customDeco(cur);
     const h = document.createElement('h3');
     h.className = 'deco-group sm-title';
     h.textContent = '🎨 Sur mesure : choisis tes couleurs';
     list.appendChild(h);
-    for (const motif of Object.keys(SM_MOTIFS)) {
+    const mine = Object.keys(SM_MOTIFS).filter((m) => decoOwned(`sm:${m}`) || (c && c.motif === m));
+    if (!mine.length) {
+      const p = document.createElement('p');
+      p.className = 'muted deco-empty';
+      p.textContent = `Rayures ou pois aux couleurs de ton choix : débloque-les dans la boutique (🎨 Décor), ${decoPriceWallText()} chacun.`;
+      list.appendChild(p);
+    }
+    for (const motif of mine) {
       const start = c && c.motif === motif ? { motif, bg: c.bg.slice(1), fg: c.fg.slice(1) } : { motif, bg: 'FFF8EF', fg: motif === 'raye' ? 'F7A8B8' : 'B07AD8' };
       const b = document.createElement('button');
       b.type = 'button';
@@ -5620,7 +5635,9 @@
   function renderDecoShop() {
     const list = $('#decoShopList');
     list.innerHTML = '';
-    const kinds = ['wall', 'floor'].filter((k) => decoList(k, true).length);
+    const smShop = featureOn('papier') ? Object.keys(SM_MOTIFS).map(smProduct) : [];
+    const shopList = (k) => (k === 'wall' ? [...smShop, ...decoList(k, true)] : decoList(k, true));
+    const kinds = ['wall', 'floor'].filter((k) => shopList(k).length);
     if (kinds.length && !kinds.includes(decoShopKind)) decoShopKind = kinds[0];
     $('#decoTabs').hidden = kinds.length < 2;
     document.querySelectorAll('#decoTabs .dv-tab').forEach((t) => t.classList.toggle('active', t.dataset.kind === decoShopKind));
@@ -5634,7 +5651,7 @@
       sec.innerHTML = `<div class="dv-sec-head"><span class="dv-sec-icon" style="background:${meta.bg}">${meta.icon}</span><h2></h2></div>`;
       sec.querySelector('h2').textContent = meta.title;
       let grid = null, last = null;
-      for (const d of decoList(kind, true)) {
+      for (const d of shopList(kind)) {
         const col = d.collection || 'Sans collection';
         if (col !== last) {
           const pill = document.createElement('div');
@@ -5689,7 +5706,8 @@
   function openDecoPreview(d) {
     $('#decoPreviewTitle').textContent = d.name;
     const colors = { ...DEFAULT_COLORS };
-    if (d.kind === 'wall') { colors.wallLeftDeco = d.id; colors.wallRightDeco = d.id; } else colors.floorDeco = d.id;
+    const pid = d.previewId || d.id; // motif sur mesure : un exemple de couleurs
+    if (d.kind === 'wall') { colors.wallLeftDeco = pid; colors.wallRightDeco = pid; } else colors.floorDeco = pid;
     $('#decoPreviewSvg').innerHTML = roomSvg(colors, null);
     const box = $('#decoPreviewActions');
     box.innerHTML = '';
@@ -5714,7 +5732,7 @@
     state.profile.decos = { ...(state.profile.decos || {}), [d.id]: true };
     renderPoints();
     saveProfile();
-    toast(`« ${d.name} » est à toi ! Tu le trouves dans 🎨 Couleurs, quand tu décores une pièce.`);
+    toast(d.product ? `« ${d.name} » est à toi ! Dans une pièce, touche le carré du papier peint pour choisir tes couleurs.` : `« ${d.name} » est à toi ! Tu le trouves dans 🎨 Couleurs, quand tu décores une pièce.`);
     renderDecoShop();
   }
   $('#standDeco').addEventListener('click', async () => {
