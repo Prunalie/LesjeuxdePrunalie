@@ -43,6 +43,29 @@
   };
   const DEFAULT_BACKGROUND = '#f6f0ea';
 
+  // Papier peint sur mesure : son identifiant dit tout (« sm:<motif>:<fond>:<motif> », couleurs en hexadécimal sans #),
+  // le dessin est fabriqué à la demande. Rien à enregistrer dans le catalogue : une pièce qui en a un s'affiche chez tout
+  // le monde (galerie du concours comprise). Les papiers sur mesure ne sont jamais listés (ni en boutique, ni à l'atelier).
+  const SM_MOTIFS = { raye: 'Rayures', pois: 'Pois' };
+  const smCache = new Map();
+  function customDeco(id) {
+    const m = /^sm:(raye|pois):([0-9a-f]{6}):([0-9a-f]{6})$/i.exec(id || '');
+    if (!m) return null;
+    if (smCache.has(id)) return smCache.get(id);
+    const [, motif, bg, fg] = m;
+    const svg = motif === 'raye'
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="#${bg}"/><rect x="12" width="16" height="40" fill="#${fg}"/></svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="#${bg}"/><circle cx="10" cy="10" r="5.5" fill="#${fg}"/><circle cx="30" cy="30" r="5.5" fill="#${fg}"/></svg>`;
+    const url = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    const d = { id, kind: 'wall', custom: true, motif, bg: `#${bg}`, fg: `#${fg}`, name: `${SM_MOTIFS[motif]} sur mesure`, w: 40, h: 40, size: 0.7, data: url, url, price: 0 };
+    smCache.set(id, d);
+    return d;
+  }
+  class DecoMap extends Map {
+    get(id) { return super.get(id) || customDeco(id) || undefined; }
+    has(id) { return super.has(id) || !!customDeco(id); }
+  }
+
   const state = {
     player: null,        // { key, name } : key = pseudo normalisé, sert d'identifiant
     rooms: [],           // pièces du joueur : { id, owner, name, stickers, colors, thumb, updated }
@@ -55,7 +78,7 @@
     mails: [],           // boîte aux lettres : { id, to, title, text, reward, read, claimed, created }
     myProposals: [],     // stickers proposés par le joueur : { id, name, data, status, reward, ... }
     proposals: [],       // coffre (administratrice) : toutes les propositions
-    decos: new Map(),    // papiers peints et sols : id -> { id, kind: 'wall' | 'floor', name, collection, price, size, data, url, w, h }
+    decos: new DecoMap(), // papiers peints et sols (+ sur mesure, fabriqués à la demande) : id -> { id, kind: 'wall' | 'floor', name, collection, price, size, data, url, w, h }
     images: new Map(),   // catalogue : id -> { id, envelope, rarity, name, data, url, w, h }
     stickers: [],        // ordre du tableau = ordre d'empilement (dernier = devant)
     ambient: 100,        // lumière de la pièce, de 5 (nuit) à 100 (jour)
@@ -3267,7 +3290,7 @@
     $('#homeHouse').hidden = true; // fusionnée avec « Mes pièces » : l'entrée s'appelle « Ma maison »
     $('#homeAdmin').hidden = !state.isAdmin;
     state.images = new Map();
-    state.decos = new Map();
+    state.decos = new DecoMap();
     decosTried = false;
     let gained = 0;
     let isNew = false;
@@ -5468,6 +5491,7 @@
     const otherDeco = otherId && state.decos.get(otherId);
     if (otherDeco && otherId !== cur) action(`Même que le ${slot.otherName} : ${otherDeco.name}`, 'btn-primary', () => applyDeco(otherId));
     if (cur) action('✕ Retirer', 'btn-ghost', () => applyDeco(''));
+    if (slot.kind === 'wall' && featureOn('papier')) smSection(list, cur);
     const owned = decoList(slot.kind).filter((d) => decoOwned(d.id));
     decoGroups(owned, list, (d) => {
       const b = document.createElement('button');
@@ -5487,6 +5511,74 @@
       p.textContent = slot.kind === 'post' ? 'Aucun poteau pour l\'instant : importe-en dans l\'Atelier décor (les poteaux par défaut restent en place).' : slot.kind === 'halfwall' ? 'Aucun demi-mur pour l\'instant : importe-en dans l\'Atelier décor.' : slot.kind === 'floor' ? 'Aucun sol pour l\'instant : il y en a à la boutique (🎨 Décor).' : 'Aucun papier peint pour l\'instant : il y en a à la boutique (🎨 Décor).';
       list.appendChild(p);
     }
+  }
+  // Papier peint sur mesure : motif (rayures ou pois), couleur du fond et couleur du motif, avec un aperçu.
+  const SM_COLORS = ['FFF8EF', 'F7E3C8', 'FFE08A', 'FFC84A', 'E8906B', 'F7A8B8', 'F0658A', 'B5543A', 'D9C4FF', 'B07AD8', 'A8D5F0', '6CB4E0', '2F5D8A', 'C9E8D9', '7CC59B', '3E7C59', 'A86E44', '5A3E3A', '2E2B28', 'FFFFFF'];
+  let smDraft = null; // { motif, bg, fg } en cours de réglage
+  const smId = (s) => `sm:${s.motif}:${s.bg}:${s.fg}`;
+  function smSection(list, cur) {
+    const c = customDeco(cur);
+    const h = document.createElement('h3');
+    h.className = 'deco-group sm-title';
+    h.textContent = '🎨 Sur mesure : choisis tes couleurs';
+    list.appendChild(h);
+    for (const motif of Object.keys(SM_MOTIFS)) {
+      const start = c && c.motif === motif ? { motif, bg: c.bg.slice(1), fg: c.fg.slice(1) } : { motif, bg: 'FFF8EF', fg: motif === 'raye' ? 'F7A8B8' : 'B07AD8' };
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'deco-item sm-item' + (c && c.motif === motif ? ' active' : '');
+      b.appendChild(decoThumb(customDeco(smId(start))));
+      const n = document.createElement('span');
+      n.className = 'deco-name';
+      n.textContent = `${SM_MOTIFS[motif]} sur mesure`;
+      b.appendChild(n);
+      b.addEventListener('click', () => { smDraft = start; renderSmEditor(); });
+      list.appendChild(b);
+    }
+    const h2 = document.createElement('h3');
+    h2.className = 'deco-group';
+    h2.textContent = 'Tes papiers peints';
+    list.appendChild(h2);
+  }
+  function renderSmEditor() {
+    const list = $('#decoPickList');
+    list.innerHTML = '';
+    const d = customDeco(smId(smDraft));
+    const box = document.createElement('div');
+    box.className = 'sm-editor';
+    box.innerHTML = `<div class="sm-preview" role="img" aria-label="Aperçu : ${d.name}"></div>
+      <div class="sm-motifs" role="radiogroup" aria-label="Motif">${Object.entries(SM_MOTIFS).map(([k, l]) => `<button type="button" class="btn sm-motif${k === smDraft.motif ? ' on' : ''}" role="radio" aria-checked="${k === smDraft.motif}" data-motif="${k}">${l}</button>`).join('')}</div>
+      <p class="sm-lab">Couleur du fond</p><div class="sm-row" data-part="bg" role="radiogroup" aria-label="Couleur du fond"></div>
+      <p class="sm-lab">Couleur ${smDraft.motif === 'raye' ? 'des rayures' : 'des pois'}</p><div class="sm-row" data-part="fg" role="radiogroup" aria-label="Couleur du motif"></div>
+      <div class="sm-actions"><button type="button" class="btn btn-ghost sm-back">‹ Retour</button><button type="button" class="btn btn-primary sm-ok">Poser ce papier peint</button></div>`;
+    const prev = box.querySelector('.sm-preview');
+    prev.style.backgroundImage = `url("${d.url}")`;
+    for (const row of box.querySelectorAll('.sm-row')) {
+      const part = row.dataset.part;
+      for (const hex of SM_COLORS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sm-color' + (smDraft[part].toUpperCase() === hex ? ' on' : '');
+        b.style.background = `#${hex}`;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', smDraft[part].toUpperCase() === hex ? 'true' : 'false');
+        b.setAttribute('aria-label', `#${hex}`);
+        b.addEventListener('click', () => { smDraft = { ...smDraft, [part]: hex }; renderSmEditor(); });
+        row.appendChild(b);
+      }
+      // Une autre couleur, au choix libre.
+      const other = document.createElement('label');
+      other.className = 'sm-color sm-other' + (SM_COLORS.includes(smDraft[part].toUpperCase()) ? '' : ' on');
+      other.title = 'Une autre couleur';
+      other.innerHTML = `<span aria-hidden="true">+</span><input type="color" aria-label="Une autre couleur" value="#${smDraft[part]}">`;
+      if (!SM_COLORS.includes(smDraft[part].toUpperCase())) other.style.background = `#${smDraft[part]}`;
+      other.querySelector('input').addEventListener('change', (e) => { smDraft = { ...smDraft, [part]: e.target.value.slice(1).toUpperCase() }; renderSmEditor(); });
+      row.appendChild(other);
+    }
+    box.querySelectorAll('.sm-motif').forEach((b) => b.addEventListener('click', () => { smDraft = { ...smDraft, motif: b.dataset.motif }; renderSmEditor(); }));
+    box.querySelector('.sm-back').addEventListener('click', renderDecoPicker);
+    box.querySelector('.sm-ok').addEventListener('click', () => applyDeco(smId(smDraft)));
+    list.appendChild(box);
   }
   function applyDeco(id) {
     const before = snapshot();
@@ -12600,7 +12692,7 @@
   // de la date du tiroir (gift.on = 'AAAA-MM-JJ'). L'administratrice (et la vue « joueuse + nouveautés ») les voit avant.
   // Chacune a sa date : le nouvel affichage peut sortir avant les potions (la salle des potions y est alors sous un ruban
   // « À venir », et la chouette apporte les pièces du jour habituelles).
-  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage' };
+  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure' };
   // Jour simulé par l'administratrice (Menu admin > Voir le jeu, ou réglages du calendrier) : 'AAAA-12-JJ', ou ''.
   function adventSimDate() {
     if (!state.isAdmin) return '';
@@ -14445,10 +14537,12 @@
       ? (day >= 25 ? 'Ajouté à ton inventaire. Joyeux Noël !' : 'Ajouté à ton inventaire. Reviens demain pour le tiroir suivant !')
       : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
     $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
-    if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? (potionsOn() ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'Ton manoir fait peau neuve : une bibliothèque magique t\'attend, et chaque matin la chouette t\'apporte tes pièces. La salle des potions ouvre bientôt !') : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
+    if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? (potionsOn() ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'Ton manoir fait peau neuve : une bibliothèque magique t\'attend, et chaque matin la chouette t\'apporte tes pièces. La salle des potions ouvre bientôt !')
+      : g.id === 'papier' ? 'Rayures ou pois : choisis la couleur du fond et celle du motif pour un papier peint rien qu\'à toi ! (dans ta pièce, touche le carré du papier peint)'
+      : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
     const go = $('#evGiftGo');
     go.hidden = g.type !== 'feature';
-    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); };
+    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); if (g.id === 'papier') setTimeout(() => { const t = $('#homeRooms'); if (t) t.click(); }, 300); };
     const pack = $('#evPackage');
     pack.innerHTML = animate ? strip(drawerSvg.paquet) : '';
     box.classList.toggle('anim', animate);
