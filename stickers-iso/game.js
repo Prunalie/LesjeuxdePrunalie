@@ -12687,7 +12687,7 @@
     const tile = $('#homeCarnet');
     if (!tile) return;
     tile.hidden = !carnetOn() || !state.profile;
-    if (tile.hidden) return;
+    if (tile.hidden) { showFee(tile, false); return; } // potions pas ouvertes : pas de luciole (ni sur la tuile, ni sur les potions)
     const s = carnetLast && carnetLast.day === today() ? carnetLast : null;
     const n = s ? s.count : (state.profile.lastDaily === today() ? 1 : 0);
     const done = state.profile.carnetLast === today();
@@ -13722,6 +13722,7 @@
     $('#libRuban').hidden = !setting('libRibbon');
     $('#libPotRuban').hidden = potionsOn();
     $('#libPotions').setAttribute('aria-label', potionsOn() ? 'Salle des potions' : 'Salle des potions : à venir');
+    if (!potionsOn()) showFee($('#libPotions'), false);
   }
   // Toute la bibliothèque tient dans l'écran du téléphone (le menu admin reste en dessous) : on règle sa largeur
   // d'après la hauteur disponible sous la ligne « Bonjour … ».
