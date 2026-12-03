@@ -5473,6 +5473,7 @@
     decoPicker.hidden = false;
   }
   function renderDecoPicker() {
+    smRestore(); // on quitte le réglage sur mesure sans poser : le mur revient comme avant
     const slot = DECO_SLOTS[decoSlot];
     $('#decoPickTitle').textContent = slot.title;
     const list = $('#decoPickList');
@@ -5513,8 +5514,20 @@
     }
   }
   // Papier peint sur mesure : motif (rayures ou pois), couleur du fond et couleur du motif, avec un aperçu.
-  const SM_COLORS = ['FFF8EF', 'F7E3C8', 'FFE08A', 'FFC84A', 'E8906B', 'F7A8B8', 'F0658A', 'B5543A', 'D9C4FF', 'B07AD8', 'A8D5F0', '6CB4E0', '2F5D8A', 'C9E8D9', '7CC59B', '3E7C59', 'A86E44', '5A3E3A', '2E2B28', 'FFFFFF'];
+  // Les couleurs se choisissent avec la même palette que les murs (mes couleurs, couleurs de base, personnaliser, pipette) ;
+  // pendant le réglage, le mur montre le papier peint en direct (et revient comme avant si on n'a pas posé).
   let smDraft = null; // { motif, bg, fg } en cours de réglage
+  let smBefore = null; // papier peint du mur avant le réglage ('' = aucun), pour revenir en arrière
+  function smPreviewOnWall() {
+    if (smDraft) state.colors[decoSlot] = smId(smDraft);
+    drawRoom();
+  }
+  function smRestore() {
+    if (smBefore === null) return;
+    if (smBefore) state.colors[decoSlot] = smBefore; else delete state.colors[decoSlot];
+    smBefore = null;
+    drawRoom();
+  }
   const smId = (s) => `sm:${s.motif}:${s.bg}:${s.fg}`;
   function smSection(list, cur) {
     const c = customDeco(cur);
@@ -5532,7 +5545,7 @@
       n.className = 'deco-name';
       n.textContent = `${SM_MOTIFS[motif]} sur mesure`;
       b.appendChild(n);
-      b.addEventListener('click', () => { smDraft = start; renderSmEditor(); });
+      b.addEventListener('click', () => { smBefore = state.colors[decoSlot] || ''; smDraft = start; smPreviewOnWall(); renderSmEditor(); });
       list.appendChild(b);
     }
     const h2 = document.createElement('h3');
@@ -5548,36 +5561,31 @@
     box.className = 'sm-editor';
     box.innerHTML = `<div class="sm-preview" role="img" aria-label="Aperçu : ${d.name}"></div>
       <div class="sm-motifs" role="radiogroup" aria-label="Motif">${Object.entries(SM_MOTIFS).map(([k, l]) => `<button type="button" class="btn sm-motif${k === smDraft.motif ? ' on' : ''}" role="radio" aria-checked="${k === smDraft.motif}" data-motif="${k}">${l}</button>`).join('')}</div>
-      <p class="sm-lab">Couleur du fond</p><div class="sm-row" data-part="bg" role="radiogroup" aria-label="Couleur du fond"></div>
-      <p class="sm-lab">Couleur ${smDraft.motif === 'raye' ? 'des rayures' : 'des pois'}</p><div class="sm-row" data-part="fg" role="radiogroup" aria-label="Couleur du motif"></div>
+      <button type="button" class="btn sm-pick" data-part="bg"><span class="sm-dot"></span><span>Couleur du fond</span><span class="sm-change">Changer ›</span></button>
+      <button type="button" class="btn sm-pick" data-part="fg"><span class="sm-dot"></span><span>Couleur ${smDraft.motif === 'raye' ? 'des rayures' : 'des pois'}</span><span class="sm-change">Changer ›</span></button>
       <div class="sm-actions"><button type="button" class="btn btn-ghost sm-back">‹ Retour</button><button type="button" class="btn btn-primary sm-ok">Poser ce papier peint</button></div>`;
     const prev = box.querySelector('.sm-preview');
     prev.style.backgroundImage = `url("${d.url}")`;
-    for (const row of box.querySelectorAll('.sm-row')) {
-      const part = row.dataset.part;
-      for (const hex of SM_COLORS) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sm-color' + (smDraft[part].toUpperCase() === hex ? ' on' : '');
-        b.style.background = `#${hex}`;
-        b.setAttribute('role', 'radio');
-        b.setAttribute('aria-checked', smDraft[part].toUpperCase() === hex ? 'true' : 'false');
-        b.setAttribute('aria-label', `#${hex}`);
-        b.addEventListener('click', () => { smDraft = { ...smDraft, [part]: hex }; renderSmEditor(); });
-        row.appendChild(b);
-      }
-      // Une autre couleur, au choix libre.
-      const other = document.createElement('label');
-      other.className = 'sm-color sm-other' + (SM_COLORS.includes(smDraft[part].toUpperCase()) ? '' : ' on');
-      other.title = 'Une autre couleur';
-      other.innerHTML = `<span aria-hidden="true">+</span><input type="color" aria-label="Une autre couleur" value="#${smDraft[part]}">`;
-      if (!SM_COLORS.includes(smDraft[part].toUpperCase())) other.style.background = `#${smDraft[part]}`;
-      other.querySelector('input').addEventListener('change', (e) => { smDraft = { ...smDraft, [part]: e.target.value.slice(1).toUpperCase() }; renderSmEditor(); });
-      row.appendChild(other);
+    for (const b of box.querySelectorAll('.sm-pick')) {
+      const part = b.dataset.part;
+      b.querySelector('.sm-dot').style.background = `#${smDraft[part]}`;
+      b.setAttribute('aria-label', `${b.children[1].textContent} : #${smDraft[part]}. Changer`);
+      b.addEventListener('click', () => {
+        // La palette des murs, en plein écran : le mur montre le résultat en direct.
+        decoPicker.hidden = true;
+        const imgs = [...new Set(state.stickers.map((st) => st.imageId))].map((id) => state.images.get(id)).filter(Boolean);
+        openColorPickerFor({
+          label: b.children[1].textContent,
+          stickers: imgs,
+          get: () => `#${smDraft[part]}`.toLowerCase(),
+          set: (hex) => { smDraft = { ...smDraft, [part]: hex.slice(1).toUpperCase() }; smPreviewOnWall(); },
+          close: () => { decoPicker.hidden = false; renderSmEditor(); },
+        });
+      });
     }
-    box.querySelectorAll('.sm-motif').forEach((b) => b.addEventListener('click', () => { smDraft = { ...smDraft, motif: b.dataset.motif }; renderSmEditor(); }));
-    box.querySelector('.sm-back').addEventListener('click', renderDecoPicker);
-    box.querySelector('.sm-ok').addEventListener('click', () => applyDeco(smId(smDraft)));
+    box.querySelectorAll('.sm-motif').forEach((b) => b.addEventListener('click', () => { smDraft = { ...smDraft, motif: b.dataset.motif }; smPreviewOnWall(); renderSmEditor(); }));
+    box.querySelector('.sm-back').addEventListener('click', () => { smRestore(); renderDecoPicker(); });
+    box.querySelector('.sm-ok').addEventListener('click', () => { const id = smId(smDraft); smRestore(); applyDeco(id); });
     list.appendChild(box);
   }
   function applyDeco(id) {
@@ -5589,8 +5597,8 @@
     scheduleSave();
     decoPicker.hidden = true;
   }
-  $('#decoPickClose').addEventListener('click', () => { decoPicker.hidden = true; });
-  decoPicker.addEventListener('click', (e) => { if (e.target === decoPicker) decoPicker.hidden = true; });
+  $('#decoPickClose').addEventListener('click', () => { smRestore(); decoPicker.hidden = true; });
+  decoPicker.addEventListener('click', (e) => { if (e.target === decoPicker) { smRestore(); decoPicker.hidden = true; } });
 
   // Boutique : achat un par un
   // Page Décor de la boutique : papiers peints et sols en cartes (maquette « Ma petite pièce – Décor »).
