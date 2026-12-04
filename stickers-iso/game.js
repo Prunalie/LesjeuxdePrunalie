@@ -14116,7 +14116,6 @@
       + `<ellipse cx="50" cy="86" rx="50" ry="42" fill="url(#ptg)" opacity="${level / 4}"/><path d="M38 34 V44 Q12 54 12 82 Q12 116 50 116 Q88 116 88 82 Q88 54 62 44 V34Z" fill="#DDEFF5" fill-opacity=".2"/>`
       + (level ? `<g clip-path="url(#ptfl)"><rect x="0" y="${y}" width="100" height="40" fill="url(#ptliq)"/><rect x="0" y="${y + 30}" width="100" height="60" fill="#8E4FC4"/><ellipse cx="50" cy="${y}" rx="40" ry="5" fill="#F7B8DD"/><circle cx="42" cy="${y + 14}" r="2.4" fill="#FFFFFF" opacity=".55"/><circle cx="56" cy="${y + 8}" r="1.8" fill="#FFFFFF" opacity=".55"/></g>` : '')
       + `<path d="M38 34 V44 Q12 54 12 82 Q12 116 50 116 Q88 116 88 82 Q88 54 62 44 V34Z" fill="none" stroke="#1B0F14" stroke-width="2.6" stroke-linejoin="round"/><path d="M22 64 Q16 78 19 94" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M32 86 H68 Q71 92 68 98 H32 Q29 92 32 86Z" fill="#F6E4BE" stroke="#1B0F14" stroke-width="1.6"/><path d="M36 92 H64" stroke="#C9A86A" stroke-width="1.2" stroke-dasharray="3 2"/>`
-      + [91, 76, 61].map((yy) => `<path d="M83 ${yy} H89" stroke="#E6B85C" stroke-width="1.6" stroke-linecap="round"/>`).join('')
       + '<path d="M39 14 H61 L60 31 H40Z" fill="#C99A64" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"/><path d="M43 19 H57 M43 24 H56" stroke="#9C6E3E" stroke-width="1.3" stroke-linecap="round"/><rect x="34" y="29" width="32" height="7" rx="3.5" fill="#EEF7FA" stroke="#1B0F14" stroke-width="2"/></svg>';
   }
   let cauldronSvg = '';
