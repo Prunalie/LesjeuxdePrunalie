@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612050200">
+  <link rel="stylesheet" href="style.css?v=202612051200">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -596,6 +596,12 @@
           </div>
         </div>
       </form>
+      <section id="fixSection" class="fix-section" hidden>
+        <h2 class="section-title">🛠️ Objets à retoucher</h2>
+        <p class="muted">Ces objets ont besoin d'un coup de pinceau (découpe, couleurs…). Télécharge le dessin, corrige-le, puis envoie ta version : l'administratrice choisira entre l'ancienne et la tienne. Dès que tu envoies ta version, l'objet disparaît de la liste des autres joueuses.</p>
+        <p id="fixEmpty" class="empty" hidden></p>
+        <div id="fixList" class="prop-list fix-list"></div>
+      </section>
       <h2 class="section-title">Mes propositions</h2>
       <p id="propEmpty" class="empty">Tu n'as encore rien proposé.</p>
       <div id="propList" class="prop-list"></div>
@@ -1662,7 +1668,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612050200"></script>
-  <script src="game.js?v=202612050200"></script>
+  <script src="firebase-config.js?v=202612051200"></script>
+  <script src="game.js?v=202612051200"></script>
 </body>
 </html>

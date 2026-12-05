@@ -364,6 +364,8 @@
         listProposals: () => all(images.where('proposal', '==', true)),
         // Seulement celles en attente : bien plus léger que toutes les propositions (avec leurs images).
         listPendingProposals: () => all(images.where('proposal', '==', true).where('status', '==', 'pending')),
+        // Retouches d'objets « à modifier » envoyées par des joueuses et pas encore décidées (l'objet est « pris »).
+        listFixPending: () => all(images.where('fixPending', '==', true)),
         // Change quelques champs sans renvoyer l'image.
         updateImage: (id, fields) => images.doc(id).set(clean(playerVisible(id) ? { ...fields, updated: Date.now() } : fields), { merge: true }).then((r) => { bumpRev(); return r; }),
         // Boîte aux lettres : messages (type « mail ») adressés à un pseudo
@@ -487,6 +489,7 @@
       listMyProposals: async (owner) => (await getAll('images')).filter((r) => r.proposal && r.owner === owner),
       listProposals: async () => (await getAll('images')).filter((r) => r.proposal),
       listPendingProposals: async () => (await getAll('images')).filter((r) => r.proposal && r.status === 'pending'),
+      listFixPending: async () => (await getAll('images')).filter((r) => r.fixPending),
       updateImage: async (id, fields) => {
         const all = await getAll('images');
         const cur = all.find((r) => r.id === id);
@@ -7121,6 +7124,7 @@
 
   function openCreations() {
     if (maintBlocked('creations')) return;
+    fixTaken = null; // relu à chaque visite (un objet a pu être pris ou décidé entre-temps)
     renderCreations();
     showScreen('creations');
   }
@@ -7177,9 +7181,86 @@
     renderCreations();
   });
 
+  // Objets à retoucher : les objets du catalogue tagués « à modifier » que personne n'a encore pris. La joueuse télécharge
+  // le dessin, le corrige et renvoie sa version (une proposition « retouche » liée à l'objet) ; l'objet disparaît alors de
+  // la liste des autres, jusqu'à la décision de l'administratrice.
+  let fixTaken = null, fixDraft = null; // fixTaken : ids des objets pris ; fixDraft : { id, data, w, h } en cours d'envoi
+  async function loadFixTaken() {
+    try { fixTaken = new Set((await db.listFixPending()).map((r) => r.fixOf).filter(Boolean)); } catch (e) { fixTaken = fixTaken || new Set(); }
+    if (!screens.creations.hidden) renderFixList();
+  }
+  function renderFixList() {
+    const sec = $('#fixSection');
+    sec.hidden = !featureOn('retouche');
+    if (sec.hidden) return;
+    const box = $('#fixList');
+    box.innerHTML = '';
+    const mineIds = new Set(state.myProposals.filter((p) => p.fixOf && p.status === 'pending').map((p) => p.fixOf));
+    const items = [...state.images.values()].filter((i) => i.catalog && i.toFix && !(fixTaken && fixTaken.has(i.id)) && !mineIds.has(i.id))
+      .sort((a, b) => objectLabel(a).localeCompare(objectLabel(b), 'fr'));
+    $('#fixEmpty').hidden = items.length > 0 || !fixTaken;
+    $('#fixEmpty').textContent = 'Aucun objet à retoucher pour l\'instant. Merci pour ton aide ✨';
+    if (!fixTaken) { box.innerHTML = '<p class="muted">Chargement…</p>'; return; }
+    for (const img of items) {
+      const card = document.createElement('div');
+      card.className = 'prop-card fix-card';
+      const mine = fixDraft && fixDraft.id === img.id;
+      card.innerHTML = `<div class="env-item-img"><img alt=""></div><span class="prop-name"></span>
+        <div class="fix-btns">${mine ? '<button type="button" class="btn btn-primary fix-send">Envoyer ma version</button><button type="button" class="btn btn-ghost fix-cancel">Annuler</button>'
+          : '<button type="button" class="btn fix-dl">⬇️ Télécharger</button><label class="btn btn-primary fix-up">🖼️ Ma version<input type="file" accept="image/*" hidden></label>'}</div>`;
+      card.querySelector('img').src = mine ? fixDraft.data : img.url;
+      card.querySelector('.prop-name').textContent = mine ? `Ta version de « ${objectLabel(img)} »` : objectLabel(img);
+      if (mine) {
+        card.classList.add('fix-mine');
+        card.querySelector('.fix-cancel').addEventListener('click', () => { fixDraft = null; renderFixList(); });
+        card.querySelector('.fix-send').addEventListener('click', (e) => sendFix(img, e.currentTarget));
+      } else {
+        card.querySelector('.fix-dl').addEventListener('click', () => downloadImage(img.url, objectLabel(img)));
+        card.querySelector('.fix-up input').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          e.target.value = '';
+          if (!file || !file.type.startsWith('image/')) return;
+          try {
+            const url = URL.createObjectURL(file);
+            const el = await loadImageEl(url);
+            URL.revokeObjectURL(url);
+            fixDraft = { id: img.id, ...encodeImage(el) };
+            renderFixList();
+          } catch (err) { toast('Impossible de lire cette image. Essaie un PNG ou un JPG.'); }
+        });
+      }
+      box.appendChild(card);
+    }
+  }
+  async function sendFix(img, btn) {
+    if (!fixDraft || fixDraft.id !== img.id) return;
+    if (state.myProposals.filter((x) => x.status === 'pending').length >= maxPending()) { toast(`Tu as déjà ${maxPending()} propositions en attente. Attends qu'elles soient regardées !`); return; }
+    btn.disabled = true;
+    // Juste avant d'envoyer : quelqu'un l'a peut-être pris entre-temps.
+    await loadFixTaken();
+    if (fixTaken && fixTaken.has(img.id)) { fixDraft = null; toast(`Une autre joueuse vient d'envoyer sa version de « ${objectLabel(img)} » : merci quand même !`); renderFixList(); return; }
+    const { id: _ignore, ...draw } = fixDraft;
+    const rec = { id: uid(), proposal: true, fixOf: img.id, fixPending: true, owner: state.player.key, ownerName: state.player.name, name: objectLabel(img), ...draw, status: 'pending', created: Date.now() };
+    try {
+      await db.putImage(rec);
+      state.myProposals.push(rec);
+      fixTaken.add(img.id);
+      fixDraft = null;
+      toast('Envoyé ! L\'administratrice va comparer ta version avec l\'ancienne. Réponse dans ta boîte aux lettres 📬');
+    } catch (err) {
+      console.warn('Envoi impossible', err);
+      toast('Ta version n\'a pas pu être envoyée. Vérifie ta connexion.');
+      btn.disabled = false;
+      return;
+    }
+    renderCreations();
+  }
+
   function renderCreations() {
     renderPoints();
     renderDraft();
+    renderFixList();
+    if (featureOn('retouche') && !fixTaken) loadFixTaken();
     const list = $('#propList');
     list.innerHTML = '';
     const mine = [...state.myProposals].sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -7194,7 +7275,7 @@
         <span class="prop-status"></span>
         ${p.status === 'pending' ? '<button class="btn btn-ghost prop-del">Retirer</button>' : ''}`;
       card.querySelector('img').src = p.data;
-      card.querySelector('.prop-name').textContent = p.name;
+      card.querySelector('.prop-name').textContent = p.fixOf ? `✏️ Retouche : ${p.name}` : p.name;
       card.querySelector('.prop-status').textContent = STATUS_LABELS[p.status] + (p.status === 'accepted' && p.reward ? ` · +${p.reward} 🪙` : '');
       const del = card.querySelector('.prop-del');
       if (del) del.addEventListener('click', async () => {
@@ -11119,6 +11200,7 @@
   }
   // Onglet d'une proposition : une acceptée dont le sticker n'est plus dans une enveloppe est archivée.
   function coffreStatus(p) {
+    if (p.fixOf) return 'fix'; // retouche d'un objet : se décide dans l'onglet « À modifier »
     if (p.status !== 'accepted') return p.status;
     const rec = catalogOf(p);
     if (rec && envelopeExists(rec.envelope)) return 'accepted';
@@ -11226,7 +11308,8 @@
   }
 
   // À modifier : stickers du catalogue tagués, et propositions encore à valider taguées depuis le Coffre.
-  const toFixList = () => [...state.images.values()].filter((i) => i.catalog && i.toFix)
+  const fixesFor = (img) => (state.proposals || []).filter((p) => p.fixOf === img.id && p.status === 'pending');
+  const toFixList = () => [...state.images.values()].filter((i) => i.catalog && (i.toFix || fixesFor(i).length))
     .concat((state.proposals || []).filter((p) => p.status === 'pending' && p.toFix).map((p) => ({ ...p, url: p.data, isProposal: true })));
   // Nouveau dessin pour une proposition pas encore validée (le joueur n'a encore rien reçu).
   async function replaceProposalImage(p, file) {
@@ -11270,6 +11353,38 @@
       card.querySelector('.coffre-meta').textContent = prop ? `À valider · par ${prop.ownerName || prop.owner}`
         : (env ? `Dans l'enveloppe « ${env.name} »` : (img.archived ? '📦 Archivé' : 'Pas dans une enveloppe')) + (img.author ? ` · par ${img.author}` : '');
       const actions = card.querySelector('.coffre-actions');
+      // Retouches envoyées par des joueuses : la version actuelle et la leur, côte à côte, pour choisir.
+      const fixes = prop ? [] : fixesFor(img);
+      if (fixes.length) {
+        card.classList.add('has-fix', 'open');
+        card.dataset.author = [card.dataset.author, ...fixes.map((f) => f.ownerName || f.owner)].filter(Boolean).join('|');
+        for (const f of fixes) {
+          const cmp = document.createElement('div');
+          cmp.className = 'fix-compare';
+          cmp.innerHTML = `<figure><div class="env-item-img"><img alt=""></div><figcaption>Version actuelle</figcaption></figure>
+            <figure class="fix-new"><div class="env-item-img"><img alt=""></div><figcaption></figcaption></figure>
+            <div class="fix-actions"></div>`;
+          cmp.querySelector('img').src = img.url;
+          cmp.querySelector('.fix-new img').src = f.data;
+          cmp.querySelector('.fix-new figcaption').textContent = `Version de ${f.ownerName || f.owner}${f.created ? ` · ${dateFmt.format(f.created)}` : ''}`;
+          const fa = cmp.querySelector('.fix-actions');
+          const b1 = document.createElement('button');
+          b1.className = 'btn btn-primary';
+          b1.textContent = `✓ Garder la version de ${f.ownerName || f.owner}`;
+          b1.addEventListener('click', () => acceptFix(img, f));
+          const b2 = document.createElement('button');
+          b2.className = 'btn';
+          b2.textContent = '✕ Garder la version actuelle';
+          b2.addEventListener('click', () => refuseFix(img, f));
+          const b3 = document.createElement('button');
+          b3.className = 'btn btn-ghost';
+          b3.textContent = '⬇️ Télécharger sa version';
+          b3.addEventListener('click', () => downloadImage(f.data, `${img.name} - ${f.ownerName || f.owner}`));
+          fa.append(b1, b2, b3);
+          card.querySelector('.coffre-info').appendChild(cmp);
+        }
+        card.querySelector('.coffre-meta').textContent += ` · ✏️ ${fixes.length > 1 ? `${fixes.length} retouches` : 'une retouche'} à regarder`;
+      }
       const dl = document.createElement('button');
       dl.className = 'btn';
       dl.textContent = '⬇️ Télécharger';
@@ -11514,7 +11629,7 @@
   let acceptingAll = false;
   async function acceptAllProposals() {
     if (acceptingAll) return;
-    const list = state.proposals.filter((p) => p.status === 'pending');
+    const list = state.proposals.filter((p) => p.status === 'pending' && !p.fixOf);
     if (!list.length) return;
     const give = setting('proposalGiveSticker');
     const reward = coffreReward();
@@ -11531,6 +11646,48 @@
     toast(ok === list.length
       ? `${plural(ok, 'proposition')} validée${ok > 1 ? 's' : ''} ✓ Chaque joueur a reçu son message.`
       : `${plural(ok, 'proposition')} validée${ok > 1 ? 's' : ''} sur ${list.length} : la connexion a coupé, réessaie pour les autres.`);
+    renderCoffre();
+  }
+
+  // Retouche d'un objet « à modifier » : on garde la version de la joueuse (le dessin de l'objet est remplacé pour tout
+  // le monde, le tag est retiré, elle reçoit la récompense) ou la version actuelle (l'objet reste à modifier).
+  async function acceptFix(img, f) {
+    const reward = coffreReward();
+    if (!(await askConfirm(`Remplacer le dessin de « ${img.name} » par la version de ${f.ownerName || f.owner} ? Celles qui ont cet objet verront le nouveau dessin.${reward ? ` Elle recevra ${reward} 🪙.` : ''}`, 'Garder sa version'))) return;
+    const old = { data: img.data, w: img.w, h: img.h, url: img.url, updated: img.updated, toFix: img.toFix };
+    try {
+      Object.assign(img, { data: f.data, w: f.w, h: f.h, url: f.data, updated: Date.now(), toFix: false, fixedBy: f.ownerName || f.owner });
+      await db.putImage(img);
+      Object.assign(f, { status: 'accepted', fixPending: false, reward });
+      await db.updateImage(f.id, { status: 'accepted', fixPending: false, reward });
+      await sendMail(f.owner, 'Retouche acceptée 🎉', `Ta version de « ${img.name} » a été choisie : c'est maintenant le dessin de l'objet pour tout le monde ! ${reward ? `Voici ${reward} 🪙 pour te remercier.` : 'Merci beaucoup !'}`, reward);
+      // Les autres retouches du même objet (rare) : refusées avec un mot gentil.
+      for (const o of fixesFor(img)) {
+        Object.assign(o, { status: 'refused', fixPending: false });
+        await db.updateImage(o.id, { status: 'refused', fixPending: false });
+        await sendMail(o.owner, 'Retouche non retenue', `Merci pour ta version de « ${img.name} » ! Une autre retouche a été choisie cette fois.`);
+      }
+      toast(`Nouveau dessin pour « ${img.name} » ✓ ${f.ownerName || f.owner} a reçu un message.`);
+    } catch (e) {
+      console.warn('Retouche non enregistrée', e);
+      Object.assign(img, old);
+      toast('La retouche n\'a pas pu être enregistrée. Vérifie ta connexion.');
+    }
+    renderCoffre();
+  }
+  async function refuseFix(img, f) {
+    const answer = await askText(`Garder la version actuelle de « ${img.name} ». Message pour ${f.ownerName || f.owner} :`, 'Envoyer',
+      'Merci pour ta retouche ! Elle n\'a pas été retenue cette fois, l\'objet reste à retoucher.');
+    if (answer === null) return;
+    try {
+      Object.assign(f, { status: 'refused', fixPending: false });
+      await db.updateImage(f.id, { status: 'refused', fixPending: false });
+      await sendMail(f.owner, 'Retouche non retenue', `« ${img.name} » : ${answer}`);
+      toast(`Version actuelle gardée. « ${img.name} » ${img.toFix ? 'revient dans les objets à retoucher des joueuses' : 'n\'est plus à modifier'}.`);
+    } catch (e) {
+      console.warn('Refus impossible', e);
+      toast('Le refus n\'a pas pu être enregistré. Vérifie ta connexion.');
+    }
     renderCoffre();
   }
 
@@ -12732,7 +12889,7 @@
   // de la date du tiroir (gift.on = 'AAAA-MM-JJ'). L'administratrice (et la vue « joueuse + nouveautés ») les voit avant.
   // Chacune a sa date : le nouvel affichage peut sortir avant les potions (la salle des potions y est alors sous un ruban
   // « À venir », et la chouette apporte les pièces du jour habituelles).
-  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure' };
+  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure', retouche: 'Les objets à retoucher' };
   // Jour simulé par l'administratrice (Menu admin > Voir le jeu, ou réglages du calendrier) : 'AAAA-12-JJ', ou ''.
   function adventSimDate() {
     if (!state.isAdmin) return '';
@@ -14577,11 +14734,12 @@
       : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
     $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
     if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? (potionsOn() ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'Ton manoir fait peau neuve : une bibliothèque magique t\'attend, et chaque matin la chouette t\'apporte tes pièces. La salle des potions ouvre bientôt !')
+      : g.id === 'retouche' ? 'Dans « Proposer un sticker », aide à retoucher les objets qui en ont besoin : télécharge le dessin, corrige-le et renvoie ta version !'
       : g.id === 'papier' ? 'Rayures ou pois : choisis la couleur du fond et celle du motif pour un papier peint rien qu\'à toi ! (dans ta pièce, touche le carré du papier peint)'
       : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
     const go = $('#evGiftGo');
     go.hidden = g.type !== 'feature';
-    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); if (g.id === 'papier') setTimeout(() => { const t = $('#homeRooms'); if (t) t.click(); }, 300); };
+    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); if (g.id === 'papier') setTimeout(() => { const t = $('#homeRooms'); if (t) t.click(); }, 300); if (g.id === 'retouche') setTimeout(() => openCreations(), 300); };
     const pack = $('#evPackage');
     pack.innerHTML = animate ? strip(drawerSvg.paquet) : '';
     box.classList.toggle('anim', animate);
