@@ -12443,7 +12443,10 @@
         const lastSeen = p.lastSeen || (p.lastDaily ? new Date(p.lastDaily).getTime() : 0);
         const done = books.filter((ids) => ids.length && ids.every((id) => inv[id] > 0)).length;
         const avent = adventOpenedDays(p);
-        return { p, distinct, copies, lastSeen, done, avent };
+        // Étagère de la salle des potions : bonnes potions et potions empoisonnées.
+        const shelf = (p.potions && Array.isArray(p.potions.shelf)) ? p.potions.shelf : [];
+        const pots = { good: shelf.filter((x) => x && !x.poison).length, poison: shelf.filter((x) => x && x.poison).length };
+        return { p, distinct, copies, lastSeen, done, avent, pots };
       })
       .sort((a, b) => {
         if (playersSort === 'name') return (a.p.pseudo || '').localeCompare(b.p.pseudo || '', 'fr');
@@ -12451,6 +12454,7 @@
         if (playersSort === 'collection') return b.distinct - a.distinct;
         if (playersSort === 'done') return b.done - a.done || b.distinct - a.distinct;
         if (playersSort === 'avent') return b.avent.length - a.avent.length;
+        if (playersSort === 'potions') return b.pots.good - a.pots.good || b.pots.poison - a.pots.poison;
         if (playersSort === 'contest') return ((contestStats[playerKey(b.p)] || {}).count || 0) - ((contestStats[playerKey(a.p)] || {}).count || 0);
         return b.lastSeen - a.lastSeen;
       });
@@ -12471,11 +12475,18 @@
         const todayN = opened.filter((d) => d.includes(D)).length;
         return ` · 🎄 ${D <= 25 ? `${todayN} tiroir${todayN > 1 ? 's' : ''} du jour ouvert${todayN > 1 ? 's' : ''}, ` : ''}${opened.reduce((a, d) => a + d.length, 0)} cadeau${opened.reduce((a, d) => a + d.length, 0) > 1 ? 'x' : ''} ouvert${opened.reduce((a, d) => a + d.length, 0) > 1 ? 's' : ''} en tout`;
       })()
+      + (() => {
+        // Salle des potions : combien de joueuses ont au moins une potion, et le total sur les étagères (sans l'administratrice).
+        const withPots = real.filter((p) => p.potions && Array.isArray(p.potions.shelf) && p.potions.shelf.some((x) => x && !x.poison));
+        if (!withPots.length) return '';
+        const total = withPots.reduce((a, p) => a + p.potions.shelf.filter((x) => x && !x.poison).length, 0);
+        return ` · 🧪 ${plural(total, 'potion')} chez ${plural(withPots.length, 'joueuse')}`;
+      })()
       + (nights ? ` · 🌙 ${nights} jou${nights > 1 ? 'ent' : 'e'} d'habitude la nuit (minuit-5 h)` : '');
     const body = $('#playersList');
     body.innerHTML = '';
     $('#playersEmpty').hidden = list.length > 0;
-    for (const { p, distinct, copies, lastSeen, done, avent } of list) {
+    for (const { p, distinct, copies, lastSeen, done, avent, pots } of list) {
       const key = playerKey(p);
       const row = document.createElement('article');
       row.className = 'player-row';
@@ -12491,6 +12502,7 @@
           <div><dt>Étoiles</dt><dd class="s-stars"></dd></div>
           <div><dt>Concours</dt><dd class="s-contest"></dd></div>
           <div><dt>Avent</dt><dd class="s-avent"></dd></div>
+          <div><dt>Potions</dt><dd class="s-pots"></dd></div>
         </dl>
         <div class="player-unlocks"></div>
         <div class="player-actions">
@@ -12510,6 +12522,8 @@
       const aD = adventToday().day;
       row.querySelector('.s-avent').textContent = `🎄 ${avent.length}/${Math.min(Math.max(aD, 0), 25)}`;
       row.querySelector('.s-avent').title = avent.length ? `Tiroirs ouverts : ${avent.join(', ')}` : 'Aucun tiroir ouvert';
+      row.querySelector('.s-pots').textContent = `🧪 ${pots.good}/${PO_MAX}${pots.poison ? ` · ☠️ ${pots.poison}` : ''}`;
+      row.querySelector('.s-pots').title = `${plural(pots.good, 'potion')} sur l'étagère (${PO_MAX} = un objet au chaudron)${pots.poison ? `, ${pots.poison} empoisonnée${pots.poison > 1 ? 's' : ''}` : ''}${p.carnetStreak && p.carnetLast >= shiftDay(today(), -1) ? ` · série de ${plural(p.carnetStreak, 'jour')}` : ''}`;
       const cs = contestStats[key];
       row.querySelector('.s-contest').textContent = `🏆 ${cs ? cs.count : 0}`;
       row.querySelector('.s-contest').title = cs ? `${plural(cs.count, 'participation')} · dernière : ${dayLabel(cs.last)}` : 'Aucune participation';
