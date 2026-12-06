@@ -347,7 +347,9 @@
           }
         },
         // Les participations au concours ont aussi un « owner » : ce ne sont pas des pièces.
-        listRooms: async (owner) => (await byOwner(rooms, owner)).filter((r) => r.type !== 'contest'),
+        // Les pièces n'ont pas de « type » ; les autres documents d'une joueuse (participations au concours, idées du conseil,
+        // signalements…) en ont un : ils ne doivent pas apparaître (ni pouvoir être supprimés) dans « Mes pièces ».
+        listRooms: async (owner) => (await byOwner(rooms, owner)).filter((r) => !r.type),
         putRoom: ({ id, ...room }) => rooms.doc(id).set(clean(room)),
         deleteRoom: (id) => rooms.doc(id).delete(),
         getPlayer: async (id) => {
