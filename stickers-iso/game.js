@@ -8529,10 +8529,11 @@
       if (text.length < 2) { toast('Écris un thème d\'au moins 2 lettres.'); return; }
       // Un thème, une couleur ou un objet qui existe déjà : pas besoin de la validation de l'administratrice,
       // l'idée est enregistrée comme si elle avait été composée (pièce au choix pour une couleur ou un objet).
-      const n = normalizeText(text);
-      const theme = themeList.find((t) => normalizeText(t) === n);
-      const col = !theme && colList.find((c) => normalizeText(c.name) === n);
-      const obj = !theme && !col && objList.find((o) => normalizeText(o.label) === n);
+      const same = (x) => normalizeText(x).replace(/[’‘`´]/g, '\'').replace(/\s+/g, ' ');
+      const n = same(text);
+      const theme = themeList.find((t) => same(t) === n);
+      const col = !theme && colList.find((c) => same(c.name) === n);
+      const obj = !theme && !col && objList.find((o) => same(o.label) === n);
       if (theme || col || obj) {
         const etype = theme ? 'theme' : col ? 'color' : 'object';
         const known = { form: 'compo', etype, room: '', status: 'accepted', readyDay: today(), readyAt: Date.now(), text: theme || (col ? col.name : obj.label) };
@@ -8643,7 +8644,7 @@
     const bits = [candKind(c)];
     if (c.type !== 'theme' && tvRoom(c.room)) bits.push(tvRoom(c.room));
     if (c.carry) bits.push(`${c.carry.rank}e ${c.carry.from === shiftDay(d.day, -2) ? 'hier' : 'avant-hier'}`);
-    if (c.reserved && c.owner) bits.push(`idée de ${c.owner === me ? 'toi' : (c.ownerName || c.owner)}`);
+    if ((c.reserved || c.forced || c.src === 'joueur') && c.owner) bits.push(`idée de ${c.owner === me ? 'toi' : (c.ownerName || c.owner)}`);
     return bits.join(' · ');
   }
   const tvName = (c) => (c.type === 'theme' ? c.label : c.label);
@@ -10724,7 +10725,7 @@
     const wins = Object.values(d.recs || {}).filter((r) => r && r.win);
     const liveIds = new Set(d.queue.live.map((p) => p.id));
     const waitIds = new Set(d.queue.waiting.map((p) => p.id));
-    const dupKey = (c) => `${c.type}|${elemKey(c)}`;
+    const dupKey = (c) => `${c.type}|${elemKey(c).replace(/[’‘`´]/g, '\'')}`;
     const items = d.pool.map((p) => {
       const c = ideaOfDoc(p);
       const won = wins.filter((r) => r.win.propId === p.id || (r.win.owner && r.win.owner === p.owner && elemKey(r.win) === elemKey(c))).map((r) => r.day).sort();
