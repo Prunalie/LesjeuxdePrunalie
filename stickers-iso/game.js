@@ -66,7 +66,22 @@
   const SM_DEFAULT = { raye: ['FFF8EF', 'F7A8B8'], pois: ['FFF8EF', 'B07AD8'] };
   function smProduct(motif) {
     const ex = customDeco(`sm:${motif}:${SM_DEFAULT[motif][0]}:${SM_DEFAULT[motif][1]}`);
-    return { ...ex, id: `sm:${motif}`, previewId: ex.id, name: `${SM_MOTIFS[motif]} sur mesure`, collection: '✨ Sur mesure : choisis tes couleurs', product: true };
+    return { ...ex, id: `sm:${motif}`, previewId: ex.id, name: `${SM_MOTIFS[motif]} sur mesure`, collection: '✨ Sur mesure : choisis tes couleurs', product: true, created: smReleasedAt() };
+  }
+  // Date de mise en vente des papiers sur mesure : le jour de leur sortie dans le calendrier (pour la pancarte « Nouveau »).
+  function smReleasedAt() {
+    const g = Object.values((state.settings && state.settings.adventGifts) || {}).find((x) => x && x.type === 'feature' && x.id === 'papier' && x.on);
+    return g ? new Date(`${g.on}T00:00:00`).getTime() : 0;
+  }
+  // Pour « Tester » en boutique : des couleurs différentes à chaque fois (fond clair, motif bien visible).
+  const SM_TRY_BG = ['FFF8EF', 'F7E3C8', 'FDE2E4', 'E3EEF9', 'E2F0E6', 'FFF3CC', 'EDE3FB', 'FFFFFF'];
+  const SM_TRY_FG = ['F7A8B8', 'F0658A', 'B07AD8', '6CB4E0', '2F5D8A', '7CC59B', '3E7C59', 'FFC84A', 'E8906B', 'B5543A'];
+  let smTryLast = '';
+  function smTryId(motif) {
+    let id = smTryLast;
+    while (id === smTryLast) id = `sm:${motif}:${SM_TRY_BG[Math.floor(Math.random() * SM_TRY_BG.length)]}:${SM_TRY_FG[Math.floor(Math.random() * SM_TRY_FG.length)]}`;
+    smTryLast = id;
+    return id;
   }
   class DecoMap extends Map {
     get(id) { return super.get(id) || customDeco(id) || undefined; }
@@ -5633,14 +5648,16 @@
   const DV_CHECK = '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="#5A3E3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let decoShopKind = 'wall'; // onglet affiché : papiers peints ou sols, séparés
   // Papiers peints et sols en vente, pas encore achetés, mis en vente après la dernière visite du Décor.
+  const smShopList = () => (featureOn('papier') ? Object.keys(SM_MOTIFS).map(smProduct) : []);
   function decoNewCount() {
     const seen = (state.profile && state.profile.decoSeen) || 0;
-    return ['wall', 'floor'].reduce((n, k) => n + decoList(k, true).filter((d) => !decoOwned(d.id) && (d.created || 0) > seen).length, 0);
+    const fresh = (d) => !decoOwned(d.id) && (d.created || 0) > seen;
+    return ['wall', 'floor'].reduce((n, k) => n + decoList(k, true).filter(fresh).length, 0) + smShopList().filter(fresh).length;
   }
   function renderDecoShop() {
     const list = $('#decoShopList');
     list.innerHTML = '';
-    const smShop = featureOn('papier') ? Object.keys(SM_MOTIFS).map(smProduct) : [];
+    const smShop = smShopList();
     const shopList = (k) => (k === 'wall' ? [...smShop, ...decoList(k, true)] : decoList(k, true));
     const kinds = ['wall', 'floor'].filter((k) => shopList(k).length);
     if (kinds.length && !kinds.includes(decoShopKind)) decoShopKind = kinds[0];
@@ -5711,7 +5728,8 @@
   function openDecoPreview(d) {
     $('#decoPreviewTitle').textContent = d.name;
     const colors = { ...DEFAULT_COLORS };
-    const pid = d.previewId || d.id; // motif sur mesure : un exemple de couleurs
+    const pid = d.product ? smTryId(d.motif) : (d.previewId || d.id); // motif sur mesure : de nouvelles couleurs à chaque essai
+    $('#decoPreviewNote').textContent = d.product ? 'Un exemple de couleurs : touche encore « Tester » pour en voir d\'autres. Une fois acheté, c\'est toi qui choisis !' : 'Aperçu';
     if (d.kind === 'wall') { colors.wallLeftDeco = pid; colors.wallRightDeco = pid; } else colors.floorDeco = pid;
     $('#decoPreviewSvg').innerHTML = roomSvg(colors, null);
     const box = $('#decoPreviewActions');
