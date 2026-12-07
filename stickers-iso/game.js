@@ -14130,12 +14130,13 @@
   // et une bulle explique à quoi il sert. Suivant (ou n'importe où sur le fond), Passer, Échap, flèche droite.
   // Se lance d'elle-même à la première connexion d'une joueuse (une seule fois) ; l'administratrice la lance au bouton.
   // ---------------------------------------------------------------------------
+  // Le grimoire des sortilèges et la grande maison ne sont présentés qu'une fois sortis (sinon : rien, ils ont leur ruban).
   const TOUR_STEPS = () => [
     ['#libOwlBtn', 'La bourse du matin', 'Chaque matin, la chouette t’apporte une bourse. Touche-la pour récolter tes pièces du jour.'],
     ['#libPotions', 'La salle des potions', potionsOn() ? 'Fais tes actions du jour pour remplir ta potion. Avec 7 potions, le chaudron te donne un objet que tu n’as pas encore.' : 'Bientôt : fais tes actions du jour pour remplir des potions et gagner des objets que tu n’as pas encore.'],
     ['#libGrimObj', 'Le grimoire des objets', 'Tous les stickers que tu as collectionnés, rangés par thèmes et par collections.'],
-    ['#libGrimSorts', 'Le grimoire des sortilèges', grimoireOn() ? 'Tes sortilèges et tes éclats de cristal.' : 'Bientôt : tes sortilèges et tes éclats de cristal, pour faire grandir ton manoir.'],
-    ['#libMaison', 'Ma grande maison', maisonOn() ? 'Ta grande maison sur plusieurs étages, à construire et à décorer.' : 'Bientôt : une grande maison sur plusieurs étages à décorer.'],
+    ...(grimoireOn() ? [['#libGrimSorts', 'Le grimoire des sortilèges', 'Tes sortilèges et tes éclats de cristal.']] : []),
+    ...(maisonOn() ? [['#libMaison', 'Ma grande maison', 'Ta grande maison sur plusieurs étages, à construire et à décorer.']] : []),
     ['#libRooms', 'Mes pièces', 'Tes pièces à décorer avec tous les objets que tu as obtenus.'],
     ['#libShop', 'La boutique', 'Dépense tes pièces et tes étoiles : enveloppes du jour et papiers peints.'],
     ['#libContest', 'Le concours du jour', 'Décore une pièce sur le thème du jour, vote pour tes préférées et choisis le thème de demain.'],
