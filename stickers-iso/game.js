@@ -3415,7 +3415,7 @@
     }
     renderPoints();
     goHome();
-    if (themeVoteOn()) loadThemeWinner(today());
+    if (themeVoteOn()) loadThemeWinner(today()).then(loadAllThemeWinners);
     if (isNew) {
       // Premier passage : un message de bienvenue (pas les nouveautés) et un cadeau dans la boîte aux lettres.
       await sendWelcome();
@@ -8400,6 +8400,24 @@
   }
   // L'idée élue pour un jour (votée la veille) : chargée pour que planOf puisse l'utiliser. Si c'est l'idée d'une joueuse,
   // son autrice reçoit des pièces (une seule fois). En cas d'égalité, le lendemain est déjà connu.
+  // Tous les thèmes élus déjà enregistrés (une seule lecture) : une nouvelle joueuse (ou un nouvel appareil) n'a pas
+  // encore les thèmes des jours passés en mémoire et verrait sinon le tirage au sort (ex. résultats du 5 décembre :
+  // « Animaux » au lieu de l'idée élue « un apres midi au jardin »).
+  async function loadAllThemeWinners() {
+    if (!themeVoteOn()) return;
+    try {
+      const recs = (await db.listThemeVote('win')).filter((r) => r.kind === 'win' && r.day && r.day >= THEME_VOTE_FROM);
+      const before = JSON.stringify(themeWinners);
+      for (const r of recs) {
+        if (r.win) themeWinners[r.day] = r.win;
+        if (r.tie && r.next && !recs.some((x) => x.day === shiftDay(r.day, 1))) themeWinners[shiftDay(r.day, 1)] = r.next;
+      }
+      if (before === JSON.stringify(themeWinners)) return;
+      saveWinners();
+      renderContestTile();
+      if (!screens.contest.hidden) renderContest();
+    } catch (e) { /* hors ligne : on garde ce qu'on a */ }
+  }
   async function loadThemeWinner(day) {
     if (!themeVoteOn()) return;
     try {
