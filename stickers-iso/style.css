@@ -3876,3 +3876,8 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .bk-q-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #B88A3A; background: #FFF4D8; color: #3A2418; font-weight: 700; font-size: 16px; line-height: 1; cursor: pointer; }
 .bk-q-btn:disabled { opacity: .35; cursor: default; }
 .bk-q-n { min-width: 34px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bk-ink, #3A2418); }
+
+/* Coffre > À modifier : sous-onglets */
+.coffre-subtabs { margin-top: -4px; padding-left: 10px; border-left: 3px solid var(--line, #8A6425); }
+.coffre-subtabs[hidden] { display: none; }
+.coffre-subtabs .coffre-tab { font-size: .85rem; }

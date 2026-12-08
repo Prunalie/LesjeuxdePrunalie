@@ -7245,7 +7245,7 @@
     const box = $('#fixList');
     box.innerHTML = '';
     const mineIds = new Set(state.myProposals.filter((p) => p.fixOf && p.status === 'pending').map((p) => p.fixOf));
-    const items = [...state.images.values()].filter((i) => i.catalog && i.toFix && !(fixTaken && fixTaken.has(i.id)) && !mineIds.has(i.id))
+    const items = [...state.images.values()].filter((i) => i.catalog && i.toFix && i.fixPlayers && !(fixTaken && fixTaken.has(i.id)) && !mineIds.has(i.id))
       .sort((a, b) => objectLabel(a).localeCompare(objectLabel(b), 'fr'));
     $('#fixEmpty').hidden = items.length > 0 || !fixTaken;
     $('#fixEmpty').textContent = 'Aucun objet à retoucher pour l\'instant. Merci pour ton aide ✨';
@@ -11312,7 +11312,8 @@
   $('#atelierCoffre').addEventListener('click', openCoffre);
 
   let coffreFilter = 'pending';
-  document.querySelectorAll('.coffre-tab').forEach((tab) => tab.addEventListener('click', () => {
+  document.querySelectorAll('#coffreFixTabs .coffre-tab').forEach((tab) => tab.addEventListener('click', () => { fixSub = tab.dataset.fix; renderCoffre(); }));
+  document.querySelectorAll('.coffre-tab[data-filter]').forEach((tab) => tab.addEventListener('click', () => {
     coffreFilter = tab.dataset.filter;
     renderCoffre();
   }));
@@ -11397,11 +11398,32 @@
     }
   }
 
+  // Sous-onglets de « À modifier » : pour moi seulement, ouverts aux joueuses, ou modifiés par une joueuse (à valider).
+  let fixSub = null;
+  const fixCat = (it) => (!it.isProposal && fixesFor(it).length ? 'done' : !it.isProposal && it.fixPlayers ? 'players' : 'mine');
+  const FIX_EMPTY = {
+    mine: 'Aucun objet à modifier pour toi. Dans l\'atelier, touche 🏷️ sur un sticker pour le retrouver ici.',
+    players: 'Aucun objet ouvert aux joueuses. Dans « 🏷️ À modifier », touche « 🙋 Donner aux joueuses » sur un objet.',
+    done: 'Aucune retouche de joueuse à regarder.',
+  };
+  async function setFixPlayers(img, on) {
+    img.fixPlayers = on;
+    try { await db.updateImage(img.id, { fixPlayers: on }); } catch (e) {
+      console.warn('Réglage impossible', e);
+      img.fixPlayers = !on;
+      toast('Le réglage n\'a pas pu être enregistré. Vérifie ta connexion.');
+    }
+  }
   function renderToFix() {
     const list = $('#coffreList');
-    const items = toFixList().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr'));
+    const all = toFixList().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr'));
+    const n = { mine: 0, players: 0, done: 0 };
+    for (const it of all) n[fixCat(it)]++;
+    if (!fixSub) fixSub = n.done ? 'done' : 'mine'; // des retouches à regarder : on les montre d'abord
+    document.querySelectorAll('#coffreFixTabs .coffre-tab').forEach((t) => { t.classList.toggle('active', t.dataset.fix === fixSub); t.querySelector('span').textContent = n[t.dataset.fix]; });
+    const items = all.filter((it) => fixCat(it) === fixSub);
     $('#coffreEmpty').hidden = items.length > 0;
-    $('#coffreEmpty').textContent = 'Aucun sticker à modifier. Dans l\'atelier, touche 🏷️ sur un sticker pour le retrouver ici.';
+    $('#coffreEmpty').textContent = FIX_EMPTY[fixSub];
     for (const it of items) {
       const prop = it.isProposal ? state.proposals.find((x) => x.id === it.id) : null;
       const img = it;
@@ -11487,6 +11509,19 @@
       });
       if (prop) mine.hidden = true; // pas encore au catalogue
       actions.append(dl, rep, mine, done);
+      // Ouvrir (ou non) cet objet aux joueuses : il apparaît alors dans « Objets à retoucher » de « Proposer un sticker ».
+      if (!prop && !fixesFor(img).length && img.toFix) {
+        const give = document.createElement('button');
+        give.className = img.fixPlayers ? 'btn btn-ghost' : 'btn btn-primary';
+        give.textContent = img.fixPlayers ? '↩️ Ne plus donner aux joueuses' : '🙋 Donner aux joueuses';
+        give.title = img.fixPlayers ? 'L\'objet reste à modifier, mais seulement par toi' : 'Les joueuses pourront télécharger cet objet et envoyer leur version corrigée';
+        give.addEventListener('click', async () => {
+          await setFixPlayers(img, !img.fixPlayers);
+          toast(img.fixPlayers ? `« ${img.name} » est ouvert aux joueuses 🙋 (visible chez elles dans l'heure)` : `« ${img.name} » n'est plus ouvert aux joueuses`);
+          renderCoffre();
+        });
+        actions.insertBefore(give, actions.firstChild);
+      }
       list.appendChild(card);
     }
   }
@@ -11536,7 +11571,7 @@
   });
   function renderCoffreBody() {
     if (document.activeElement !== coffreRewardInput) coffreRewardInput.value = proposalReward();
-    document.querySelectorAll('.coffre-tab').forEach((tab) => {
+    document.querySelectorAll('.coffre-tab[data-filter]').forEach((tab) => {
       const n = tab.dataset.filter === 'tofix' ? toFixList().length : tab.dataset.filter === 'reports' ? (state.reports || []).length : state.proposals.filter((p) => coffreStatus(p) === tab.dataset.filter).length;
       tab.classList.toggle('active', tab.dataset.filter === coffreFilter);
       tab.querySelector('span').textContent = n;
@@ -11544,6 +11579,7 @@
     const list = $('#coffreList');
     list.innerHTML = '';
     $('#coffreEmpty').textContent = 'Rien ici pour l\'instant.';
+    $('#coffreFixTabs').hidden = coffreFilter !== 'tofix';
     if (coffreFilter === 'tofix') { $('#coffreAcceptAll').hidden = true; renderToFix(); return; }
     if (coffreFilter === 'reports') { $('#coffreAcceptAll').hidden = true; renderReports(); return; }
     const items = state.proposals
@@ -11724,7 +11760,7 @@
     if (!(await askConfirm(`Remplacer le dessin de « ${img.name} » par la version de ${f.ownerName || f.owner} ? Celles qui ont cet objet verront le nouveau dessin.${reward ? ` Elle recevra ${reward} 🪙.` : ''}`, 'Garder sa version'))) return;
     const old = { data: img.data, w: img.w, h: img.h, url: img.url, updated: img.updated, toFix: img.toFix };
     try {
-      Object.assign(img, { data: f.data, w: f.w, h: f.h, url: f.data, updated: Date.now(), toFix: false, fixedBy: f.ownerName || f.owner });
+      Object.assign(img, { data: f.data, w: f.w, h: f.h, url: f.data, updated: Date.now(), toFix: false, fixPlayers: false, fixedBy: f.ownerName || f.owner });
       await db.putImage(img);
       Object.assign(f, { status: 'accepted', fixPending: false, reward });
       await db.updateImage(f.id, { status: 'accepted', fixPending: false, reward });
