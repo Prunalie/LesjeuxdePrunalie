@@ -3868,3 +3868,11 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .fix-compare figcaption { font-size: .85rem; font-weight: 700; margin-top: 4px; }
 .fix-compare .fix-new .env-item-img { outline: 3px solid var(--accent, #E6B85C); border-radius: 10px; }
 .fix-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Grimoire des objets > Mes doublons : combien d'exemplaires vendre (sous chaque objet coché) */
+.bk-dup-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bk-dup-qty { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.bk-dup-qty[hidden], .bk-dup-qty.single { display: none; }
+.bk-q-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #B88A3A; background: #FFF4D8; color: #3A2418; font-weight: 700; font-size: 16px; line-height: 1; cursor: pointer; }
+.bk-q-btn:disabled { opacity: .35; cursor: default; }
+.bk-q-n { min-width: 34px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bk-ink, #3A2418); }

@@ -6612,6 +6612,7 @@
     if (page !== undefined) binderPage = page;
     bookIndex = 0; // le livre s'ouvre sur sa couverture
     dupPicks = null; // doublons : tout est coché à chaque ouverture
+    dupQty = {};
     renderCollection();
     showScreen('collection');
   }
@@ -6741,13 +6742,16 @@
   const extraCopies = (img) => Math.max(0, Math.min(owned(img.id) - 1, available(img.id)));
   const dupList = () => [...state.images.values()].filter((img) => img.catalog && extraCopies(img) > 0).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr'));
   let dupPicks = null; // objets cochés (par défaut : tous)
+  let dupQty = {}; // nombre d'exemplaires à vendre par objet (par défaut : tous ceux en trop)
+  const dupSellN = (img) => Math.max(1, Math.min(extraCopies(img), dupQty[img.id] || extraCopies(img)));
   async function sellDuplicates() {
     const list = dupList().filter((img) => dupPicks.has(img.id));
     if (!list.length) return;
-    const copies = list.reduce((a, img) => a + extraCopies(img), 0);
-    const gain = list.reduce((a, img) => a + extraCopies(img) * sellPrice(img), 0);
-    if (!(await askConfirm(`Vendre ${plural(copies, 'exemplaire')} en trop (${plural(list.length, 'objet')}) pour ${gain} 🪙 ? Tu gardes un exemplaire de chacun.`, 'Vendre'))) return;
-    for (const img of list) removeCopies(img, extraCopies(img));
+    const copies = list.reduce((a, img) => a + dupSellN(img), 0);
+    const gain = list.reduce((a, img) => a + dupSellN(img) * sellPrice(img), 0);
+    if (!(await askConfirm(`Vendre ${plural(copies, 'exemplaire')} (${plural(list.length, 'objet')}) pour ${gain} 🪙 ? Tu gardes toujours au moins un exemplaire de chacun.`, 'Vendre'))) return;
+    for (const img of list) removeCopies(img, dupSellN(img));
+    dupQty = {};
     state.profile.points = (state.profile.points || 0) + gain;
     saveProfile();
     renderPoints();
@@ -6878,15 +6882,15 @@
       if (!dupPicks) dupPicks = new Set(list.map((img) => img.id));
       for (const id of [...dupPicks]) if (!list.some((img) => img.id === id)) dupPicks.delete(id);
       body.innerHTML = `<div class="bk-kicker">OBJETS EN DOUBLE</div><h2 class="bk-h2">Mes doublons</h2>
-        <div class="bk-sub">Tu gardes toujours un exemplaire de chaque objet (et ceux posés dans tes pièces).</div><div class="bk-rule"></div>
+        <div class="bk-sub">Coche les objets à vendre et choisis combien d'exemplaires avec − et +. Tu gardes toujours un exemplaire de chaque objet (et ceux posés dans tes pièces).</div><div class="bk-rule"></div>
         <div class="bk-dup-tools"></div><div class="bk-grid bk-dup-grid"></div><div class="bk-dup-sell"></div>`;
       const grid = body.querySelector('.bk-dup-grid');
       const tools = body.querySelector('.bk-dup-tools');
       const sellBox = body.querySelector('.bk-dup-sell');
       const refresh = () => {
         const picked = list.filter((img) => dupPicks.has(img.id));
-        const gain = picked.reduce((a, img) => a + extraCopies(img) * sellPrice(img), 0);
-        const copies = picked.reduce((a, img) => a + extraCopies(img), 0);
+        const gain = picked.reduce((a, img) => a + dupSellN(img) * sellPrice(img), 0);
+        const copies = picked.reduce((a, img) => a + dupSellN(img), 0);
         sellBox.innerHTML = '';
         const sb = document.createElement('button');
         sb.type = 'button';
@@ -6900,11 +6904,14 @@
         all.type = 'button';
         all.className = 'bk-toc-btn';
         all.textContent = picked.length === list.length ? 'Tout décocher' : 'Tout cocher';
-        all.addEventListener('click', () => { if (picked.length === list.length) dupPicks.clear(); else list.forEach((img) => dupPicks.add(img.id)); grid.querySelectorAll('.bk-slot').forEach((c) => c.classList.toggle('picked', dupPicks.has(c.dataset.id))); refresh(); });
+        all.addEventListener('click', () => { if (picked.length === list.length) dupPicks.clear(); else list.forEach((img) => dupPicks.add(img.id)); grid.querySelectorAll('.bk-slot').forEach((c) => c.classList.toggle('picked', dupPicks.has(c.dataset.id))); grid.querySelectorAll('.bk-dup-qty').forEach((q) => q.hidden = !dupPicks.has(q.dataset.id)); refresh(); });
         tools.appendChild(all);
       };
       if (!list.length) grid.outerHTML = '<p class="bk-sub">Aucun doublon pour l\'instant : chaque objet en trop apparaîtra ici.</p>';
       for (const img of list) {
+        // Chaque objet : la case (touche = cocher) et, quand il est coché, combien d'exemplaires vendre (− / +).
+        const wrap = document.createElement('div');
+        wrap.className = 'bk-dup-item';
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'bk-slot' + (dupPicks.has(img.id) ? ' picked' : '');
@@ -6913,12 +6920,34 @@
         cell.querySelector('img').src = thumbCache.get(img.id) || img.url;
         cell.querySelector('.bk-name').textContent = img.name;
         cell.title = `${img.name} : ${plural(extraCopies(img), 'exemplaire')} en trop · ${sellPrice(img)} 🪙 l'unité`;
+        const qty = document.createElement('div');
+        qty.className = 'bk-dup-qty';
+        qty.dataset.id = img.id;
+        qty.hidden = !dupPicks.has(img.id);
+        const max = extraCopies(img);
+        qty.innerHTML = `<button type="button" class="bk-q-btn" data-d="-1" aria-label="Un de moins">−</button><span class="bk-q-n" aria-live="polite"></span><button type="button" class="bk-q-btn" data-d="1" aria-label="Un de plus">+</button>`;
+        const paintQty = () => {
+          const n = dupSellN(img);
+          qty.querySelector('.bk-q-n').textContent = `${n}/${max}`;
+          qty.querySelector('.bk-q-n').title = `${plural(n, 'exemplaire')} vendu${n > 1 ? 's' : ''} sur ${max} en trop`;
+          qty.querySelector('[data-d="-1"]').disabled = n <= 1;
+          qty.querySelector('[data-d="1"]').disabled = n >= max;
+        };
+        qty.querySelectorAll('.bk-q-btn').forEach((qb) => qb.addEventListener('click', () => {
+          dupQty[img.id] = Math.max(1, Math.min(max, dupSellN(img) + Number(qb.dataset.d)));
+          paintQty();
+          refresh();
+        }));
+        if (max < 2) qty.classList.add('single'); // un seul en trop : rien à choisir
+        paintQty();
         cell.addEventListener('click', () => {
           if (dupPicks.has(img.id)) dupPicks.delete(img.id); else dupPicks.add(img.id);
           cell.classList.toggle('picked', dupPicks.has(img.id));
+          qty.hidden = !dupPicks.has(img.id);
           refresh();
         });
-        grid.appendChild(cell);
+        wrap.append(cell, qty);
+        grid.appendChild(wrap);
       }
       if (list.length) refresh();
     } else {
