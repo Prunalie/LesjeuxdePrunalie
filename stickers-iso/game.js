@@ -7252,7 +7252,8 @@
     const box = $('#fixList');
     box.innerHTML = '';
     const mineIds = new Set(state.myProposals.filter((p) => p.fixOf && p.status === 'pending').map((p) => p.fixOf));
-    const items = [...state.images.values()].filter((i) => i.catalog && i.toFix && i.fixPlayers && !(fixTaken && fixTaken.has(i.id)) && !mineIds.has(i.id))
+    const given = fixGiven();
+    const items = [...state.images.values()].filter((i) => i.catalog && ((i.toFix && i.fixPlayers) || given.has(i.id)) && !(fixTaken && fixTaken.has(i.id)) && !mineIds.has(i.id))
       .sort((a, b) => objectLabel(a).localeCompare(objectLabel(b), 'fr'));
     $('#creaFixN').textContent = fixTaken ? (items.length || '') : '';
     renderFixMine();
@@ -11440,9 +11441,19 @@
     players: 'Aucun objet ouvert aux joueuses. Dans « 🏷️ À modifier », touche « 🙋 Donner aux joueuses » sur un objet.',
     done: 'Aucune retouche de joueuse à regarder.',
   };
+  // Objets donnés aux joueuses : aussi dans les réglages (settings.fixGiven), relus à chaque ouverture du jeu, pour
+  // qu'ils apparaissent tout de suite chez elles (le catalogue des joueuses n'est remis à jour que quelques fois par jour).
+  const fixGiven = () => new Set(Array.isArray(state.settings.fixGiven) ? state.settings.fixGiven : []);
+  async function setFixGiven(id, on) {
+    const set = fixGiven();
+    if (on === set.has(id)) return;
+    if (on) set.add(id); else set.delete(id);
+    state.settings.fixGiven = [...set];
+    await saveSettings();
+  }
   async function setFixPlayers(img, on) {
     img.fixPlayers = on;
-    try { await db.updateImage(img.id, { fixPlayers: on }); } catch (e) {
+    try { await db.updateImage(img.id, { fixPlayers: on }); await setFixGiven(img.id, on); } catch (e) {
       console.warn('Réglage impossible', e);
       img.fixPlayers = !on;
       toast('Le réglage n\'a pas pu être enregistré. Vérifie ta connexion.');
@@ -11529,7 +11540,7 @@
       const done = document.createElement('button');
       done.className = 'btn btn-ghost';
       done.textContent = '✓ C\'est bon, retirer le tag';
-      done.addEventListener('click', async () => { await setToFix(prop || img, false); renderCoffre(); });
+      done.addEventListener('click', async () => { await setToFix(prop || img, false); if (!prop && img.fixPlayers) await setFixPlayers(img, false); renderCoffre(); });
       // Pour tester le dessin dans une pièce : un exemplaire de plus dans les objets de l'administratrice.
       const mine = document.createElement('button');
       mine.className = 'btn';
@@ -11796,6 +11807,7 @@
     try {
       Object.assign(img, { data: f.data, w: f.w, h: f.h, url: f.data, updated: Date.now(), toFix: false, fixPlayers: false, fixedBy: f.ownerName || f.owner });
       await db.putImage(img);
+      await setFixGiven(img.id, false);
       Object.assign(f, { status: 'accepted', fixPending: false, reward });
       await db.updateImage(f.id, { status: 'accepted', fixPending: false, reward });
       await sendMail(f.owner, 'Retouche acceptée 🎉', `Ta version de « ${img.name} » a été choisie : c'est maintenant le dessin de l'objet pour tout le monde ! ${reward ? `Voici ${reward} 🪙 pour te remercier.` : 'Merci beaucoup !'}`, reward);
