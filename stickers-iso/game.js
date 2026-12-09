@@ -13036,8 +13036,10 @@
     const [y, d] = sim.split(':').map(Number);
     return y && d ? `${y}-12-${String(Math.min(d, 31)).padStart(2, '0')}` : '';
   }
+  // Nouveautés sorties pour tout le monde sans passer par le calendrier.
+  const FEATURES_RELEASED = new Set(['retouche']); // objets à retoucher : ouverts aux joueuses le 9 décembre
   function featureOn(key) {
-    if (trialView()) return true;
+    if (trialView() || FEATURES_RELEASED.has(key)) return true;
     const gifts = (state.settings && state.settings.adventGifts) || {};
     const t = adventSimDate() || today(); // vue « comme une joueuse » : on peut voir une sortie à l'avance
     return Object.values(gifts).some((g) => g && g.type === 'feature' && g.on && g.on <= t && g.id === key);
