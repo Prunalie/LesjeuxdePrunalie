@@ -265,7 +265,7 @@
     toastEl.textContent = msg;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 4000);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, Math.min(10000, Math.max(4000, String(msg).length * 60))); // les longs messages restent le temps d'être lus
   }
 
   $('#exportClose').addEventListener('click', () => { exportDialog.hidden = true; });
@@ -8565,11 +8565,23 @@
       syncRoom();
     }));
     // Une idée déjà dans la file, dans le vote, ou qui se repose : on ne la propose pas deux fois.
-    const openIdea = (c) => d.pool.some((p) => p.status !== 'refused' && !d.queue.done.has(p.id) && ideaOfDoc(p).id === c.id);
+    const openIdea = (c) => d.pool.find((p) => p.status !== 'refused' && !d.queue.done.has(p.id) && ideaOfDoc(p).id === c.id);
+    let sending = false; // un double appui n'envoie pas deux fois la même idée
     const send = async (doc, c) => {
+      if (sending) return;
+      const other = ' Elle n\'est pas enregistrée : propose une autre idée (pour ta potion du jour aussi).';
       if (myWaiting >= MAX_WAIT) { toast(`Tu as déjà ${MAX_WAIT} idées en attente : attends qu'elles passent au vote !`); return; }
-      if (d.resting.has(restKey(c))) { toast(`« ${candText(c)} » a été joué il y a peu : cette idée se repose encore un peu.`); return; }
-      if (openIdea(c) || d.cands.some((x) => x.id === c.id)) { toast('Cette idée est déjà proposée.'); return; }
+      if (d.resting.has(restKey(c))) { toast(`« ${candText(c)} » a été joué il y a peu : cette idée se repose encore un peu.${other}`); return; }
+      const open = openIdea(c);
+      if (open) {
+        toast(open.owner === me
+          ? `Tu as déjà proposé « ${candText(c)} »${open.proposedDay ? ` le ${dayShort(open.proposedDay)}` : ''} : elle attend son tour pour le vote.${other}`
+          : `« ${candText(c)} » est déjà proposée par ${open.ownerName || open.owner} : elle passera au vote à son tour.${other}`);
+        return;
+      }
+      if (d.cands.some((x) => x.id === c.id)) { toast(`« ${candText(c)} » est déjà dans le vote de demain.${other}`); return; }
+      sending = true;
+      setTimeout(() => { sending = false; }, 4000);
       try {
         const ok = await putThemeDocChecked({ id: `tp-${me}-${Date.now()}`, kind: 'prop', themeDay: 'pool', owner: me, ownerName: state.player.name, created: Date.now(), proposedDay: today(), ...doc });
         if (!ok) { toast('⚠️ Ton idée n\'a pas été enregistrée. Réessaie dans un instant.'); return; }
