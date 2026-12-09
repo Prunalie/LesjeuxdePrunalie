@@ -3881,3 +3881,5 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .coffre-subtabs { margin-top: -4px; padding-left: 10px; border-left: 3px solid var(--line, #8A6425); }
 .coffre-subtabs[hidden] { display: none; }
 .coffre-subtabs .coffre-tab { font-size: .85rem; }
+/* Objets à retoucher : même fond sombre que le Coffre derrière chaque objet (on voit bien la découpe) */
+.fix-card .env-item-img { background: #2A2233; border-color: #4A3D52; }

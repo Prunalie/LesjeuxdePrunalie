@@ -494,3 +494,4 @@
 :root[data-skin="manoir"] .coffre-grid .coffre-card .env-item-img { background: radial-gradient(circle at 50% 40%, #2E1C45, #140B22) !important; border: 1.5px solid #6B4F2A !important; box-shadow: none !important; }
 :root[data-skin="manoir"] .coffre-grid .coffre-card { padding: 6px !important; }
 :root[data-skin="manoir"] .coffre-grid .coffre-card.open { box-shadow: 0 0 0 2px var(--gold) !important; }
+:root[data-skin="manoir"] .fix-card .env-item-img { background: radial-gradient(circle at 50% 40%, #2E1C45, #140B22) !important; border: 1.5px solid #6B4F2A !important; box-shadow: none !important; }
