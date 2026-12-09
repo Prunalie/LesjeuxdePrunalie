@@ -7238,15 +7238,24 @@
     try { fixTaken = new Set((await db.listFixPending()).map((r) => r.fixOf).filter(Boolean)); } catch (e) { fixTaken = fixTaken || new Set(); }
     if (!screens.creations.hidden) renderFixList();
   }
+  let creaTab = 'prop'; // onglet de « Proposer un sticker » : mes propositions, ou objets à retoucher
   function renderFixList() {
+    const on = featureOn('retouche');
+    $('#creaTabs').hidden = !on;
+    if (!on) creaTab = 'prop';
+    document.querySelectorAll('#creaTabs .crea-tab').forEach((t) => { const a = t.dataset.tab === creaTab; t.classList.toggle('active', a); t.setAttribute('aria-selected', a ? 'true' : 'false'); });
+    $('#creaProp').hidden = creaTab !== 'prop';
     const sec = $('#fixSection');
-    sec.hidden = !featureOn('retouche');
-    if (sec.hidden) return;
+    sec.hidden = !on || creaTab !== 'fix';
+    $('#creaPropN').textContent = state.myProposals.filter((p) => !p.fixOf).length || '';
+    if (!on) return;
     const box = $('#fixList');
     box.innerHTML = '';
     const mineIds = new Set(state.myProposals.filter((p) => p.fixOf && p.status === 'pending').map((p) => p.fixOf));
     const items = [...state.images.values()].filter((i) => i.catalog && i.toFix && i.fixPlayers && !(fixTaken && fixTaken.has(i.id)) && !mineIds.has(i.id))
       .sort((a, b) => objectLabel(a).localeCompare(objectLabel(b), 'fr'));
+    $('#creaFixN').textContent = fixTaken ? (items.length || '') : '';
+    renderFixMine();
     $('#fixEmpty').hidden = items.length > 0 || !fixTaken;
     $('#fixEmpty').textContent = 'Aucun objet à retoucher pour l\'instant. Merci pour ton aide ✨';
     if (!fixTaken) { box.innerHTML = '<p class="muted">Chargement…</p>'; return; }
@@ -7281,6 +7290,15 @@
       box.appendChild(card);
     }
   }
+  document.querySelectorAll('#creaTabs .crea-tab').forEach((t) => t.addEventListener('click', () => { creaTab = t.dataset.tab; renderCreations(); window.scrollTo(0, 0); }));
+  // Les retouches que la joueuse a envoyées, avec leur état (en attente, gardée, pas retenue).
+  function renderFixMine() {
+    const box = $('#fixMine');
+    box.innerHTML = '';
+    const mine = state.myProposals.filter((p) => p.fixOf).sort((a, b) => (b.created || 0) - (a.created || 0));
+    $('#fixMineEmpty').hidden = mine.length > 0;
+    for (const p of mine) box.appendChild(propCard(p));
+  }
   async function sendFix(img, btn) {
     if (!fixDraft || fixDraft.id !== img.id) return;
     if (state.myProposals.filter((x) => x.status === 'pending').length >= maxPending()) { toast(`Tu as déjà ${maxPending()} propositions en attente. Attends qu'elles soient regardées !`); return; }
@@ -7312,9 +7330,12 @@
     if (featureOn('retouche') && !fixTaken) loadFixTaken();
     const list = $('#propList');
     list.innerHTML = '';
-    const mine = [...state.myProposals].sort((a, b) => (b.created || 0) - (a.created || 0));
+    const mine = state.myProposals.filter((p) => !p.fixOf || !featureOn('retouche')).sort((a, b) => (b.created || 0) - (a.created || 0));
     $('#propEmpty').hidden = mine.length > 0;
-    for (const p of mine) {
+    for (const p of mine) list.appendChild(propCard(p));
+  }
+  function propCard(p) {
+    {
       const card = document.createElement('div');
       card.className = 'prop-card';
       card.dataset.status = p.status;
@@ -7331,9 +7352,10 @@
         if (!(await askConfirm(`Retirer ta proposition « ${p.name} » ?`, 'Retirer'))) return;
         state.myProposals = state.myProposals.filter((x) => x.id !== p.id);
         db.deleteImage(p.id).catch(() => toast('La proposition n\'a pas pu être retirée.'));
+        if (p.fixOf && fixTaken) fixTaken.delete(p.fixOf); // retouche retirée : l'objet redevient libre
         renderCreations();
       });
-      list.appendChild(card);
+      return card;
     }
   }
 

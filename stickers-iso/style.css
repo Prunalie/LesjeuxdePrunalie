@@ -3883,3 +3883,13 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .coffre-subtabs .coffre-tab { font-size: .85rem; }
 /* Objets à retoucher : même fond sombre que le Coffre derrière chaque objet (on voit bien la découpe) */
 .fix-card .env-item-img { background: #2A2233; border-color: #4A3D52; }
+
+/* Proposer un sticker : deux onglets (mes propositions / objets à retoucher) */
+.crea-tabs { display: flex; gap: 6px; margin: 0 0 14px; }
+.crea-tabs[hidden] { display: none; }
+.crea-tab { flex: 1; padding: 10px 8px; border-radius: 12px; border: 2px solid var(--line, #8A6425); background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.crea-tab.active { background: var(--ink, #F4D58A); color: var(--bg, #1B0F14); border-color: var(--ink, #F4D58A); }
+.crea-tab span:not(:empty) { margin-left: 4px; padding: 0 7px; border-radius: 999px; background: rgba(0,0,0,.15); font-size: .8em; }
+#creaProp[hidden] { display: none; }
+.crea-tab { font-size: .9rem; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: nowrap; white-space: nowrap; }
+#fixMine .env-item-img { background: #2A2233; border-color: #4A3D52; }
