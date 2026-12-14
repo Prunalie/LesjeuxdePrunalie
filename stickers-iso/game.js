@@ -8300,8 +8300,13 @@
   // et sort plus tôt si elle gagne. Les jours sans vote (après une égalité) ne comptent pas.
   // Chacune son tour : quand une place se libère, elle va à la joueuse dont une idée est passée il y a le plus longtemps
   // (ou jamais), qui place sa plus ancienne idée en attente. Une joueuse seule voit toutes ses idées passer à la suite.
+  // Les votes passés se rejouent avec les règles de l'époque : changer les réglages ne doit pas faire croire qu'une idée
+  // en attente est déjà passée au vote. Jusqu'au vote pour le 15 décembre 2026 : 3 places, 2 jours garantis ;
+  // ensuite, les réglages actuels (Réglages > Le conseil).
+  const COUNCIL_RULES_FROM = '2026-12-16';
+  const queueRulesAt = (t) => (t < COUNCIL_RULES_FROM ? { n: 3, keep: 2 } : { n: setting('themeSlotsPlayer'), keep: Math.max(1, setting('themeReservedDays')) });
   function playerQueue(T, pool, recs) {
-    const n = setting('themeSlotsPlayer'), keep = Math.max(1, setting('themeReservedDays'));
+    const n = queueRulesAt(T).n;
     const ideas = pool.filter((p) => readyDayOf(p)).sort((a, b) => (a.readyAt || a.created || 0) - (b.readyAt || b.created || 0));
     const shown = new Map();
     const lastStart = new Map(); // joueuse -> numéro de passage de sa dernière idée
@@ -8321,9 +8326,10 @@
         const prev = recs[shiftDay(t, -1)];
         if (prev && prev.tie) { live = []; if (t === T) break; continue; }
         const wonId = prev && prev.win && prev.win.propId;
+        const { n: nt, keep } = queueRulesAt(t);
         live = live.filter((p) => (shown.get(p.id) || 0) < keep && p.id !== wonId);
         if (wonId) shown.set(wonId, keep);
-        while (live.length < n) {
+        while (live.length < nt) {
           const next = prio(ideas.filter((p) => !shown.has(p.id) && !live.includes(p) && readyDayOf(p) <= shiftDay(t, -2)))[0];
           if (!next) break;
           live.push(next);
