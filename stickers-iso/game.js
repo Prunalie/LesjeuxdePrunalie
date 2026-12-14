@@ -1398,11 +1398,24 @@
   }, { rootMargin: '300px' }) : null;
 
   let libSig = '';
+  // Recherche d'objets (nouveauté) : par le nom de l'objet ou de son enveloppe, sans tenir compte des accents.
+  const objSearchText = (img) => {
+    const env = state.envelopes.find((e) => e.id === img.envelope);
+    return normalizeText(`${objectLabel(img)} ${img.name || ''} ${env ? env.name || '' : ''}`);
+  };
+  const objSearchMatch = (q) => { const words = normalizeText(q).split(/\s+/).filter(Boolean); return (img) => words.every((w) => objSearchText(img).includes(w)); };
+  let libQuery = '';
   function renderLibrary() {
     crumb(`liste des stickers (${state.images.size} images)`);
     const all = [...state.images.values()].filter((img) => ownedHere(img.id) > 0);
     updateLibFilterButton();
-    const mineAll = libFilter ? all.filter(libMatches) : all;
+    const searchOn = featureOn('recherche');
+    $('#libSearchBox').hidden = !searchOn || !all.length;
+    if (!searchOn) libQuery = '';
+    const filtered = libFilter ? all.filter(libMatches) : all;
+    const mineAll = libQuery ? filtered.filter(objSearchMatch(libQuery)) : filtered;
+    $('#libSearchEmpty').hidden = !libQuery || mineAll.length > 0;
+    $('#libSearchEmpty').textContent = `Aucun objet ne correspond à « ${libQuery} ».`;
     // Les meubles les plus récents d'abord : date de sortie de leur enveloppe (ou de création du sticker si elle est plus récente).
     const envAt = new Map(state.envelopes.map((e) => [e.id, e.publishAt ? Date.parse(`${e.publishAt}T00:00:00`) : (e.created || 0)]));
     const recency = (img) => Math.max(img.created || 0, envAt.get(img.envelope) || 0);
@@ -1412,7 +1425,7 @@
     libraryEmpty.hidden = all.length > 0;
     // Même liste qu'avant (cas d'un sticker posé ou retiré) : on met seulement à jour les compteurs, sans reconstruire
     // les centaines de vignettes (ça faisait monter la mémoire et planter l'iPhone).
-    const sig = `${libFilter || ''}|${lentNow || ''}|${mine.map((i) => i.id).join(',')}`;
+    const sig = `${libFilter || ''}|${libQuery}|${lentNow || ''}|${mine.map((i) => i.id).join(',')}`;
     if (sig === libSig && libraryGrid.children.length === mine.length) {
       mine.forEach((img, k) => {
         const el = libraryGrid.children[k];
@@ -1443,6 +1456,7 @@
     }
   }
 
+  $('#libSearch').addEventListener('input', (e) => { libQuery = e.target.value.trim(); renderLibrary(); });
   // Glisser un sticker depuis la bibliothèque vers la pièce
   function startSpawnDrag(e, imageId) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -5000,17 +5014,32 @@
     $('.star-sub').textContent = onlyEnv
       ? `Ton étoile te permet de prendre le sticker que tu veux dans « ${onlyEnv.name || 'Enveloppe'} ».`
       : 'Ton étoile te permet de prendre le sticker que tu veux, dans n\'importe quelle enveloppe.';
+    starOnlyEnv = onlyEnv;
+    $('#starSearch').value = '';
+    $('#starSearchBox').hidden = !featureOn('recherche');
+    renderStarList();
+    starDialog.hidden = false;
+  }
+  let starOnlyEnv = null;
+  function renderStarList() {
+    const onlyEnv = starOnlyEnv;
+    const q = $('#starSearch').value.trim();
+    const match = q ? objSearchMatch(q) : null;
     const body = $('#starList');
     body.innerHTML = '';
     const envs = onlyEnv ? [onlyEnv] : liveEnvelopes();
+    let shown = 0;
     for (const env of envs.filter((e) => stickersOf(e.id).length)) {
+      const items = match ? stickersOf(env.id).filter(match) : stickersOf(env.id);
+      if (!items.length) continue;
+      shown += items.length;
       const h = document.createElement('h3');
       h.className = 'star-env';
       h.textContent = env.name || 'Enveloppe';
       body.appendChild(h);
       const grid = document.createElement('div');
       grid.className = 'env-grid';
-      for (const img of stickersOf(env.id)) {
+      for (const img of items) {
         const n = owned(img.id);
         const cell = document.createElement('button');
         cell.className = 'env-item star-pick';
@@ -5024,8 +5053,10 @@
       }
       body.appendChild(grid);
     }
-    starDialog.hidden = false;
+    $('#starSearchEmpty').hidden = !q || shown > 0;
+    $('#starSearchEmpty').textContent = `Aucun objet ne correspond à « ${q} ».`;
   }
+  $('#starSearch').addEventListener('input', renderStarList);
   $('#btnUseStar').addEventListener('click', () => { $('#stampDialog').hidden = true; openStarPicker(); });
   $('#shopStamps').addEventListener('click', () => { renderStampCard(); $('#stampDialog').hidden = false; });
   $('#stampClose').addEventListener('click', () => { $('#stampDialog').hidden = true; });
@@ -13072,7 +13103,7 @@
   // de la date du tiroir (gift.on = 'AAAA-MM-JJ'). L'administratrice (et la vue « joueuse + nouveautés ») les voit avant.
   // Chacune a sa date : le nouvel affichage peut sortir avant les potions (la salle des potions y est alors sous un ruban
   // « À venir », et la chouette apporte les pièces du jour habituelles).
-  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure', retouche: 'Les objets à retoucher' };
+  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure', retouche: 'Les objets à retoucher', recherche: 'La recherche d\'objets' };
   // Jour simulé par l'administratrice (Menu admin > Voir le jeu, ou réglages du calendrier) : 'AAAA-12-JJ', ou ''.
   function adventSimDate() {
     if (!state.isAdmin) return '';
@@ -14920,6 +14951,7 @@
       : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
     $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
     if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? (potionsOn() ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'Ton manoir fait peau neuve : une bibliothèque magique t\'attend, et chaque matin la chouette t\'apporte tes pièces. La salle des potions ouvre bientôt !')
+      : g.id === 'recherche' ? 'Une barre de recherche pour retrouver tes objets en un clin d\'œil : dans tes pièces (Mes stickers) et dans la boutique, quand tu choisis un objet avec une étoile !'
       : g.id === 'retouche' ? 'Dans « Proposer un sticker », aide à retoucher les objets qui en ont besoin : télécharge le dessin, corrige-le et renvoie ta version !'
       : g.id === 'papier' ? 'Rayures ou pois : choisis la couleur du fond et celle du motif pour un papier peint rien qu\'à toi ! (dans ta pièce, touche le carré du papier peint)'
       : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
