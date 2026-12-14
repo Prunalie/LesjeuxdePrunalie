@@ -8609,9 +8609,16 @@
         const ok = await putThemeDocChecked({ id: `tp-${me}-${Date.now()}`, kind: 'prop', themeDay: 'pool', owner: me, ownerName: state.player.name, created: Date.now(), proposedDay: today(), ...doc });
         if (!ok) { toast('⚠️ Ton idée n\'a pas été enregistrée. Réessaie dans un instant.'); return; }
       } catch (err) { toast('L\'idée n\'a pas pu être envoyée. Vérifie ta connexion.'); return; }
-      toast(`Idée envoyée 🗳️${doc.status === 'pending' ? ' : elle sera validée avant le vote.' : ' : elle entre dans le vote dès que c\'est ton tour.'}`);
+      if (doc.repropose) {
+        // L'idée d'origine ne propose plus le bouton (on repropose la nouvelle, s'il reste des essais).
+        const orig = d.pool.find((x) => x.id === doc.reproposeFrom);
+        if (orig) await db.putThemeDoc({ ...orig, reproposed: true }).catch(() => {});
+      }
+      toast(doc.repropose ? `🔁 Idée reproposée : elle repart dans la file et revient au vote à son tour (${MAX_REPROPOSE - doc.repropose ? `encore ${MAX_REPROPOSE - doc.repropose} fois possible` : 'dernière fois'}).`
+        : `Idée envoyée 🗳️${doc.status === 'pending' ? ' : elle sera validée avant le vote.' : ' : elle entre dans le vote dès que c\'est ton tour.'}`);
       reload();
       if (carnetOn()) carnetCheck();
+      return true;
     };
     propCard.querySelector('.tv-compo').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -8650,17 +8657,43 @@
     // Ma prochaine idée : combien de joueuses passent avant moi.
     const nextIdx = d.queue.nextUp ? d.queue.nextUp.findIndex((p) => p.owner === me) : -1;
     const nextMine = nextIdx >= 0 ? d.queue.nextUp[nextIdx].id : '';
+    const wonIds = new Set(Object.values(d.recs || {}).map((r) => r && r.win && r.win.propId).filter(Boolean));
     for (const p of d.pool.filter((x) => x.owner === me).sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 12)) {
+      const c = ideaOfDoc(p);
+      const won = wonIds.has(p.id);
+      const inVote = d.cands.some((x) => x.propId === p.id || x.id === c.id);
       const st = p.status === 'pending' ? '⏳ en attente de validation' : p.status === 'refused' ? '✕ refusée'
-        : liveIds.has(p.id) ? '🗳️ dans le vote'
+        : won ? '🏆 elle a gagné !'
+        : liveIds.has(p.id) || inVote ? '🗳️ dans le vote'
         : p.id === nextMine ? (nextIdx === 0 ? '⏳ c\'est la prochaine idée à passer' : `⏳ bientôt ton tour (${plural(nextIdx, 'joueuse')} avant toi)`)
-        : waitIds.has(p.id) ? '⏳ en attente' : '✅ son tour est passé';
+        : waitIds.has(p.id) ? '⏳ en attente' : p.reproposed ? '🔁 reproposée' : '✅ son tour est passé';
       const li = document.createElement('p');
       li.className = 'tv-minerow';
-      li.textContent = `${candText(ideaOfDoc(p))} · ${st}`;
+      li.textContent = `${candText(c)} · ${st}`;
+      // Son tour est passé sans gagner : on peut la reproposer (2 fois au plus par idée), elle repart dans la file.
+      const left = MAX_REPROPOSE - (p.repropose || 0);
+      const canRe = p.status === 'accepted' && d.queue.done.has(p.id) && !won && !inVote && !p.reproposed && left > 0;
+      const resting = canRe && d.resting.has(restKey(c));
+      const other = canRe && !resting && openIdea(c);
+      if (resting) li.textContent += ' · 😴 jouée il y a peu : se repose';
+      else if (other) li.textContent += ` · 💡 déjà reproposée par ${other.owner === me ? 'toi' : (other.ownerName || other.owner)}`;
+      if (canRe && !resting && !other) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-ghost tv-repropose';
+        b.textContent = `🔁 Reproposer (${left === 1 ? 'dernière fois' : `${left} fois possible`})`;
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          const doc = { form: p.form || '', etype: p.etype || 'theme', room: p.room || '', text: p.text, status: 'accepted', readyDay: today(), readyAt: Date.now(), repropose: (p.repropose || 0) + 1, reproposeFrom: p.id };
+          if (p.imageId) doc.imageId = p.imageId;
+          if (!(await send(doc, ideaOfDoc(doc)))) b.disabled = false;
+        });
+        li.append(' ', b);
+      }
       mineBox.appendChild(li);
     }
   }
+  const MAX_REPROPOSE = 2; // une idée dont le tour est passé sans gagner peut être reproposée 2 fois
   // Administratrice : réserve d'idées et idées à valider.
   function tvAdminCards(wrap, d, reload) {
     // --- Administratrice : réserve d'idées et idées à valider

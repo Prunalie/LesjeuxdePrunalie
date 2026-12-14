@@ -3893,3 +3893,5 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 #creaProp[hidden] { display: none; }
 .crea-tab { font-size: .9rem; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: nowrap; white-space: nowrap; }
 #fixMine .env-item-img { background: #2A2233; border-color: #4A3D52; }
+
+.tv-repropose { display: inline-flex; margin-left: 6px; padding: 2px 10px; font-size: .8rem; vertical-align: middle; }
