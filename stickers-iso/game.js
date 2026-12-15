@@ -4509,6 +4509,8 @@
   // Boutique : un écran de choix (enveloppes ou décor), puis la page choisie.
   let shopView = 'envelopes';
   function applyShopView() {
+    $('#shopFindObj').hidden = !featureOn('recherche') || !state.profile;
+    if (state.profile) $('#shopFindObj .shop-find-sub').textContent = `· ${state.profile.stars || 0} 🌟`;
     $('#shopChoice').hidden = shopView !== 'choice';
     $('#shopEnvView').hidden = shopView !== 'envelopes';
     $('#shopDecoView').hidden = shopView !== 'deco';
@@ -4665,6 +4667,7 @@
   $('#standNext').addEventListener('click', () => { standPage++; renderShopChoice(); });
   $('#standPreview').addEventListener('change', (e) => { standAlt = e.target.checked; standPage = 0; renderShopChoice(); });
   $('#standAll').addEventListener('click', () => { shopView = 'envelopes'; renderShop(); window.scrollTo(0, 0); });
+  $('#shopFindObj').addEventListener('click', () => openStarPicker(null, () => renderShop(), { browse: true }));
 
   let shopThemeFilter = null; // « Toutes les enveloppes » : null = tous les thèmes, '' = Autres, sinon l'id du thème
   function renderShop() {
@@ -5007,8 +5010,9 @@
   const starDialog = $('#starDialog');
   let starAfter = () => renderShop();
   // onlyEnv : ne proposer que les stickers d'une enveloppe (depuis le classeur ou l'aperçu d'une enveloppe).
-  function openStarPicker(onlyEnv = null, after = () => renderShop()) {
-    if ((state.profile.stars || 0) < 1) return;
+  function openStarPicker(onlyEnv = null, after = () => renderShop(), { browse = false } = {}) {
+    // browse : « Rechercher un objet » depuis toutes les enveloppes, même sans étoile (on voit où se trouve l'objet).
+    if ((state.profile.stars || 0) < 1 && !browse) return;
     starAfter = after;
     $('#starTitle').textContent = onlyEnv ? `Choisis ton sticker « ${onlyEnv.name || 'Enveloppe'} » 🌟` : 'Choisis ton sticker 🌟';
     $('.star-sub').textContent = onlyEnv
@@ -5017,8 +5021,14 @@
     starOnlyEnv = onlyEnv;
     $('#starSearch').value = '';
     $('#starSearchBox').hidden = !featureOn('recherche');
+    if (browse) {
+      const n = state.profile.stars || 0;
+      $('#starTitle').textContent = 'Rechercher un objet 🔍';
+      $('.star-sub').textContent = n ? `Trouve l'objet que tu veux : avec une étoile 🌟 (tu en as ${n}), il est à toi.` : 'Trouve un objet et l\'enveloppe où il se trouve. Avec une étoile 🌟 (une carte de tampons complète), tu pourras le prendre directement.';
+    }
     renderStarList();
     starDialog.hidden = false;
+    if (browse && featureOn('recherche')) setTimeout(() => $('#starSearch').focus(), 50);
   }
   let starOnlyEnv = null;
   function renderStarList() {
@@ -5064,6 +5074,7 @@
   $('#starClose').addEventListener('click', () => { starDialog.hidden = true; });
 
   async function useStar(env, img) {
+    if ((state.profile.stars || 0) < 1) { toast(`« ${objectLabel(img)} » est dans l'enveloppe « ${env.name || 'Enveloppe'} ». Il te faut une étoile 🌟 pour le prendre directement.`); return; }
     if (!(await askConfirm(`Utiliser une étoile 🌟 pour obtenir « ${img.name} » ?`, 'Oui !'))) return;
     if ((state.profile.stars || 0) < 1) return;
     starDialog.hidden = true;

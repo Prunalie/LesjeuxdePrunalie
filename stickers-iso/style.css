@@ -3903,6 +3903,13 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .obj-search-empty { margin: 4px 0 8px; }
 .obj-search-empty[hidden] { display: none; }
 /* Dans le bandeau des stickers d'une pièce : une recherche compacte, pour garder les objets visibles */
-#roomLibrary .obj-search { flex: 0 0 auto; width: min(150px, 34vw); margin: 0 6px; align-self: center; }
-#roomLibrary .obj-search .field { padding: 6px 8px; font-size: .9rem; min-height: 0; }
-#roomLibrary .obj-search-empty { flex: 0 0 auto; align-self: center; max-width: 40vw; font-size: .85rem; }
+/* Sur téléphone, le bandeau est une ligne : la recherche passe sur sa propre ligne, au-dessus des objets */
+@media (max-width: 720px) {
+  #roomLibrary { flex-wrap: wrap; row-gap: 4px; }
+  #roomLibrary .obj-search { order: -2; flex: 0 0 100%; margin: 0; }
+  #roomLibrary .obj-search-empty { order: -1; flex: 0 0 100%; margin: 0; font-size: .85rem; }
+}
+#roomLibrary .obj-search .field { padding: 6px 10px; font-size: .9rem; min-height: 0; }
+.shop-find { display: flex; width: 100%; justify-content: center; margin: 0 0 12px; }
+.shop-find[hidden] { display: none; }
+.shop-find-sub { opacity: .8; font-size: .9em; }

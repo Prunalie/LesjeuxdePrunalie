@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612142015">
+  <link rel="stylesheet" href="style.css?v=202612151000">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -508,6 +508,7 @@
         </button>
       </div>
       <div id="shopEnvView">
+        <button id="shopFindObj" class="btn btn-primary shop-find" type="button" hidden>🔍 Rechercher un objet <span class="shop-find-sub"></span></button>
         <p class="shop-intro">Chaque enveloppe contient <strong>un</strong> sticker tiré au sort. Touche une enveloppe pour voir ce qu'elle peut contenir. Tu gagnes <strong id="shopDaily">100 🪙</strong> chaque jour.</p>
         <div id="shopGrid" class="shop-grid"></div>
         <p id="shopEmpty" class="empty" hidden>Aucune enveloppe en vente pour l'instant. Reviens bientôt&nbsp;!</p>
@@ -1686,7 +1687,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612142015"></script>
-  <script src="game.js?v=202612142015"></script>
+  <script src="firebase-config.js?v=202612151000"></script>
+  <script src="game.js?v=202612151000"></script>
 </body>
 </html>
