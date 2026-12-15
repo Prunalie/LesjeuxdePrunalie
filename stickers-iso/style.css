@@ -3913,3 +3913,13 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .shop-find { display: flex; width: 100%; justify-content: center; margin: 0 0 12px; }
 .shop-find[hidden] { display: none; }
 .shop-find-sub { opacity: .8; font-size: .9em; }
+
+/* Atelier : objets à renommer (sans vrai nom / noms numérotés) */
+.name-fix-intro { margin: 4px 0 10px; }
+.name-fix-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.name-fix-card { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1.5px solid var(--line, #8A6425); border-radius: 12px; transition: opacity .3s; }
+.name-fix-card .env-item-img { aspect-ratio: 1; }
+.name-fix-env { font-size: .75rem; text-align: center; }
+.name-fix-in { width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: .9rem; }
+.name-fix-card.done { border-color: #7CC59B; box-shadow: 0 0 0 2px rgba(124, 197, 155, .4); }
+.name-fix-card.done .name-fix-env::after { content: ' · ✓ renommé'; color: #7CC59B; }

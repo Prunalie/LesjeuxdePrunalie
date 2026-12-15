@@ -6329,8 +6329,9 @@
     const box = $('#atelierFilter');
     box.innerHTML = '';
     const count = (k) => state.envelopes.filter((e) => envStatus(e) === k).length;
-    for (const [k, label] of [['all', 'Toutes'], ['draft', '📝 Brouillons'], ['scheduled', '📅 Programmées'], ['live', '🛍️ En vente']]) {
-      const n = k === 'all' ? state.envelopes.length : count(k);
+    for (const [k, label] of [['all', 'Toutes'], ['draft', '📝 Brouillons'], ['scheduled', '📅 Programmées'], ['live', '🛍️ En vente'], ['noname', '🏷️ Sans vrai nom'], ['numbered', '🔢 Noms numérotés']]) {
+      const n = k === 'all' ? state.envelopes.length : k === 'noname' ? namelessObjects().length : k === 'numbered' ? numberedObjects().length : count(k);
+      if ((k === 'noname' || k === 'numbered') && !n && atelierFilterKind !== k) continue;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'deco-tab' + (atelierFilterKind === k ? ' active' : '');
@@ -6353,7 +6354,54 @@
       box.appendChild(sel);
     }
   }
+  // Objets à renommer pour la recherche : sans vrai nom (affichés « Objet sans nom » : des chiffres, un code…), ou au nom
+  // générique numéroté (« Tapis 12 »). Tous les objets du catalogue, archivés compris.
+  const catalogObjects = () => [...state.images.values()].filter((i) => i.catalog && !i.deco && !i.proposal);
+  const namelessObjects = () => catalogObjects().filter((i) => objectLabel(i) === 'Objet sans nom');
+  const numberedObjects = () => catalogObjects().filter((i) => objectLabel(i) !== 'Objet sans nom' && /\s\d+$/.test((i.name || '').trim()));
+  function renderNameFix(listEl) {
+    const kind = atelierFilterKind;
+    const q = normalizeText($('#atelierSearch').value);
+    const envName = (img) => { const e = state.envelopes.find((x) => x.id === img.envelope); return e ? e.name || 'Enveloppe' : img.archived ? '📦 Archives' : 'Pas dans une enveloppe'; };
+    const list = (kind === 'noname' ? namelessObjects() : numberedObjects())
+      .filter((i) => !q || normalizeText(`${i.name} ${envName(i)}`).includes(q))
+      .sort((a, b) => envName(a).localeCompare(envName(b), 'fr') || (a.name || '').localeCompare(b.name || '', 'fr', { numeric: true }));
+    listEl.insertAdjacentHTML('beforeend', `<p class="muted name-fix-intro">${kind === 'noname'
+      ? 'Ces objets n\'ont pas de vrai nom : le jeu les affiche « Objet sans nom » et la recherche ne peut pas les trouver. Donne-leur un nom (Entrée passe au suivant).'
+      : 'Ces objets ont un nom générique numéroté : la recherche les trouve, mais sans les distinguer. Un nom plus précis aide les joueuses (ex. « Tapis rond fleuri »).'}</p>`);
+    if (!list.length) { listEl.insertAdjacentHTML('beforeend', '<p class="muted">Rien à renommer ici 🎉</p>'); return; }
+    const grid = document.createElement('div');
+    grid.className = 'name-fix-grid';
+    for (const img of list) {
+      const card = document.createElement('div');
+      card.className = 'name-fix-card';
+      card.innerHTML = '<div class="env-item-img"><img alt="" loading="lazy"></div><span class="muted name-fix-env"></span><input class="field name-fix-in" maxlength="30" aria-label="Nouveau nom">';
+      card.querySelector('img').src = img.url;
+      card.querySelector('.name-fix-env').textContent = envName(img);
+      const inp = card.querySelector('input');
+      inp.value = kind === 'noname' ? '' : img.name;
+      inp.placeholder = img.name || 'Nom';
+      const save = () => {
+        const v = inp.value.trim();
+        if (!v || v === img.name) return;
+        img.name = v;
+        db.updateImage(img.id, { name: v }).then(() => { card.classList.add('done'); }).catch(() => toast('Le nom n\'a pas pu être enregistré.'));
+      };
+      inp.addEventListener('change', save);
+      inp.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        save();
+        const all = [...grid.querySelectorAll('.name-fix-in')];
+        const nx = all[all.indexOf(inp) + 1];
+        if (nx) { nx.focus(); nx.scrollIntoView({ block: 'center' }); } else inp.blur();
+      });
+      grid.appendChild(card);
+    }
+    listEl.appendChild(grid);
+  }
   function renderAtelierTiles(listEl) {
+    if (atelierFilterKind === 'noname' || atelierFilterKind === 'numbered') { renderNameFix(listEl); return; }
     const q = normalizeText($('#atelierSearch').value);
     const grid = document.createElement('div');
     grid.className = 'atelier-tiles';
