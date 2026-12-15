@@ -2685,14 +2685,88 @@
   const toHex = (r, g, b) => '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
 
   function sampleAt(clientX, clientY) {
-    if (!pip || !pip.ctx) return null;
+    if (!pip) return null;
+    if (!pip.ctx) return pip.failed ? sampleFallback(clientX, clientY) : null;
     const p = toStage(clientX, clientY);
     const x = Math.round(p.x * SCENE_K), y = Math.round(p.y * SCENE_K);
     // En dehors de la pièce dessinée : c'est le fond qu'on voit.
     const bg = state.colors.background || null;
     if (x < 0 || y < 0 || x >= STAGE_W * SCENE_K || y >= STAGE_H * SCENE_K) return bg;
-    const [r, g, b, a] = pip.ctx.getImageData(x, y, 1, 1).data;
-    return a < 20 ? bg : toHex(r, g, b);
+    let px;
+    try { px = pip.ctx.getImageData(x, y, 1, 1).data; } catch (e) {
+      // Lecture refusée par le navigateur (rendu « protégé ») : on passe au secours.
+      console.warn('Pipette : lecture du rendu impossible', e);
+      pip.ctx = null; pip.failed = true;
+      return sampleFallback(clientX, clientY);
+    }
+    const [r, g, b, a] = px;
+    // Rien de dessiné ici (ou rendu vide, faute de mémoire sur certains téléphones) : on regarde ce qui est sous le doigt.
+    return a < 20 ? sampleFallback(clientX, clientY) : toHex(r, g, b);
+  }
+
+  // Secours : couleur de ce qui est sous le doigt, lue directement à l'écran (sticker, mur, sol), sans le rendu complet.
+  const pipOne = document.createElement('canvas');
+  const pipPatImgs = new Map(); // motifs de papier peint déjà chargés
+  pipOne.width = pipOne.height = 1;
+  function rgbToHex(c) {
+    const m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c || '');
+    return m ? toHex(+m[1], +m[2], +m[3]) : (validHex(c || '') ? c.toLowerCase() : null);
+  }
+  function sampleFallback(clientX, clientY) {
+    for (const el of document.elementsFromPoint(clientX, clientY)) {
+      const stEl = el.closest && el.closest('.sticker');
+      if (stEl) {
+        const s = state.stickers.find((x) => x.id === stEl.dataset.id);
+        const im = stEl.querySelector('img');
+        if (!s || !im || !im.naturalWidth) continue;
+        // Position du doigt dans l'image, en tenant compte de la rotation et du retournement.
+        const r = stEl.getBoundingClientRect();
+        const dx = clientX - (r.left + r.width / 2), dy = clientY - (r.top + r.height / 2);
+        const t = -(s.rot || 0) * Math.PI / 180;
+        let lx = (dx * Math.cos(t) - dy * Math.sin(t)) / state.scale, ly = (dx * Math.sin(t) + dy * Math.cos(t)) / state.scale;
+        if (s.flip) lx = -lx;
+        const u = (lx / s.w + 0.5) * im.naturalWidth, v = (ly / s.h + 0.5) * im.naturalHeight;
+        if (u < 0 || v < 0 || u >= im.naturalWidth || v >= im.naturalHeight) continue;
+        try {
+          const c = pipOne.getContext('2d', { willReadFrequently: true });
+          c.clearRect(0, 0, 1, 1);
+          c.drawImage(im, Math.floor(u), Math.floor(v), 1, 1, 0, 0, 1, 1);
+          const [rr, gg, bb, aa] = c.getImageData(0, 0, 1, 1).data;
+          if (aa >= 20) return toHex(rr, gg, bb);
+        } catch (e) { /* image illisible : on regarde dessous */ }
+        continue;
+      }
+      if (!el.closest || !el.closest('#room') || !(el instanceof SVGGeometryElement)) continue;
+      const fill = el.getAttribute('fill');
+      if (!fill || fill === 'none') continue;
+      const pat = /^url\(#([^)]+)\)/.exec(fill);
+      if (pat) {
+        // Papier peint ou sol à motif : couleur du fond du motif quand on la connaît.
+        const pe = document.getElementById(pat[1]);
+        const im = pe && pe.querySelector('image');
+        const href = im && (im.getAttribute('href') || im.getAttribute('xlink:href'));
+        if (!href) continue;
+        // Sur mesure : la couleur de fond est écrite dans le motif.
+        const sm = /^data:image\/svg\+xml/.test(href) && /fill="(#[0-9a-f]{6})"/i.exec(decodeURIComponent(href));
+        if (sm) return sm[1].toLowerCase();
+        // Autre motif : couleur du milieu de l'image (chargée au premier passage de la loupe).
+        let pi = pipPatImgs.get(href);
+        if (!pi) { pi = new Image(); pi.src = href; pipPatImgs.set(href, pi); }
+        if (pi.complete && pi.naturalWidth) {
+          try {
+            const c = pipOne.getContext('2d', { willReadFrequently: true });
+            c.clearRect(0, 0, 1, 1);
+            c.drawImage(pi, Math.floor(pi.naturalWidth / 2), Math.floor(pi.naturalHeight / 2), 1, 1, 0, 0, 1, 1);
+            const [rr, gg, bb, aa] = c.getImageData(0, 0, 1, 1).data;
+            if (aa >= 20) return toHex(rr, gg, bb);
+          } catch (e) { /* illisible */ }
+        }
+        continue;
+      }
+      const hex = rgbToHex(getComputedStyle(el).fill) || rgbToHex(fill);
+      if (hex) return hex;
+    }
+    return state.colors.background || null;
   }
 
   function drawLoupe() {
@@ -2704,7 +2778,7 @@
     loupe.style.left = clamp(x - LOUPE_SIZE / 2, 8, window.innerWidth - LOUPE_SIZE - 8) + 'px';
     loupe.style.top = top + 'px';
     loupe.hidden = false;
-    if (!pip.ctx) return; // rendu en cours
+    if (!pip.ctx && !pip.failed) return; // rendu en cours
     const dpr = window.devicePixelRatio || 1;
     const px = Math.round(LOUPE_SIZE * dpr);
     if (loupeCanvas.width !== px) { loupeCanvas.width = px; loupeCanvas.height = px; }
@@ -2715,10 +2789,12 @@
     // Zone de la pièce couverte par la loupe, en unités de la pièce.
     const p = toStage(x, y);
     const span = LOUPE_SIZE / (state.scale * LOUPE_MAG);
-    lctx.drawImage(pip.ctx.canvas,
-      (p.x - span / 2) * SCENE_K, (p.y - span / 2) * SCENE_K, span * SCENE_K, span * SCENE_K,
-      0, 0, px, px);
     const hex = sampleAt(x, y);
+    if (pip && pip.ctx) {
+      lctx.drawImage(pip.ctx.canvas,
+        (p.x - span / 2) * SCENE_K, (p.y - span / 2) * SCENE_K, span * SCENE_K, span * SCENE_K,
+        0, 0, px, px);
+    } else if (hex) { lctx.fillStyle = hex; lctx.fillRect(0, 0, px, px); } // secours : la loupe montre la couleur visée
     loupe.style.setProperty('--picked', hex || 'transparent');
     $('#loupeHex').textContent = hex ? hex.toUpperCase() : '—';
   }
@@ -2744,9 +2820,12 @@
     e.preventDefault();
     e.stopPropagation();
     pip.x = e.clientX; pip.y = e.clientY;
-    if (!pip.ctx) await pip.ready;
-    const key = pip.key;
-    const hex = sampleAt(pip.x, pip.y);
+    const cur = pip;
+    if (!cur.ctx && !cur.failed) await cur.ready;
+    if (pip !== cur) return; // annulée entre-temps
+    const key = cur.key;
+    let hex = null;
+    try { hex = sampleAt(cur.x, cur.y); } catch (err) { console.warn('Pipette', err); }
     endPip();
     if (hex) setColor(key, hex);
     else toast('Il n\'y a pas de couleur à cet endroit. Vise la pièce ou un sticker.');
@@ -2771,8 +2850,10 @@
       current.ctx = cv.getContext('2d', { willReadFrequently: true });
       if (pip === current) drawLoupe();
     }).catch((err) => {
-      console.warn('Pipette impossible', err);
-      if (pip === current) { endPip(); toast('Impossible de lire les couleurs de la pièce.'); returnToPicker(); }
+      // Rendu impossible (mémoire, image illisible…) : la pipette lit directement ce qui est sous le doigt.
+      console.warn('Pipette : rendu impossible, lecture directe', err);
+      current.failed = true;
+      if (pip === current) drawLoupe();
     });
     window.addEventListener('pointermove', onPipMove, true);
     window.addEventListener('pointerup', onPipUp, true);
