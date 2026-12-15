@@ -4666,7 +4666,20 @@
   $('#standPrev').addEventListener('click', () => { standPage--; renderShopChoice(); });
   $('#standNext').addEventListener('click', () => { standPage++; renderShopChoice(); });
   $('#standPreview').addEventListener('change', (e) => { standAlt = e.target.checked; standPage = 0; renderShopChoice(); });
-  $('#standAll').addEventListener('click', () => { shopView = 'envelopes'; renderShop(); window.scrollTo(0, 0); });
+  // Arrivée sur « Toutes les enveloppes » : tout en haut, pour voir tout de suite « Rechercher un objet ». On insiste
+  // un peu (les images des enveloppes qui se chargent peuvent faire bouger la page sur téléphone).
+  function shopToTop() {
+    const go = () => {
+      window.scrollTo(0, 0);
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+      for (const el of [screens.shop, ...document.querySelectorAll('#screenShop .rooms-body, #screenShop .shop-body')]) if (el) el.scrollTop = 0;
+    };
+    go();
+    requestAnimationFrame(go);
+    setTimeout(go, 120);
+    setTimeout(go, 400);
+  }
+  $('#standAll').addEventListener('click', () => { shopView = 'envelopes'; renderShop(); shopToTop(); });
   $('#shopFindObj').addEventListener('click', () => openStarPicker(null, () => renderShop(), { browse: true }));
 
   let shopThemeFilter = null; // « Toutes les enveloppes » : null = tous les thèmes, '' = Autres, sinon l'id du thème
