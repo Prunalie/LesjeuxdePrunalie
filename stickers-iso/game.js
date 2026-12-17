@@ -13301,7 +13301,8 @@
       else if (themeVoteEnded(T)) {
         const docs = await db.listThemeVote(T);
         s.conseil = docs.some((h) => h.kind === 'ballot' && h.voter === me);
-        if (!s.conseil) s.notes.conseil = 'vote terminé à 20 h';
+        // Après 20 h, on ne peut plus voter : l'ingrédient est offert (les joueuses du soir ne perdent pas leur potion).
+        if (!s.conseil) { s.conseil = true; s.notes.conseil = 'vote fini à 20 h : ingrédient offert 🎁'; }
       } else {
         const docs = await db.listThemeVote(T);
         s.conseil = docs.some((h) => h.kind === 'ballot' && h.voter === me);
@@ -13320,7 +13321,8 @@
       else if (!plan.total) { s.duels = true; s.notes.duels = 'pas de duel pour toi aujourd\'hui'; }
       else {
         s.duels = plan.done >= plan.total;
-        s.notes.duels = s.duels ? '' : votingOver() ? 'vote terminé à 20 h' : `${plan.done}/${plan.total} duels`;
+        if (!s.duels && votingOver()) { s.duels = true; s.notes.duels = 'vote fini à 20 h : ingrédient offert 🎁'; }
+        else s.notes.duels = s.duels ? '' : `${plan.done}/${plan.total} duels`;
       }
     } catch (e) { s.offline = true; }
     // Test (administratrice) : « Valider les missions du jour » coche le conseil, l'idée et les duels pour aujourd'hui.
