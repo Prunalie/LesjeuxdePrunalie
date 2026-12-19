@@ -1,0 +1,62 @@
+/* Petites interactions des maquettes (aucune donnée réelle, aucune connexion). */
+(function () {
+  var message = document.getElementById('message');
+  var minuteur;
+  function dire(texte) {
+    if (!message) return;
+    message.textContent = texte;
+    message.hidden = false;
+    clearTimeout(minuteur);
+    minuteur = setTimeout(function () { message.hidden = true; }, 2600);
+  }
+
+  // Boutons de démonstration : ils disent ce qu'ils feront dans le vrai jeu.
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-demo]');
+    if (!el) return;
+    e.preventDefault();
+    dire(el.getAttribute('data-demo'));
+  });
+
+  // Paramètres (avec l'emplacement discret du Menu admin).
+  var voile = document.getElementById('parametres');
+  var ouvrir = document.getElementById('btnParametres');
+  if (voile && ouvrir) {
+    ouvrir.addEventListener('click', function () { voile.hidden = false; voile.querySelector('button, a').focus(); });
+    voile.addEventListener('click', function (e) { if (e.target === voile || e.target.closest('[data-fermer]')) { voile.hidden = true; ouvrir.focus(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !voile.hidden) { voile.hidden = true; ouvrir.focus(); } });
+  }
+
+  // La chouette : ouvrir la bourse fait passer la carte à l'état « fait ».
+  var chouette = document.querySelector('.chouette.attend');
+  if (chouette) {
+    chouette.querySelector('[data-ouvrir-bourse]').addEventListener('click', function () {
+      chouette.querySelector('.etat-attend').hidden = true;
+      chouette.querySelector('.etat-fait').hidden = false;
+      chouette.querySelector('.chouette-oiseau').src = '../../stickers-iso/manoir/accueil/chouette-sieste.svg';
+      chouette.classList.remove('attend'); chouette.classList.add('faite');
+      var ing = document.querySelector('.ingredient[data-ingredient="bourse"]');
+      if (ing && !ing.classList.contains('fait')) {
+        ing.classList.add('fait');
+        ing.querySelector('img').src = 'svg/ingredient-bourse.svg';
+        var c = document.querySelector('.potion-compte');
+        if (c) { var n = parseInt(c.textContent, 10) + 1; c.textContent = n + ' / 4'; document.querySelector('.potion-flacon').src = 'svg/potion-' + n + '.svg'; }
+      }
+      dire('+300 🪙 · la chouette fait la sieste jusqu’à demain matin');
+    });
+  }
+
+  // La fée : fermer la bulle.
+  var bulle = document.querySelector('.fee-bulle');
+  if (bulle) {
+    var fermer = function () {
+      document.querySelectorAll('.fee-voile, .fee-bulle').forEach(function (n) { n.remove(); });
+      document.querySelectorAll('.fee-cible').forEach(function (n) { n.classList.remove('fee-cible'); });
+      document.querySelectorAll('.verrou-doux').forEach(function (n) { n.classList.remove('verrou-doux'); });
+    };
+    bulle.querySelectorAll('[data-fermer-fee]').forEach(function (b) { b.addEventListener('click', fermer); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+    var cible = document.querySelector('.fee-cible');
+    if (cible) cible.scrollIntoView({ block: 'center' });
+  }
+})();

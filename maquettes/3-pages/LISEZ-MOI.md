@@ -1,0 +1,67 @@
+# Maquettes · nouvelle interface en 3 pages
+
+Ouvrir `index.html` dans un navigateur : tout est statique, sans build ni Firebase. Les données sont des exemples.
+Les captures en largeur iPhone (390 px) sont dans `captures/`.
+
+- `style.css` : toutes les couleurs, polices et composants (noms de classes en français).
+- `app.js` : quelques interactions de démo (ouvrir la bourse, fermer la bulle de la fée, paramètres, petits messages).
+- `svg/` : illustrations ajoutées pour les maquettes. Les autres viennent de `stickers-iso/manoir/` (non modifié).
+- `_outils/generer.py` : régénère les pages HTML (`python3 maquettes/3-pages/_outils/generer.py`). Les pages restent de simples fichiers HTML.
+
+Aucun fichier du jeu n'a été modifié (`stickers-iso/` est intact).
+
+## Les choix
+
+**Barre du haut, identique partout.** Solde (pièces | étoiles, qui mène à la boutique), boîte aux lettres avec pastille, nouveautés, paramètres, fée « ? ». Pas de nom du jeu, pour laisser la place aux boutons de 44 px, même à 360 px de large.
+
+**Aujourd'hui.** De haut en bas : la chouette (avec « Bonjour Lila »), la potion du jour, puis le concours, puis le Palmarès.
+- La potion est la barre de progression de la page : 4 ingrédients (Bourse, Conseil, Idée, Duels), qui se cochent quand on fait l'action. Pas de liste de tâches à part. Un ingrédient « offert 🎁 » s'affiche en rose.
+- Le concours commence par une frise *Hier → Aujourd'hui → Demain* (« on vote · on décore · on choisit ») : c'est elle qui explique en une ligne qu'un thème vit 3 jours.
+- Les cartes reprennent l'ordre demandé : l'atelier (la plus grande, cadre doré lumineux, gros bouton « Décorer ma pièce »), la galerie, le conseil. Le moment (« Aujourd'hui · L'atelier ») est en petit au-dessus, le titre dit ce qu'on fait.
+- Chaque carte a son heure limite en pastille (⏳ 15 h, 20 h), qui devient le résultat après 20 h.
+
+**Nouvelle joueuse.** La page est assombrie sauf la carte de l'atelier ; la fée explique seulement le thème du jour. Sa bulle annonce qu'elle présentera la galerie puis le conseil les jours suivants.
+
+**Mon manoir : 3 variantes**, à choisir avec les boutons en haut de page (ces boutons n'existeraient pas dans le jeu).
+- **A · Les cases** : la suite de la dernière version de l'accueil. Une case décorée par trésor, « Mes pièces » en grande case, plaque dorée sous chaque objet.
+- **B · Les étagères** : une étagère par ligne, l'objet à gauche, le nom et un sous-titre lisibles à droite. **La plus lisible sur petit iPhone** : gros textes, une seule colonne, aucune plaque qui se chevauche.
+- **C · La scène** : une vraie pièce illustrée avec les objets posés et des plaques en bois. La plus jolie, mais les textes sont plus petits.
+
+**Boutique.** Carte de tampons, puis « Rechercher un objet · 1 ★ » en gros bouton, les enveloppes du jour (Acheter / ×5), le Décor, l'aménagement en étoiles (Décor, Jardin, Étages, Taille sur mesure · 4 ★), et « Créer pour le jeu » tout en bas.
+
+**Palmarès.** Podium d'hier, tes chiffres, historique. Accessible depuis Aujourd'hui (lien en bas, et bouton « Voir le classement » après 20 h).
+
+## Ce que j'ai placé autrement, et pourquoi
+
+- **Bandeau de l'évènement (Avent)** : placé juste sous la chouette, et non tout en bas. En bas, personne ne le verrait pendant un évènement qui ne dure que quelques semaines. À trancher.
+- **Polices** : Cinzel pour les titres, Cormorant Garamond pour le texte, **Nunito pour les petits chiffres et étiquettes** (soldes, pastilles, compteurs) : Cormorant devient difficile à lire en dessous de 15 px.
+- **Ingrédients près des cartes** : la potion renvoie aux cartes (Duels → galerie, Conseil et Idée → conseil) plutôt que de répéter une liste.
+- **Le conseil** : « Proposer une idée » est un bouton secondaire à côté de « Classer mes 3 favoris ».
+- **Menu admin** : un bouton discret en bas des Paramètres (non maquetté au-delà).
+- **« Revoir la visite guidée »** : dans les Paramètres, en plus du bouton fée « ? ».
+
+## Où sont passés les éléments actuels (rien ne disparaît)
+
+| Aujourd'hui dans le jeu | Dans les maquettes |
+|---|---|
+| Chouette, bourse | Aujourd'hui, en haut |
+| Salle des potions, chaudron | Potion du jour (Aujourd'hui) + étagère des potions (Mon manoir) |
+| Concours, vote, conseil, historique | Aujourd'hui (3 cartes) + Palmarès |
+| Mes pièces | Mon manoir |
+| Ma maison « Assemble tes pièces » | Mon manoir, dans « Mes pièces » (à confirmer) |
+| Grimoire des objets, récompenses, doublons | Mon manoir → Grimoire des objets |
+| Grande maison, Grimoire des sortilèges | Mon manoir, avec ruban « À venir » |
+| Boutique, tampons, enveloppes, recherche, Décor, aménagement | Boutique |
+| Proposer un sticker, objets à retoucher | Boutique → Créer pour le jeu |
+| Calendrier de l'Avent, évènements | Bandeau sur Aujourd'hui |
+| Compte à rebours « Grosse mise à jour » | Même emplacement que le bandeau d'évènement (un seul bandeau à la fois) |
+| Boîte aux lettres, nouveautés, paramètres | Barre du haut |
+| Menu admin | Paramètres, bouton discret |
+
+## Questions ouvertes
+
+1. Quelle variante de Mon manoir garder (A, B ou C) ? Ou A sur grand écran et B sur petit ?
+2. Le bandeau d'évènement sous la chouette, ça te va ?
+3. « Ma maison · Assemble tes pièces » : la ranger dans « Mes pièces », ou la fusionner avec la grande maison à venir ?
+4. Le Palmarès suffit-il en lien depuis Aujourd'hui, ou faut-il aussi un accès depuis Mon manoir (tes victoires) ?
+5. Après minuit, la carte de l'atelier passe-t-elle directement au thème suivant, ou garde-t-elle « Publiée » jusqu'au matin ?
