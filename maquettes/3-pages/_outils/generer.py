@@ -320,6 +320,59 @@ def aujourdhui_ecran():
     h = (ICI / 'aujourdhui-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
     (ICI / 'aujourdhui-ecran.html').write_text(h, encoding='utf-8')
 
+# ---------------------------------------------------------------- Mon manoir sur un seul écran
+def manoir_ecran():
+    def vignette(src, nom):
+        return f'<a class="m-vignette" href="#" data-demo="Ouvre la pièce « {nom} » pour la décorer.">{img(S + src, "", "")}<span>{nom}</span></a>'
+    fioles = ''.join(img(M + f'potions/{f}.svg', 'pleine') for f in ('fiole-1-rond', 'fiole-2-haut', 'fiole-3-fiole')) + ''.join(img(M + 'potions/fiole-vide.svg') for _ in range(4))
+    def raccourci(src, nom, demo, href='#'):
+        d = f' data-demo="{demo}"' if demo else ''
+        return f'<a class="e-raccourci" href="{href}"{d}><span class="e-raccourci-ico">{src}</span>{nom}</a>'
+    c = f"""<h1 class="sr">Mon manoir</h1>
+<section class="carte m-pieces" aria-labelledby="m-t-pieces">
+  <div class="m-tete"><h2 class="e-titre m-grand" id="m-t-pieces">Mes pièces <small>7</small></h2><a class="m-lien" href="#" data-demo="Ouvre toutes tes pièces (liste complète, exporter une image).">Tout voir ›</a></div>
+  <div class="m-vignettes">
+    {vignette('piece-cinema.svg', 'Cinéma')}
+    {vignette('piece-chateau-4.svg', 'Salon rose')}
+    {vignette('piece-chateau-1.svg', 'Château')}
+    {vignette('piece-chateau-2.svg', 'Bibliothèque')}
+    {vignette('piece-chateau-3.svg', 'Chambre')}
+    {vignette('piece-chateau-4.svg', 'Pâtisserie')}
+    {vignette('piece-chateau-2.svg', 'Jardin')}
+    <a class="m-vignette m-nouvelle" href="#" data-demo="Crée une nouvelle pièce vide."><span class="m-plus" aria-hidden="true">+</span><span>Nouvelle</span></a>
+  </div>
+</section>
+
+<div class="e-rang">
+  <a class="carte e-demi m-carte" href="#" data-demo="Ouvre le grimoire des objets : collection par thèmes, récompenses et doublons.">
+    <h2 class="e-titre">Grimoire des objets</h2>
+    <div class="m-illus">{img(S + 'grimoire-objets.svg', '', '')}</div>
+    <div class="m-barre" role="img" aria-label="304 objets sur 957"><span style="width:32%"></span></div>
+    <div class="e-ligne"><span>304 / 957</span><span>12 doublons</span></div>
+  </a>
+  <a class="carte e-demi m-carte" id="potions" href="#" data-demo="Ouvre l’étagère des potions et le chaudron : à 7 potions, un objet rare.">
+    <h2 class="e-titre">Étagère des potions</h2>
+    <div class="m-illus m-etagere">{img(M + 'potions/chaudron.svg', 'm-chaudron', '')}<span class="m-fioles">{fioles}</span></div>
+    <div class="m-barre" role="img" aria-label="3 potions sur 7"><span style="width:43%"></span></div>
+    <div class="e-ligne"><span>3 / 7</span><span>objet à 7</span></div>
+  </a>
+</div>
+
+<div class="e-rang">
+  <a class="carte m-bientot" href="#" data-demo="La grande maison arrive bientôt : plusieurs étages à décorer.">{img(S + 'boule-a-neige.svg', 'm-bientot-img', '')}<span><b>Grande maison</b><span>À venir</span></span></a>
+  <a class="carte m-bientot" href="#" data-demo="Le grimoire des sortilèges arrive bientôt.">{img(S + 'grimoire-sortileges.svg', 'm-bientot-img', '')}<span><b>Sortilèges</b><span>À venir</span></span></a>
+</div>
+
+<nav class="e-raccourcis" aria-label="Raccourcis">
+  {raccourci(img(S + 'coupe.svg'), 'Récompenses', 'Ouvre les récompenses de collection (thèmes complétés).')}
+  {raccourci(img(S + 'enveloppe-rose.svg'), 'Doublons', 'Ouvre tes 12 doublons : échange-les contre des pièces.')}
+  {raccourci(ICO['manoir'], 'Ma maison', 'Assemble tes pièces en une maison (ancien menu « Ma maison »).')}
+  {raccourci(ICO['palmares'], 'Mes victoires', '', 'palmares.html')}
+</nav>"""
+    page('manoir-ecran.html', 'Mon manoir · sur un écran', 'manoir', c)
+    h = (ICI / 'manoir-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
+    (ICI / 'manoir-ecran.html').write_text(h, encoding='utf-8')
+
 # ---------------------------------------------------------------- Mon manoir
 def variantes(actif):
     v = [('manoir-cases.html', 'A · Les cases'), ('manoir-etageres.html', 'B · Les étagères'), ('manoir-scene.html', 'C · La scène')]
@@ -464,6 +517,7 @@ ECRANS = [
     ('aujourdhui-nouvelle-joueuse.html', '4 · Nouvelle joueuse', 'La première bulle de la fée, sur la carte du thème du jour.'),
     ('aujourdhui-avent.html', '5 · Avec le calendrier de l’Avent', 'Le bandeau de l’évènement du moment.'),
     ('aujourdhui-ecran.html', '1bis · Aujourd’hui sur un seul écran', 'Version compacte : tout tient sans défiler, des boutons ouvrent le détail.'),
+    ('manoir-ecran.html', '6bis · Mon manoir sur un seul écran', 'Version compacte : pièces, grimoire, potions, À venir et raccourcis.'),
     ('manoir-cases.html', '6A · Mon manoir · les cases', 'Une case par trésor, grande case pour « Mes pièces ».'),
     ('manoir-etageres.html', '6B · Mon manoir · les étagères', 'Une étagère par ligne : la plus lisible sur petit iPhone.'),
     ('manoir-scene.html', '6C · Mon manoir · la scène', 'Une pièce illustrée, objets posés avec plaques en bois.'),
@@ -501,7 +555,7 @@ if __name__ == '__main__':
     aujourdhui('aujourdhui-soir.html', 'Aujourd’hui · après 20 h', 'soir')
     aujourdhui('aujourdhui-nouvelle-joueuse.html', 'Aujourd’hui · nouvelle joueuse', 'matin', nouvelle=True)
     aujourdhui('aujourdhui-avent.html', 'Aujourd’hui · calendrier de l’Avent', 'matin', avent=True)
-    aujourdhui_ecran()
+    aujourdhui_ecran(); manoir_ecran()
     manoir_cases(); manoir_etageres(); manoir_scene()
     boutique(); palmares(); index()
     print('pages générées dans', ICI)

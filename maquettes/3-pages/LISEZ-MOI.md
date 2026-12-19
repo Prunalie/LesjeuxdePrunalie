@@ -33,6 +33,8 @@ Aucun fichier du jeu n'a été modifié (`stickers-iso/` est intact).
 
 **Aujourd'hui sur un seul écran** (`aujourdhui-ecran.html`, ajouté ensuite). Tout tient entre la barre du haut et les onglets, sans défiler : bourse et potion côte à côte, l'atelier en grand, galerie et conseil côte à côte, puis 8 raccourcis (Une idée, Palmarès, Avent, Mes pièces, Grimoire, Potions, Enveloppes, Chercher · 1 ★). Le détail s'ouvre dans d'autres pages. Sur les écrans moins hauts (iPhone SE 375 × 667, Android 360 × 740), les vignettes des duels et du conseil disparaissent et seule la première rangée de raccourcis reste.
 
+**Mon manoir sur un seul écran** (`manoir-ecran.html`). Sans défiler : toutes les pièces en vignettes (+ « Nouvelle »), le grimoire des objets (collection, doublons) et l'étagère des potions avec leur barre de progression, la grande maison et les sortilèges « À venir », puis 4 raccourcis : Récompenses, Doublons, Ma maison (l'ancien « Assemble tes pièces ») et Mes victoires (le Palmarès). Au-delà de 8 pièces, « Tout voir » ouvre la liste complète.
+
 ## Ce que j'ai placé autrement, et pourquoi
 
 - **Bandeau de l'évènement (Avent)** : placé juste sous la chouette, et non tout en bas. En bas, personne ne le verrait pendant un évènement qui ne dure que quelques semaines. À trancher.
