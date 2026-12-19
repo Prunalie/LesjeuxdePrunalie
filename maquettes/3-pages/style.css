@@ -586,3 +586,46 @@ a { text-decoration: none; }
   .b-tuile { flex-direction: row; justify-content: center; gap: 4px; min-height: 44px; }
   .b-amen { padding: 4px 2px; }
 }
+
+/* ================================================================
+   Mon manoir · la grande maison au centre (manoir-maison.html)
+   ================================================================ */
+.gm { padding: 12px 12px 14px; border-color: var(--or); box-shadow: 0 0 0 1px rgba(244,213,138,.25), 0 0 22px rgba(230,184,92,.28);
+  background: radial-gradient(ellipse at 50% 30%, #4A3478, #2A1840 70%); }
+.gm-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.gm-titre { font-size: 21px; }
+.gm-sous { font: 700 12px var(--chiffres); color: var(--texte-2); }
+.gm-nouveau { position: static; transform: none; font-size: 11px; line-height: 18px; padding: 0 8px; }
+.gm-scene { display: block; margin: 4px -4px 8px; }
+.gm-dessin { display: block; width: 100%; height: auto; max-height: 212px; }
+.gm-boutons .btn-or { font-size: 15px; white-space: nowrap; padding: 6px 12px; }
+.gm-demi .e-titre { font-size: 14px; }
+.gm-boutons { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.gm-etage { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 4px 14px; }
+.gm-etage small { font: 800 11px var(--chiffres); color: var(--texte-2); }
+.gm-pieces { padding: 10px 12px 12px; }
+.gm-pieces .m-tete { margin-bottom: 6px; }
+.gm-pieces .m-vignette img { max-width: 50px; }
+.gm-pieces .m-plus { width: 38px; height: 38px; margin: 8px 0 6px; font-size: 22px; }
+.gm-demi { gap: 8px; }
+.gm-ligne { display: flex; align-items: center; gap: 8px; }
+.gm-mini { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.gm-avenir { top: -7px; font-size: 9.5px; line-height: 15px; }
+@media (max-height: 760px) {
+  .gm { padding: 8px 10px 10px; }
+  .gm-titre { font-size: 18px; }
+  .gm-dessin { max-height: 128px; }
+  .gm-demi .e-titre { font-size: 13px; }
+  .gm-boutons .btn-or, .gm-etage { min-height: 44px; }
+  .gm-scene { margin: 2px 0 6px; }
+  .gm-pieces .m-vignette img { max-width: 40px; }
+  .gm-pieces .m-plus { width: 30px; height: 30px; margin: 4px 0 3px; font-size: 18px; }
+  .gm-mini { width: 30px; height: 30px; }
+}
+@media (max-height: 700px) {
+  .gm-sous { display: none; }
+  .gm-dessin { max-height: 112px; }
+  .gm-demi .m-barre { display: none; }
+  .gm-demi { gap: 4px; }
+  .gm-pieces .m-vignette img { max-width: 34px; }
+}

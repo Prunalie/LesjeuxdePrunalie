@@ -373,6 +373,98 @@ def manoir_ecran():
     h = (ICI / 'manoir-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
     (ICI / 'manoir-ecran.html').write_text(h, encoding='utf-8')
 
+# ---------------------------------------------------------------- Mon manoir · la grande maison au centre
+def maison_svg():
+    """La grande maison, dessinée en coupe : chaque alcôve montre une pièce de la joueuse."""
+    def alcove(x, y, w, h, piece=None, nom=''):
+        fond = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#2A1840"/>'
+        if piece:
+            dedans = f'<image href="{S}{piece}" x="{x+3}" y="{y+2}" width="{w-6}" height="{h-4}" preserveAspectRatio="xMidYMid meet"/>'
+        else:
+            cx, cy = x + w / 2, y + h / 2
+            dedans = (f'<circle cx="{cx}" cy="{cy}" r="11" fill="none" stroke="#E6B85C" stroke-width="2" stroke-dasharray="4 3"/>'
+                      f'<path d="M{cx-5} {cy} H{cx+5} M{cx} {cy-5} V{cy+5}" stroke="#F4D58A" stroke-width="2.4" stroke-linecap="round"/>')
+        cadre = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>'
+        return fond + dedans + cadre
+    T = 'stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"'
+    return f"""<svg class="gm-dessin" viewBox="0 0 320 236" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées">
+  <defs>
+    <linearGradient id="gm-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E9C4"/><stop offset="1" stop-color="#E2C99A"/></linearGradient>
+    <linearGradient id="gm-toit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E3A4C"/><stop offset="1" stop-color="#6A2436"/></linearGradient>
+    <radialGradient id="gm-halo"><stop offset="0" stop-color="#F4D58A" stop-opacity=".35"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="160" cy="130" rx="170" ry="120" fill="url(#gm-halo)"/>
+  <path d="M8 224 Q160 212 312 224 L312 236 L8 236Z" fill="#3E7C59" {T}/>
+  <path d="M232 26 V8 H250 V44" fill="#8A5A3A" {T}/>
+  <path d="M22 84 L160 14 L298 84Z" fill="url(#gm-toit)" {T}/>
+  <path d="M34 80 L160 22 L286 80" fill="none" stroke="#E6B85C" stroke-width="2"/>
+  <rect x="36" y="82" width="248" height="142" fill="url(#gm-mur)" {T}/>
+  {alcove(130, 38, 60, 38, None)}
+  <path d="M36 152 H284" stroke="#8A5A3A" stroke-width="6"/><path d="M36 152 H284" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
+  {alcove(48, 92, 70, 54, 'piece-cinema.svg')}
+  {alcove(125, 92, 70, 54, 'piece-chateau-4.svg')}
+  {alcove(202, 92, 70, 54, 'piece-chateau-1.svg')}
+  {alcove(48, 160, 70, 56, 'piece-chateau-2.svg')}
+  <path d="M140 224 V186 Q140 164 160 164 Q180 164 180 186 V224Z" fill="#8A5A3A" {T}/><circle cx="173" cy="196" r="2.6" fill="#F4D58A"/>
+  <path d="M128 224 H192" stroke="#1B0F14" stroke-width="2.5"/>
+  {alcove(202, 160, 70, 56, 'piece-chateau-3.svg')}
+  <circle cx="22" cy="214" r="12" fill="#4E9A6C" {T}/><circle cx="298" cy="214" r="12" fill="#4E9A6C" {T}/>
+</svg>"""
+
+def manoir_maison():
+    def vignette(src, nom):
+        return f'<a class="m-vignette" href="#" data-demo="Ouvre la pièce « {nom} » pour la décorer.">{img(S + src, "", "")}<span>{nom}</span></a>'
+    fioles = ''.join(img(M + f'potions/{f}.svg', 'pleine') for f in ('fiole-1-rond', 'fiole-2-haut', 'fiole-3-fiole')) + ''.join(img(M + 'potions/fiole-vide.svg') for _ in range(4))
+    def raccourci(src, nom, demo, href='#', avenir=False):
+        d = f' data-demo="{demo}"' if demo else ''
+        r = '<span class="b-tag gm-avenir">À venir</span>' if avenir else ''
+        return f'<a class="e-raccourci" href="{href}"{d}>{r}<span class="e-raccourci-ico">{src}</span>{nom}</a>'
+    c = f"""<h1 class="sr">Mon manoir</h1>
+<section class="carte gm" aria-labelledby="gm-t">
+  <div class="gm-tete">
+    <div><h2 class="e-titre gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
+    <span class="b-tag gm-nouveau">Nouveau</span>
+  </div>
+  <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une.">{maison_svg()}</a>
+  <div class="gm-boutons">
+    <a class="btn-or" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
+    <a class="btn-bord gm-etage" href="#" data-demo="Ajoute un étage à ta maison (4 étoiles, dans la Boutique · Aménagement).">+ Étage<small>4 ★</small></a>
+  </div>
+</section>
+
+<section class="carte m-pieces gm-pieces" aria-labelledby="m-t-pieces">
+  <div class="m-tete"><h2 class="e-titre m-grand" id="m-t-pieces">Mes pièces <small>7</small></h2><a class="m-lien" href="#" data-demo="Ouvre toutes tes pièces (liste complète, exporter une image).">Tout voir ›</a></div>
+  <div class="m-vignettes">
+    {vignette('piece-cinema.svg', 'Cinéma')}
+    {vignette('piece-chateau-4.svg', 'Salon rose')}
+    {vignette('piece-chateau-1.svg', 'Château')}
+    <a class="m-vignette m-nouvelle" href="#" data-demo="Crée une nouvelle pièce vide."><span class="m-plus" aria-hidden="true">+</span><span>Nouvelle</span></a>
+  </div>
+</section>
+
+<div class="e-rang">
+  <a class="carte e-demi m-carte gm-demi" href="#" data-demo="Ouvre le grimoire des objets : collection par thèmes, récompenses et doublons.">
+    <div class="gm-ligne">{img(S + 'grimoire-objets.svg', 'gm-mini', '')}<h2 class="e-titre">Grimoire des objets</h2></div>
+    <div class="m-barre" role="img" aria-label="304 objets sur 957"><span style="width:32%"></span></div>
+    <div class="e-ligne"><span>304 / 957</span><span>12 doublons</span></div>
+  </a>
+  <a class="carte e-demi m-carte gm-demi" id="potions" href="#" data-demo="Ouvre l’étagère des potions et le chaudron : à 7 potions, un objet rare.">
+    <div class="gm-ligne">{img(M + 'potions/chaudron.svg', 'gm-mini', '')}<h2 class="e-titre">Étagère des potions</h2></div>
+    <div class="m-barre" role="img" aria-label="3 potions sur 7"><span style="width:43%"></span></div>
+    <div class="e-ligne"><span>3 / 7</span><span>objet à 7</span></div>
+  </a>
+</div>
+
+<nav class="e-raccourcis" aria-label="Raccourcis">
+  {raccourci(img(S + 'coupe.svg'), 'Récompenses', 'Ouvre les récompenses de collection (thèmes complétés).')}
+  {raccourci(img(S + 'enveloppe-rose.svg'), 'Doublons', 'Ouvre tes 12 doublons : échange-les contre des pièces.')}
+  {raccourci(img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'Le grimoire des sortilèges arrive bientôt.', avenir=True)}
+  {raccourci(ICO['palmares'], 'Mes victoires', '', 'palmares.html')}
+</nav>"""
+    page('manoir-maison.html', 'Mon manoir · la grande maison', 'manoir', c)
+    h = (ICI / 'manoir-maison.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
+    (ICI / 'manoir-maison.html').write_text(h, encoding='utf-8')
+
 # ---------------------------------------------------------------- Mon manoir
 def variantes(actif):
     v = [('manoir-cases.html', 'A · Les cases'), ('manoir-etageres.html', 'B · Les étagères'), ('manoir-scene.html', 'C · La scène')]
@@ -583,6 +675,7 @@ ECRANS = [
     ('aujourdhui-avent.html', '5 · Avec le calendrier de l’Avent', 'Le bandeau de l’évènement du moment.'),
     ('aujourdhui-ecran.html', '1bis · Aujourd’hui sur un seul écran', 'Version compacte : tout tient sans défiler, des boutons ouvrent le détail.'),
     ('manoir-ecran.html', '6bis · Mon manoir sur un seul écran', 'Version compacte : pièces, grimoire, potions, À venir et raccourcis.'),
+    ('manoir-maison.html', '6ter · Mon manoir · la grande maison au centre', 'Pour la sortie de la grande maison : elle devient l’élément central de la page.'),
     ('manoir-cases.html', '6A · Mon manoir · les cases', 'Une case par trésor, grande case pour « Mes pièces ».'),
     ('manoir-etageres.html', '6B · Mon manoir · les étagères', 'Une étagère par ligne : la plus lisible sur petit iPhone.'),
     ('manoir-scene.html', '6C · Mon manoir · la scène', 'Une pièce illustrée, objets posés avec plaques en bois.'),
@@ -621,7 +714,7 @@ if __name__ == '__main__':
     aujourdhui('aujourdhui-soir.html', 'Aujourd’hui · après 20 h', 'soir')
     aujourdhui('aujourdhui-nouvelle-joueuse.html', 'Aujourd’hui · nouvelle joueuse', 'matin', nouvelle=True)
     aujourdhui('aujourdhui-avent.html', 'Aujourd’hui · calendrier de l’Avent', 'matin', avent=True)
-    aujourdhui_ecran(); manoir_ecran(); boutique_ecran()
+    aujourdhui_ecran(); manoir_ecran(); manoir_maison(); boutique_ecran()
     manoir_cases(); manoir_etageres(); manoir_scene()
     boutique(); palmares(); index()
     print('pages générées dans', ICI)

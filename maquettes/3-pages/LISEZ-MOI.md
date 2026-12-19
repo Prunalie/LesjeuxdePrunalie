@@ -37,6 +37,8 @@ Aucun fichier du jeu n'a été modifié (`stickers-iso/` est intact).
 
 **Boutique sur un seul écran** (`boutique-ecran.html`). Sans défiler : carte de tampons et « Chercher un objet · 1 ★ » côte à côte, les 4 enveloppes du jour (toucher une enveloppe ouvre Acheter / ×5), le Décor (papiers peints, sols, sur mesure), l'aménagement en étoiles (Décor libre, Jardin, Étages, Taille) et « Créer pour le jeu » (Proposer un sticker, Objets à retoucher).
 
+**Mon manoir · la grande maison au centre** (`manoir-maison.html`), pour la sortie de la grande maison. La maison est dessinée en coupe en haut de la page : chaque alcôve montre une pièce de la joueuse, les alcôves vides ont un « + ». Boutons « Aménager ma maison » et « + Étage · 4 ★ ». En dessous : Mes pièces (3 dernières + Nouvelle), grimoire et potions en petit, puis Récompenses, Doublons, Sortilèges (À venir) et Mes victoires. « Ma maison · Assemble tes pièces » disparaît : la grande maison le remplace.
+
 ## Ce que j'ai placé autrement, et pourquoi
 
 - **Bandeau de l'évènement (Avent)** : placé juste sous la chouette, et non tout en bas. En bas, personne ne le verrait pendant un évènement qui ne dure que quelques semaines. À trancher.
