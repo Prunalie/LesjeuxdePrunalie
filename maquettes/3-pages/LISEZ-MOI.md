@@ -31,6 +31,8 @@ Aucun fichier du jeu n'a été modifié (`stickers-iso/` est intact).
 
 **Palmarès.** Podium d'hier, tes chiffres, historique. Accessible depuis Aujourd'hui (lien en bas, et bouton « Voir le classement » après 20 h).
 
+**Aujourd'hui sur un seul écran** (`aujourdhui-ecran.html`, ajouté ensuite). Tout tient entre la barre du haut et les onglets, sans défiler : bourse et potion côte à côte, l'atelier en grand, galerie et conseil côte à côte, puis 8 raccourcis (Une idée, Palmarès, Avent, Mes pièces, Grimoire, Potions, Enveloppes, Chercher · 1 ★). Le détail s'ouvre dans d'autres pages. Sur les écrans moins hauts (iPhone SE 375 × 667, Android 360 × 740), les vignettes des duels et du conseil disparaissent et seule la première rangée de raccourcis reste.
+
 ## Ce que j'ai placé autrement, et pourquoi
 
 - **Bandeau de l'évènement (Avent)** : placé juste sous la chouette, et non tout en bas. En bas, personne ne le verrait pendant un évènement qui ne dure que quelques semaines. À trancher.

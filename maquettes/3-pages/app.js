@@ -28,11 +28,11 @@
   }
 
   // La chouette : ouvrir la bourse fait passer la carte à l'état « fait ».
-  var chouette = document.querySelector('.chouette.attend');
+  var chouette = document.querySelector('.chouette.attend, .e-chouette.attend');
   if (chouette) {
     chouette.querySelector('[data-ouvrir-bourse]').addEventListener('click', function () {
-      chouette.querySelector('.etat-attend').hidden = true;
-      chouette.querySelector('.etat-fait').hidden = false;
+      chouette.querySelectorAll('.etat-attend').forEach(function (n) { n.hidden = true; });
+      chouette.querySelectorAll('.etat-fait').forEach(function (n) { n.hidden = false; });
       chouette.querySelector('.chouette-oiseau').src = '../../stickers-iso/manoir/accueil/chouette-sieste.svg';
       chouette.classList.remove('attend'); chouette.classList.add('faite');
       var ing = document.querySelector('.ingredient[data-ingredient="bourse"]');

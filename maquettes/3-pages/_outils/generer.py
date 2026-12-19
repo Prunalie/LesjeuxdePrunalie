@@ -138,7 +138,7 @@ def potion(etats, note):
         src = S + f'ingredient-{cle}' + ('' if e else '-vide') + '.svg'
         etat = {'fait': ' ✓', 'offert': ' 🎁'}.get(e, '')
         aria = {'fait': 'fait', 'offert': 'offert', '': 'à faire'}[e]
-        lis += f'<li class="ingredient {e}"><img src="{src}" alt="">{nom}{etat}<span class="sr"> : {aria}</span></li>'
+        lis += f'<li class="ingredient {e}" data-ingredient="{cle}"><img src="{src}" alt="">{nom}{etat}<span class="sr"> : {aria}</span></li>'
     pleine = ' pleine' if n == 4 else ''
     return f'''<section class="carte potion{pleine}" aria-label="Potion du jour : {n} ingrédients sur 4">
   {img(S + f'potion-{n}.svg', 'potion-flacon')}
@@ -253,6 +253,72 @@ def aujourdhui(fichier, titre, etat, avent=False, nouvelle=False):
         html = html[:i] + '\n' + bulle + html[i:]
         apres = '<div class="fee-voile" aria-hidden="true"></div>'
     page(fichier, titre, 'aujourdhui', html, apres)
+
+
+# ---------------------------------------------------------------- Aujourd'hui sur un seul écran
+def aujourdhui_ecran():
+    ingr = ''.join(f'<li class="ingredient" data-ingredient="{c}"><img src="{S}ingredient-{c}-vide.svg" alt="{n} : à faire"></li>' for c, n, _ in INGR)
+    def raccourci(src, nom, demo, pastille='', href='#'):
+        p = f'<span class="pastille">{pastille}</span>' if pastille else ''
+        d = f' data-demo="{demo}"' if demo else ''
+        return f'<a class="e-raccourci" href="{href}"{d}><span class="e-raccourci-ico">{src}</span>{nom}{p}</a>'
+    c = f'''<h1 class="sr">Aujourd’hui</h1>
+<div class="e-rang">
+  <section class="carte e-mini e-chouette attend" aria-label="Bourse du matin">
+    <div class="e-mini-tete"><span class="e-hibou">{img(M + 'accueil/chouette.svg', 'chouette-oiseau', 'La chouette')}</span>
+      <div class="etat-attend"><b>Ta bourse</b><span>300 🪙</span></div>
+      <div class="etat-fait" hidden><b>Récoltée ✓</b><span>À demain matin</span></div></div>
+    <div class="etat-attend"><button class="btn-or e-petit" type="button" data-ouvrir-bourse>Ouvrir</button></div>
+    <div class="etat-fait" hidden><span class="puce fait e-plein">+300 🪙</span></div>
+  </section>
+  <a class="carte e-mini potion" href="#" data-demo="Ouvre la potion du jour et l’étagère des potions (3/7).">
+    <div class="e-mini-tete">{img(S + 'potion-0.svg', 'potion-flacon e-flacon', '')}<div><b>Potion du jour</b><span><span class="potion-compte">0 / 4</span> ingrédients</span></div></div>
+    <ul class="e-ingredients">{ingr}</ul>
+  </a>
+</div>
+
+<section class="carte e-atelier" aria-labelledby="e-t-atelier">
+  <div class="e-atelier-corps">
+    <div class="e-atelier-texte">
+      <div class="carte-moment">Aujourd’hui · L’atelier</div>
+      <h2 class="e-theme" id="e-t-atelier"><small>Thème du jour</small>Soirée cinéma</h2>
+      <div class="e-puces"><span class="puce">⏳ 15 h</span><span class="puce">+50 🪙</span></div>
+    </div>
+    {img(S + 'piece-cinema.svg', 'e-vignette', 'Exemple de pièce sur le thème')}
+  </div>
+  <a class="btn-or" href="#" data-demo="Ouvre une pièce vide sur le thème « Soirée cinéma », avec tous tes objets.">Décorer ma pièce</a>
+</section>
+
+<div class="e-rang">
+  <section class="carte e-demi" aria-labelledby="e-t-hier">
+    <div class="carte-moment">Hier · Galerie</div>
+    <h2 class="e-titre" id="e-t-hier">Vote : Château</h2>
+    <div class="e-duel">{img(S + 'piece-chateau-2.svg', '', '')}<span>ou</span>{img(S + 'piece-chateau-3.svg', '', '')}</div>
+    <div class="e-ligne"><span class="duels-points" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span>0/5 · 20 h</span></div>
+    <a class="btn-or e-petit" href="#" data-demo="Ouvre les duels : touche ta pièce préférée, jamais la tienne.">Faire mes duels</a>
+  </section>
+  <section class="carte e-demi" aria-labelledby="e-t-demain">
+    <div class="carte-moment">Demain · Conseil</div>
+    <h2 class="e-titre" id="e-t-demain">Choisis le thème</h2>
+    <div class="e-conseil">{img(M + 'conseil/enveloppe-a-remplir.svg', '', '')}<span><b>8 idées</b><br>à classer</span></div>
+    <div class="e-ligne"><span>3, 2, 1 ♥ · 20 h</span></div>
+    <a class="btn-or e-petit" href="#" data-demo="Ouvre le classement des 8 propositions.">Classer mes 3</a>
+  </section>
+</div>
+
+<nav class="e-raccourcis" aria-label="Raccourcis">
+  {raccourci(img(S + 'ingredient-idee.svg'), 'Une idée', 'Ouvre le formulaire « Proposer une idée » de thème.')}
+  {raccourci(ICO['palmares'], 'Palmarès', '', '', 'palmares.html')}
+  {raccourci(img(M + 'evenements/tiroir-du-jour.svg'), 'Avent', 'Ouvre le cabinet de l’Avent : le tiroir du 19 t’attend.', '1')}
+  {raccourci(img(S + 'cadre-piece.svg'), 'Mes pièces', 'Ouvre « Mes pièces » (dans Mon manoir).')}
+  {raccourci(img(S + 'grimoire-objets.svg'), 'Grimoire', 'Ouvre le grimoire des objets (dans Mon manoir).', '', 'manoir-cases.html')}
+  {raccourci(img(S + 'chaudron.svg'), 'Potions', 'Ouvre l’étagère des potions : 3 sur 7.')}
+  {raccourci(img(S + 'enveloppe-noel.svg'), 'Enveloppes', '', '', 'boutique.html')}
+  {raccourci(ICO['loupe'], 'Chercher · 1★', 'Choisis n’importe quel objet contre 1 étoile (Boutique).')}
+</nav>'''
+    page('aujourdhui-ecran.html', 'Aujourd’hui · sur un écran', 'aujourdhui', c)
+    h = (ICI / 'aujourdhui-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
+    (ICI / 'aujourdhui-ecran.html').write_text(h, encoding='utf-8')
 
 # ---------------------------------------------------------------- Mon manoir
 def variantes(actif):
@@ -397,6 +463,7 @@ ECRANS = [
     ('aujourdhui-soir.html', '3 · Aujourd’hui, après 20 h', 'Gagnant d’hier dévoilé, thème de demain connu, potion complète (1 ingrédient offert).'),
     ('aujourdhui-nouvelle-joueuse.html', '4 · Nouvelle joueuse', 'La première bulle de la fée, sur la carte du thème du jour.'),
     ('aujourdhui-avent.html', '5 · Avec le calendrier de l’Avent', 'Le bandeau de l’évènement du moment.'),
+    ('aujourdhui-ecran.html', '1bis · Aujourd’hui sur un seul écran', 'Version compacte : tout tient sans défiler, des boutons ouvrent le détail.'),
     ('manoir-cases.html', '6A · Mon manoir · les cases', 'Une case par trésor, grande case pour « Mes pièces ».'),
     ('manoir-etageres.html', '6B · Mon manoir · les étagères', 'Une étagère par ligne : la plus lisible sur petit iPhone.'),
     ('manoir-scene.html', '6C · Mon manoir · la scène', 'Une pièce illustrée, objets posés avec plaques en bois.'),
@@ -434,6 +501,7 @@ if __name__ == '__main__':
     aujourdhui('aujourdhui-soir.html', 'Aujourd’hui · après 20 h', 'soir')
     aujourdhui('aujourdhui-nouvelle-joueuse.html', 'Aujourd’hui · nouvelle joueuse', 'matin', nouvelle=True)
     aujourdhui('aujourdhui-avent.html', 'Aujourd’hui · calendrier de l’Avent', 'matin', avent=True)
+    aujourdhui_ecran()
     manoir_cases(); manoir_etageres(); manoir_scene()
     boutique(); palmares(); index()
     print('pages générées dans', ICI)
