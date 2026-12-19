@@ -2638,12 +2638,22 @@
   // La pipette se lance depuis la palette (bouton « 💧 Pipette » à côté des couleurs gardées).
   let pipetteReturn = null; // palette à rouvrir une fois la couleur prise
   async function startPipette(key) {
-    if (window.EyeDropper) {
+    crumb(`pipette : ${key}${window.EyeDropper ? ' (outil du navigateur)' : ''}`);
+    // L'outil du navigateur seulement sur ordinateur (souris) ; sur écran tactile, la pipette du jeu (loupe sous le doigt).
+    const touchFirst = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (window.EyeDropper && !touchFirst) {
+      const t0 = Date.now();
       try {
         const { sRGBHex } = await new window.EyeDropper().open();
         applyPickedColor(sRGBHex);
-      } catch (e) { /* annulé avec Échap */ }
-      return;
+        return;
+      } catch (e) {
+        // Annulé avec Échap (ou un clic aussitôt refusé) : on s'arrête. Autre erreur : la pipette du jeu prend le relais.
+        if (e && e.name === 'AbortError' && Date.now() - t0 > 400) return;
+        console.warn('Pipette du navigateur indisponible', e);
+        crumb(`pipette navigateur : ${(e && e.name) || 'erreur'}`);
+        if (!cpKey || cpKey !== key) return;
+      }
     }
     pipetteReturn = { key, wasPanel: cpReopenPanel };
     pipetteKey = key;
@@ -6700,6 +6710,7 @@
   }
 
   function goHome() {
+    markPlayedBefore20();
     startCountdown();
     renderPoints();
     renderContestTile();
@@ -6738,7 +6749,7 @@
     renderMailBadge();
     $('#homeCoffre').hidden = !state.isAdmin;
     $('#homePlayers').hidden = !state.isAdmin;
-    if (state.isAdmin) { refreshCoffreCount(); refreshNewPlayersDot(); }
+    if (state.isAdmin) { refreshCoffreCount(); refreshNewPlayersDot(); refreshCouncilDot(); }
     renderMaintTiles();
     showScreen('home');
     if (maintBlocked('all', true)) return;
@@ -11516,6 +11527,10 @@
     const n = state.proposals.filter((p) => p.status === 'pending').length;
     const nr = (state.reports || []).length;
     $('#homeCoffreSub').textContent = (n ? `${plural(n, 'proposition')} à regarder` : 'Rien à valider') + (nr ? ` · 🚩 ${plural(nr, 'signalement')}` : '');
+    const cdot = $('#homeCoffre .new-dot');
+    cdot.hidden = !n;
+    cdot.title = n ? `${plural(n, 'proposition')} à valider` : '';
+    adminDots.coffre = n > 0; syncMenuDot();
   }
 
   // Lien entre une proposition et le sticker du catalogue qu'on en a tiré.
@@ -12897,6 +12912,26 @@
   let playersSort = 'recent';
   let contestStats = {}; // joueur -> { count, last } : participations aux concours
 
+  // Points rouges du Menu admin : nouveaux joueurs, propositions d'objets (Coffre) et idées du conseil à valider.
+  const adminDots = { players: false, coffre: false, council: false };
+  function syncMenuDot() {
+    const on = adminDots.players || adminDots.coffre || adminDots.council;
+    const el = $('#homeAdmin .menu-dot');
+    el.hidden = !on;
+    el.setAttribute('aria-label', [adminDots.players ? 'Nouveau joueur' : '', adminDots.coffre || adminDots.council ? 'Propositions à valider' : ''].filter(Boolean).join(' · '));
+  }
+  let councilDotBusy = false;
+  async function refreshCouncilDot() {
+    if (!state.isAdmin || councilDotBusy) return;
+    councilDotBusy = true;
+    try {
+      const n = (await db.listThemeVote('pool')).filter((d) => d.kind === 'prop' && d.status === 'pending').length;
+      const dot = $('#homeAdminCouncil .new-dot');
+      dot.hidden = !n;
+      dot.title = n ? `${plural(n, 'idée')} à valider` : '';
+      adminDots.council = n > 0; syncMenuDot();
+    } catch (e) { /* tant pis, pas de point */ } finally { councilDotBusy = false; }
+  }
   // Petit point rouge sur le bouton Joueurs : un joueur est arrivé depuis ta dernière visite de la page.
   let dotAt = 0;
   async function refreshNewPlayersDot() {
@@ -12907,7 +12942,7 @@
       const l = await db.listPlayers();
       const fresh = l.filter((p) => !ADMIN_PSEUDOS.includes(playerKey(p)) && (p.firstSeen || 0) > state.profile.playersSeenAt);
       const dot = $('#homePlayers .new-dot');
-      $('#homeAdmin .menu-dot').hidden = !fresh.length;
+      adminDots.players = fresh.length > 0; syncMenuDot();
       dot.hidden = !fresh.length;
       dot.title = fresh.length ? `${fresh.length} ${fresh.length > 1 ? 'nouveaux joueurs' : 'nouveau joueur'}` : '';
     } catch (e) { /* tant pis, pas de point */ }
@@ -12916,7 +12951,7 @@
     if (!state.isAdmin) return;
     state.profile.playersSeenAt = Date.now(); saveProfile(); dotAt = 0;
     $('#homePlayers .new-dot').hidden = true;
-    $('#homeAdmin .menu-dot').hidden = true;
+    adminDots.players = false; syncMenuDot();
     showScreen('players');
     $('#playersList').innerHTML = '<p class="muted">Chargement…</p>';
     try {
@@ -13288,10 +13323,21 @@
   };
   const bourseAmount = (streak = carnetStreakBefore()) => dailyPoints() + setting('carnetStep') * Math.min(streak, Math.max(1, setting('carnetDays')) - 1);
   let carnetLast = null; // dernier état calculé
+  // A-t-elle joué aujourd'hui avant 20 h ? Les ingrédients des votes ne sont offerts qu'aux joueuses arrivées après 20 h.
+  function markPlayedBefore20() {
+    const p = state.profile;
+    if (!p || !state.player || votingOver() || p.playedBefore20 === today()) return;
+    p.playedBefore20 = today();
+    saveProfile();
+  }
+  const lateOnly = () => votingOver() && state.profile && state.profile.playedBefore20 !== today();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') markPlayedBefore20(); });
+  setInterval(markPlayedBefore20, 5 * 60000);
   async function carnetStatus() {
     const me = state.player.key;
     const day = today();
     const T = shiftDay(day, 1);
+    markPlayedBefore20();
     const s = { day, bourse: state.profile.lastDaily === day, conseil: false, idee: false, duels: false, notes: {} };
     try {
       const ctx = await loadThemeCtx();
@@ -13302,7 +13348,8 @@
         const docs = await db.listThemeVote(T);
         s.conseil = docs.some((h) => h.kind === 'ballot' && h.voter === me);
         // Après 20 h, on ne peut plus voter : l'ingrédient est offert (les joueuses du soir ne perdent pas leur potion).
-        if (!s.conseil) { s.conseil = true; s.notes.conseil = 'vote fini à 20 h : ingrédient offert 🎁'; }
+        if (!s.conseil && lateOnly()) { s.conseil = true; s.notes.conseil = 'vote fini à 20 h : ingrédient offert 🎁'; }
+        else if (!s.conseil) s.notes.conseil = 'vote terminé à 20 h';
       } else {
         const docs = await db.listThemeVote(T);
         s.conseil = docs.some((h) => h.kind === 'ballot' && h.voter === me);
@@ -13321,8 +13368,8 @@
       else if (!plan.total) { s.duels = true; s.notes.duels = 'pas de duel pour toi aujourd\'hui'; }
       else {
         s.duels = plan.done >= plan.total;
-        if (!s.duels && votingOver()) { s.duels = true; s.notes.duels = 'vote fini à 20 h : ingrédient offert 🎁'; }
-        else s.notes.duels = s.duels ? '' : `${plan.done}/${plan.total} duels`;
+        if (!s.duels && lateOnly()) { s.duels = true; s.notes.duels = 'vote fini à 20 h : ingrédient offert 🎁'; }
+        else s.notes.duels = s.duels ? '' : votingOver() ? 'vote terminé à 20 h' : `${plan.done}/${plan.total} duels`;
       }
     } catch (e) { s.offline = true; }
     // Test (administratrice) : « Valider les missions du jour » coche le conseil, l'idée et les duels pour aujourd'hui.
