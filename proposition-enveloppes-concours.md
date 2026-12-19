@@ -1,0 +1,96 @@
+# Proposition : enveloppes reliées au concours
+
+🏠 = pièces · 🎨 = couleur (seulement si elle ressort dans tous les objets) · ✨ = thèmes
+
+- **Portes Fenêtres** · 🏠 Salon, Chambre · 🎨 Marron · ✨ Maison de campagne, Chambre cosy, Bibliothèque
+- **Minecraft** · 🏠 Chambre · ✨ Jeu vidéo, Chambre d'enfant
+- **Celeste** · 🏠 Chambre, Salon · ✨ Espace, Rêve, Château
+- **Pomme** · 🏠 Chambre, Salon · 🎨 Rouge · ✨ Automne, Cuisine gourmande, Maison de campagne
+- **Mignon** · 🏠 Salon, Cuisine, Salle de bain · ✨ Salon douillet, Maison de campagne, Cuisine gourmande
+- **Animaux mignons** · 🏠 Chambre, Salon · ✨ Animaux, la maison des animaux, Magasin de jouets
+- **Agrumes** · 🏠 Chambre, Jardin · ✨ Été, Petit déjeuner, Pique-nique
+- **Coussins animaux** · 🏠 Chambre, Salon · ✨ Animaux, Chambre d'enfant, la maison des animaux
+- **Plantes n°3** · 🏠 Salon, Jardin · 🎨 Vert · ✨ Fleuriste, Jardin fleuri, Bohème
+- **Champignon** · 🏠 Chambre, Salon, Cuisine, Salle de bain · ✨ Forêt enchantée, Automne, Rêve
+- **Boulangerie** · 🏠 Boutique, Cuisine · 🎨 Marron · ✨ Boulangerie, Pâtisserie, Petit déjeuner
+- **Meubles** · 🏠 Jardin, Salon · 🎨 Marron · ✨ Maison de campagne, Boutique champêtre, Pique-nique
+- **Citrouille meuble** · 🏠 Chambre, Salon, Cuisine, Bureau · 🎨 Orange · ✨ Halloween, Automne, Forêt enchantée
+- **Fée** · 🏠 Chambre, Salon · ✨ Forêt enchantée, Rêve, Printemps
+- **Mario** · 🏠 Chambre, Salon · ✨ Jeu vidéo, Chambre d'enfant
+- **Zelda** · 🏠 Chambre, Salon · ✨ Jeu vidéo, Château
+- **Sorcière meubles** · 🏠 Chambre, Bureau, Salon · 🎨 Violet · ✨ Halloween, Bibliothèque, Château
+- **Sorcière petite déco** · 🏠 Chambre, Bureau · 🎨 Violet · ✨ Halloween, Bibliothèque, Forêt enchantée
+- **Mario 2** · 🏠 Chambre · ✨ Jeu vidéo, Chambre d'enfant
+- **Jardin tropical meubles** · 🏠 Jardin, Salon · ✨ Serre tropicale, Été, Plage
+- **Jardin tropical déco** · 🏠 Jardin · ✨ Serre tropicale, Jardin fleuri, Été
+- **Naturelle meubles** · 🏠 Chambre · ✨ Chambre cosy, Chambre d'enfant, Bohème
+- **Naturelle déco** · 🏠 Chambre · ✨ Chambre cosy, Chambre d'enfant, Bohème
+- **Fleur de cerisier** · 🏠 Chambre, Salon · 🎨 Rose · ✨ Printemps, Chambre cosy, Salon douillet
+- **Animal Crossing Meubles** · 🏠 Chambre, Salon · ✨ Jeu vidéo, Maison de campagne
+- **Animal Crossing déco** · 🏠 Salon, Chambre · ✨ Jeu vidéo, Fête d'anniversaire
+- **Bord de mer meuble** · 🏠 Salon, Chambre · 🎨 Bleu · ✨ Plage, Été, Salon douillet
+- **Bord de mer déco** · 🏠 Salon, Salle de bain · ✨ Plage, Été, Sous la mer
+- **Bohème meubles** · 🏠 Salon, Chambre, Salle à manger · ✨ Bohème, Salon douillet, Maison de campagne
+- **Bohème déco** · 🏠 Salon, Chambre · ✨ Bohème, Salon douillet, Chambre cosy
+- **Chalet meubles** · 🏠 Salon, Chambre · 🎨 Marron · ✨ Hiver, Maison de campagne, Noël
+- **Chalet déco** · 🏠 Salon · ✨ Hiver, Noël, Maison de campagne
+- **Portes et fenêtres 2** · 🏠 Salon, Chambre, Cuisine · 🎨 Marron · ✨ Maison de campagne, Château, Bibliothèque
+- **Zen meubles** · 🏠 Chambre, Salon, Bureau · 🎨 Marron · ✨ Salle de bain zen, Chambre cosy, Salon douillet
+- **Zen déco** · 🏠 Salon, Salle de bain, Jardin · ✨ Salle de bain zen, Chambre cosy, Printemps
+- **Pokemon meuble** · 🏠 Chambre, Salon · ✨ Jeu vidéo, Chambre d'enfant, Animaux
+- **Pokemon déco** · 🏠 Chambre, Salon · ✨ Jeu vidéo, Chambre d'enfant, Animaux
+- **Steampunk meubles** · 🏠 Bureau, Salon, Chambre · 🎨 Marron · ✨ Bibliothèque, Atelier d'artiste, Château
+- **Steampunk déco** · 🏠 Bureau, Salon · 🎨 Marron · ✨ Bibliothèque, Atelier d'artiste, Espace
+- **Tapis pour tatate** · 🏠 Salon, Chambre · ✨ Bohème, Salon douillet, Chambre cosy
+- **Bibliothèque meubles** · 🏠 Bureau, Salon · 🎨 Marron · ✨ Bibliothèque, Salon douillet, Château
+- **Bibliothèque déco** · 🏠 Bureau, Salon · 🎨 Marron · ✨ Bibliothèque, Atelier d'artiste
+- **Décoration murale** · 🏠 Salon, Chambre · ✨ Bohème, Salon douillet, Chambre cosy
+- **Pique Nique Meuble** · 🏠 Jardin, Cuisine, Salle à manger · ✨ Pique-nique, Maison de campagne, Boutique champêtre
+- **Pique nique déco** · 🏠 Jardin · ✨ Pique-nique, Été, Jardin fleuri
+- **Rideau** · 🏠 Salon, Chambre · ✨ Salon douillet, Chambre cosy, Maison de campagne
+- **Bougies** · 🏠 Salon, Chambre · ✨ Chambre cosy, Salon douillet, Hiver
+- **Lampes** · 🏠 Salon, Bureau, Chambre · ✨ Salon douillet, Bibliothèque, Chambre cosy
+- **Décoration murale 2** · 🏠 Salon, Bureau, Chambre · ✨ Atelier d'artiste, Salon douillet, Maison de campagne
+- **Futuriste meubles** · 🏠 Chambre, Salon, Bureau, Cuisine · ✨ Espace, Jeu vidéo, Rêve
+- **Futuriste déco** · 🏠 Salon, Bureau · ✨ Espace, Jeu vidéo, Rêve
+- **Abeille meubles** · 🏠 Chambre, Salon, Bureau · 🎨 Jaune · ✨ Printemps, Jardin fleuri, Maison de campagne
+- **Abeilles déco** · 🏠 Salon, Chambre · 🎨 Jaune · ✨ Printemps, Jardin fleuri, Chambre d'enfant
+- **70' meubles** · 🏠 Salon, Chambre · 🎨 Orange · ✨ Salon douillet, Soirée cinéma, Bohème
+- **70' déco** · 🏠 Salon · 🎨 Orange · ✨ Soirée cinéma, Salon douillet, Bohème
+- **Cinéma plein air** · 🏠 Jardin, Salon · ✨ Soirée cinéma, Pique-nique, Été
+- **Hiver meuble** · 🏠 Chambre, Salon · 🎨 Marron · ✨ Hiver, Noël, Chambre cosy
+- **Hiver déco** · 🏠 Salon, Chambre · ✨ Hiver, Noël, Salon douillet
+- **Cuisine meubles** · 🏠 Cuisine, Salle à manger · 🎨 Vert · ✨ Cuisine gourmande, Maison de campagne, Petit déjeuner
+- **Cuisine déco** · 🏠 Cuisine · 🎨 Vert · ✨ Cuisine gourmande, Pâtisserie, Petit déjeuner
+- **Tricot** · 🏠 Jardin, Salon · ✨ Pique-nique, Maison de campagne, Automne
+- **Automne meubles** · 🏠 Salon, Chambre, Salle à manger · ✨ Automne, Salon douillet, Maison de campagne
+- **Automne déco** · 🏠 Salon · 🎨 Orange · ✨ Automne, Halloween, Salon douillet
+- **Autumn** · 🏠 Chambre, Salon, Salle à manger · ✨ Automne, Chambre cosy, Maison de campagne
+- **Autumn 2** · 🏠 Salon · ✨ Automne, Salon douillet, Maison de campagne
+- **Cuisine campagne** · 🏠 Cuisine, Salle à manger · ✨ Cuisine gourmande, Maison de campagne, Boutique champêtre
+- **Salle de bain bois** · 🏠 Salle de bain · 🎨 Marron · ✨ Salle de bain zen, Maison de campagne, Bohème
+- **Salle de bain chic** · 🏠 Salle de bain · 🎨 Bleu · ✨ Salle de bain zen, Été
+- **Citrouille déco** · 🏠 Salon, Chambre · 🎨 Orange · ✨ Halloween, Automne, Forêt enchantée
+- **Mur, colonnes et autres** · 🏠 Salon, Jardin · 🎨 Marron · ✨ Maison de campagne, Château, Jardin fleuri
+- **Noël déco** · 🏠 Salon · 🎨 Rouge · ✨ Noël, Hiver, Salon douillet
+- **Noël meubles** · 🏠 Salon, Chambre, Salle à manger · ✨ Noël, Hiver, Salon douillet
+- **Cottage meuble** · 🏠 Salon, Chambre, Salle à manger · ✨ Maison de campagne, Salon douillet, Chambre cosy
+- **Cottage déco** · 🏠 Salon, Jardin · ✨ Maison de campagne, Jardin fleuri, Printemps
+- **Oriental meubles** · 🏠 Chambre, Salon, Bureau · ✨ Château, Rêve, Bohème
+- **Oriental déco** · 🏠 Salon, Chambre · ✨ Château, Rêve, Bohème
+- **Plantes 4** · 🏠 Salon, Jardin · 🎨 Vert · ✨ Serre tropicale, Fleuriste, Bohème
+- **Patio meubles** · 🏠 Jardin · ✨ Été, Pique-nique, un apres midi au jardin
+- **Patio déco** · 🏠 Jardin · ✨ Été, un apres midi au jardin, Jardin fleuri
+- **Mobilier jardin** · 🏠 Jardin · ✨ Jardin fleuri, un apres midi au jardin, Été
+- **Jardin déco** · 🏠 Jardin · ✨ Jardin fleuri, un apres midi au jardin, Printemps
+- **Shabby chic meubles** · 🏠 Salon, Chambre · 🎨 Blanc · ✨ Maison de campagne, Chambre cosy, Salon douillet
+- **Shabby chic déco** · 🏠 Salon, Salle à manger · 🎨 Bleu · ✨ Maison de campagne, Petit déjeuner, Salon douillet
+- **Petites déco** · 🏠 Bureau, Salon · ✨ Bibliothèque, Bohème, Atelier d'artiste
+- **Nourriture froide** · 🏠 Cuisine, Salle à manger, Jardin · ✨ Pique-nique, Pâtisserie, Petit déjeuner
+- **Nourriture chaude** · 🏠 Cuisine, Salle à manger · ✨ Cuisine gourmande, Petit déjeuner, soirée jeu
+- **Enfants 1** · 🏠 Chambre · ✨ Chambre d'enfant, Magasin de jouets
+- **Enfant 2** · 🏠 Chambre · ✨ Chambre d'enfant, Magasin de jouets
+- **Studio déco** · 🏠 Chambre, Salon · ✨ Chambre cosy, Salon douillet, week end entre filles
+- **Studio meubles** · 🏠 Salon, Cuisine, Bureau · ✨ Salon douillet, Chambre cosy, Cuisine gourmande
+- **Week-end fille meubles** · 🏠 Salon, Salle à manger · ✨ week end entre filles, soirée jeu, Soirée cinéma
+- **Week-end fille déco** · 🏠 Salon, Salle de bain · ✨ week end entre filles, Salle de bain zen, Soirée cinéma
