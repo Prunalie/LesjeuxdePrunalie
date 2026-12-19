@@ -532,3 +532,57 @@ a { text-decoration: none; }
   .m-bientot { min-height: 50px; padding: 6px 8px; } .m-bientot-img { width: 36px; height: 36px; }
   .m-pieces { padding: 10px 10px 12px; } .m-tete { margin-bottom: 6px; }
 }
+
+/* ================================================================
+   Boutique sur un seul écran (boutique-ecran.html)
+   ================================================================ */
+.b-bloc { padding: 10px 12px 12px; }
+.b-bloc .m-tete { margin-bottom: 8px; }
+.b-note { font: 700 12px var(--chiffres); color: var(--texte-2); }
+.b-tampons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 4px 2px; }
+.b-tampons span { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(230,184,92,.6); }
+.b-tampons span.fait { border: 1.5px solid #1B0F14; background: radial-gradient(circle at 40% 35%, #E06A7E, #9E3346); }
+.b-chercher { align-items: center; text-align: center; }
+.b-loupe { display: grid; place-items: center; flex: 1; }
+.b-loupe svg { width: 40px; height: 40px; }
+.b-chercher .btn-or { width: 100%; }
+.b-envs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.b-env { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 2px 6px; border-radius: 12px;
+  background: rgba(27,16,48,.55); border: 1.5px solid rgba(230,184,92,.35); color: var(--texte); text-decoration: none; text-align: center; }
+.b-env img { width: 100%; max-width: 64px; height: auto; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+.b-env b { font: 700 13px/1.1 var(--titre); color: var(--or-clair); margin-top: 2px; }
+.b-env > span:last-child { font: 700 12px var(--chiffres); color: var(--texte-2); }
+.b-tag { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 0 6px; border-radius: 4px;
+  background: #9E3346; color: #FBEFD2; font: 800 10px/16px var(--chiffres); border: 1px solid #1B0F14; }
+.b-tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.b-tuile { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; text-align: center;
+  background: rgba(27,16,48,.55); border: 1.5px solid rgba(230,184,92,.35); color: var(--texte); text-decoration: none; }
+.b-ico svg { width: 40px; height: 40px; }
+.b-tuile b { font: 700 13px/1.1 var(--chiffres); }
+.b-tuile > span:last-child { font: 700 11px var(--chiffres); color: var(--texte-2); }
+.b-amens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.b-amen { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; min-height: 44px; border-radius: 12px; text-align: center;
+  background: rgba(27,16,48,.55); border: 1.5px solid rgba(230,184,92,.35); color: var(--texte); text-decoration: none; }
+.b-emoji { font-size: 22px; line-height: 1.1; }
+.b-amen b { font: 700 12px/1.1 var(--chiffres); }
+.b-prix { font: 800 12px var(--chiffres); color: #1B1030; background: var(--or-clair); border-radius: 8px; padding: 0 7px; }
+.b-ok { font: 800 12px var(--chiffres); color: #7FD1A3; }
+.b-creer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.e-raccourci.b-large { flex-direction: row; gap: 8px; min-height: 52px; font-size: 13px; text-align: left; padding: 6px 10px; justify-content: flex-start; }
+@media (max-height: 760px) {
+  .b-env img { max-width: 44px; } .b-env { padding-top: 10px; }
+  .b-ico svg { width: 28px; height: 28px; } .b-loupe svg { width: 30px; height: 30px; }
+  .b-tuile > span:last-child { display: none; }
+  .b-bloc { padding: 8px 10px 10px; } .b-bloc .m-tete { margin-bottom: 6px; }
+  .b-emoji { font-size: 18px; }
+  .e-raccourci.b-large { min-height: 46px; font-size: 12px; }
+}
+.e-raccourci.b-large .pastille { top: -7px; right: -4px; }
+@media (max-height: 760px) {
+  .b-tampons { grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 2px 0; }
+  .b-chercher .b-loupe { display: none; }
+  .b-chercher .e-titre { flex: 1; display: grid; place-items: center; }
+  .b-bloc .m-grand { font-size: 16px; }
+  .b-tuile { flex-direction: row; justify-content: center; gap: 4px; min-height: 44px; }
+  .b-amen { padding: 4px 2px; }
+}

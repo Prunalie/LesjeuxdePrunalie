@@ -35,6 +35,8 @@ Aucun fichier du jeu n'a été modifié (`stickers-iso/` est intact).
 
 **Mon manoir sur un seul écran** (`manoir-ecran.html`). Sans défiler : toutes les pièces en vignettes (+ « Nouvelle »), le grimoire des objets (collection, doublons) et l'étagère des potions avec leur barre de progression, la grande maison et les sortilèges « À venir », puis 4 raccourcis : Récompenses, Doublons, Ma maison (l'ancien « Assemble tes pièces ») et Mes victoires (le Palmarès). Au-delà de 8 pièces, « Tout voir » ouvre la liste complète.
 
+**Boutique sur un seul écran** (`boutique-ecran.html`). Sans défiler : carte de tampons et « Chercher un objet · 1 ★ » côte à côte, les 4 enveloppes du jour (toucher une enveloppe ouvre Acheter / ×5), le Décor (papiers peints, sols, sur mesure), l'aménagement en étoiles (Décor libre, Jardin, Étages, Taille) et « Créer pour le jeu » (Proposer un sticker, Objets à retoucher).
+
 ## Ce que j'ai placé autrement, et pourquoi
 
 - **Bandeau de l'évènement (Avent)** : placé juste sous la chouette, et non tout en bas. En bas, personne ne le verrait pendant un évènement qui ne dure que quelques semaines. À trancher.

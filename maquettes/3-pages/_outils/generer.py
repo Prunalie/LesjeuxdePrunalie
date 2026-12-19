@@ -480,6 +480,71 @@ def boutique():
 </div>'''
     page('boutique.html', 'Boutique', 'boutique', c)
 
+# ---------------------------------------------------------------- Boutique sur un seul écran
+def boutique_ecran():
+    def env(src, nom, prix, tag=''):
+        t = f'<span class="b-tag">{tag}</span>' if tag else ''
+        return f'<a class="b-env" href="#" data-demo="Enveloppe « {nom} » : Acheter (1 objet, {prix} 🪙) ou ×5.">{t}{img(S + src, "", "")}<b>{nom}</b><span>{prix} 🪙</span></a>'
+    def tuile(ico, nom, sous, demo):
+        return f'<a class="b-tuile" href="#" data-demo="{demo}"><span class="b-ico">{ico}</span><b>{nom}</b><span>{sous}</span></a>'
+    def amen(ico, nom, etat, demo):
+        e = '<span class="b-ok">✓</span>' if etat == 'ok' else '<span class="b-prix">4 ★</span>'
+        return f'<a class="b-amen" href="#" data-demo="{demo}"><span class="b-emoji" aria-hidden="true">{ico}</span><b>{nom}</b>{e}</a>'
+    def raccourci(src, nom, demo, pastille=''):
+        p = f'<span class="pastille">{pastille}</span>' if pastille else ''
+        return f'<a class="e-raccourci b-large" href="#" data-demo="{demo}"><span class="e-raccourci-ico">{src}</span>{nom}{p}</a>'
+    tampons = ''.join(f'<span class="{"fait" if i < 7 else ""}"></span>' for i in range(10))
+    c = f"""<h1 class="sr">Boutique</h1>
+<div class="e-rang">
+  <a class="carte e-demi m-carte" href="#" data-demo="Carte de tampons : chaque achat d’enveloppe donne un tampon, 10 tampons = 1 étoile. Une étoile s’achète aussi 1 000 🪙.">
+    <h2 class="e-titre">Tampons</h2>
+    <div class="b-tampons" role="img" aria-label="7 tampons sur 10">{tampons}</div>
+    <div class="e-ligne"><span>7 / 10</span><span>= 1 ★</span></div>
+  </a>
+  <a class="carte e-demi m-carte b-chercher" href="#" data-demo="Choisis n’importe quel objet de n’importe quelle enveloppe, contre 1 étoile.">
+    <h2 class="e-titre">Chercher un objet</h2>
+    <span class="b-loupe">{ICO['loupe']}</span>
+    <span class="btn-or e-petit">1 ★</span>
+  </a>
+</div>
+
+<section class="carte b-bloc" aria-labelledby="b-t-env">
+  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-env">Enveloppes du jour</h2><span class="b-note">⏳ minuit</span></div>
+  <div class="b-envs">
+    {env('enveloppe-noel.svg', 'Noël', 200, 'Nouvelle')}
+    {env('enveloppe-bleue.svg', 'Cinéma', 180, 'Thème')}
+    {env('enveloppe-rose.svg', 'Plantes', 150)}
+    {env('enveloppe-verte.svg', 'Potager', 150)}
+  </div>
+</section>
+
+<section class="carte b-bloc" aria-labelledby="b-t-decor">
+  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-decor">Décor</h2><span class="b-note">murs et sols</span></div>
+  <div class="b-tuiles">
+    {tuile(ICO['papier-peint'], 'Papiers peints', '42 motifs', 'Ouvre les papiers peints.')}
+    {tuile(ICO['sol'], 'Sols', '18 sols', 'Ouvre les sols.')}
+    {tuile(ICO['sur-mesure'], 'Sur mesure', 'ton motif', 'Crée un papier peint ou un sol sur mesure.')}
+  </div>
+</section>
+
+<section class="carte b-bloc" aria-labelledby="b-t-amen">
+  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-amen">Aménagement</h2><span class="b-note">en étoiles</span></div>
+  <div class="b-amens">
+    {amen('🎨', 'Décor libre', 'ok', 'Décor libre : déjà débloqué.')}
+    {amen('🌳', 'Jardin', '', 'Débloque le jardin (une pièce dehors) pour 4 étoiles.')}
+    {amen('🏢', 'Étages', '', 'Débloque les étages (superpose tes pièces) pour 4 étoiles.')}
+    {amen('📐', 'Taille', '', 'Débloque la taille sur mesure (agrandis ta pièce) pour 4 étoiles.')}
+  </div>
+</section>
+
+<nav class="b-creer" aria-label="Créer pour le jeu">
+  {raccourci(ICO['crayon'], 'Proposer un sticker', 'Envoie ton propre dessin : s’il est accepté, il entre dans une enveloppe.', '2')}
+  {raccourci(ICO['retouche'], 'Objets à retoucher', 'Retouche un objet du jeu signalé par l’administratrice.', '3')}
+</nav>"""
+    page('boutique-ecran.html', 'Boutique · sur un écran', 'boutique', c)
+    h = (ICI / 'boutique-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
+    (ICI / 'boutique-ecran.html').write_text(h, encoding='utf-8')
+
 # ---------------------------------------------------------------- Palmarès
 def palmares():
     hist = [('piece-chateau-1.svg', 'Château', 'jeu. 17 déc. · gagné par Rose', '7e / 31'),
@@ -521,6 +586,7 @@ ECRANS = [
     ('manoir-cases.html', '6A · Mon manoir · les cases', 'Une case par trésor, grande case pour « Mes pièces ».'),
     ('manoir-etageres.html', '6B · Mon manoir · les étagères', 'Une étagère par ligne : la plus lisible sur petit iPhone.'),
     ('manoir-scene.html', '6C · Mon manoir · la scène', 'Une pièce illustrée, objets posés avec plaques en bois.'),
+    ('boutique-ecran.html', '7bis · Boutique sur un seul écran', 'Version compacte : tampons, recherche, enveloppes, Décor, aménagement, Créer pour le jeu.'),
     ('boutique.html', '7 · Boutique', 'Tampons, recherche, enveloppes, Décor, aménagement, Créer pour le jeu.'),
     ('palmares.html', '8 · Palmarès', 'Podium d’hier, tes chiffres, historique.'),
 ]
@@ -555,7 +621,7 @@ if __name__ == '__main__':
     aujourdhui('aujourdhui-soir.html', 'Aujourd’hui · après 20 h', 'soir')
     aujourdhui('aujourdhui-nouvelle-joueuse.html', 'Aujourd’hui · nouvelle joueuse', 'matin', nouvelle=True)
     aujourdhui('aujourdhui-avent.html', 'Aujourd’hui · calendrier de l’Avent', 'matin', avent=True)
-    aujourdhui_ecran(); manoir_ecran()
+    aujourdhui_ecran(); manoir_ecran(); boutique_ecran()
     manoir_cases(); manoir_etageres(); manoir_scene()
     boutique(); palmares(); index()
     print('pages générées dans', ICI)
