@@ -14380,8 +14380,8 @@
   function renderEnvLinks() {
     const box = $('#acEnvLinks');
     if (!box) return;
-    box.hidden = !trialView();
-    if (!trialView()) return;
+    box.hidden = !state.isAdmin;
+    if (!state.isAdmin) return;
     box.innerHTML = '<h2>🏆 Enveloppes du jour selon le concours</h2><p class="muted">Sur chaque enveloppe (Atelier), coche les pièces, couleurs et thèmes du concours avec lesquels elle va. Le jour où ils sortent, ces enveloppes passent dans les enveloppes du jour (après les nouvelles enveloppes et tes choix à la main), puis on complète au hasard. Un objet imposé amène toujours son enveloppe.</p>';
     // Aperçu
     const shop = liveEnvelopes().filter((env) => stickersOf(env.id).length);
@@ -14401,6 +14401,86 @@
       prev.appendChild(p);
     }
     box.appendChild(prev);
+    renderLinksByElement(box);
+  }
+
+  // Dans l'autre sens : pour chaque pièce, couleur et thème du concours, les enveloppes qui y sont reliées
+  // (on en retire d'un toucher, on en ajoute avec la liste). Mêmes liens que la fiche de l'enveloppe dans l'Atelier.
+  const linksOpen = new Set(); // éléments dépliés (gardés quand la liste se redessine)
+  let linksQuery = '';
+  function renderLinksByElement(box) {
+    let sec = box.querySelector('.el-byel');
+    if (!sec) { sec = document.createElement('div'); sec.className = 'el-byel'; box.appendChild(sec); }
+    const envs = sortEnvelopes(state.envelopes.filter((e) => stickersOf(e.id).length))
+      .slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr'));
+    const linked = (key) => envs.filter((e) => (e.contestLinks || []).includes(key));
+    sec.innerHTML = `<h3>📚 Par thème, pièce et couleur</h3>
+      <p class="muted">Pour chaque élément du concours, les enveloppes qui y sont reliées. Touche une enveloppe pour la retirer, ou ajoute-en avec la liste. Pratique quand tu ajoutes un nouveau thème.</p>
+      <input type="search" class="field el-search" placeholder="🔍 Chercher un thème, une pièce, une couleur…" aria-label="Chercher un thème, une pièce ou une couleur">`;
+    const search = sec.querySelector('.el-search');
+    search.value = linksQuery;
+    const list = document.createElement('div');
+    sec.appendChild(list);
+    const save = async (env, key, on) => {
+      const cur = new Set(env.contestLinks || []);
+      if (on) cur.add(key); else cur.delete(key);
+      env.contestLinks = [...cur];
+      if (!env.contestLinks.length) delete env.contestLinks;
+      try { await db.putEnvelope(env); } catch (e) { toast('L\'enveloppe n\'a pas pu être enregistrée.'); }
+      themedCache = { key: '', val: [] };
+      renderEnvLinks();
+    };
+    const draw = () => {
+      list.innerHTML = '';
+      const q = normalizeText(linksQuery);
+      for (const [title, items] of contestElements()) {
+        const shown = items.filter(([, label]) => !q || normalizeText(label).includes(q));
+        if (!shown.length) continue;
+        const h = document.createElement('h4');
+        h.className = 'el-byel-title';
+        h.textContent = title;
+        list.appendChild(h);
+        for (const [key, label] of shown) {
+          const mine = linked(key);
+          const d = document.createElement('details');
+          d.className = 'el-group' + (mine.length ? '' : ' el-empty');
+          d.open = linksOpen.has(key) || (!!q && shown.length <= 3);
+          d.innerHTML = '<summary><strong></strong> <span class="muted"></span></summary>';
+          d.querySelector('strong').textContent = label;
+          d.querySelector('summary .muted').textContent = mine.length ? plural(mine.length, 'enveloppe') : '⚠️ aucune enveloppe';
+          d.addEventListener('toggle', () => { if (d.open) linksOpen.add(key); else linksOpen.delete(key); });
+          const chips = document.createElement('div');
+          chips.className = 'tag-chips';
+          for (const env of mine) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tag-chip on';
+            b.textContent = `${env.name || 'Enveloppe'}${isLive(env) ? '' : ' ⏳'} ✕`;
+            b.title = isLive(env) ? 'Retirer de cet élément' : 'Pas encore en vente · retirer de cet élément';
+            b.addEventListener('click', () => save(env, key, false));
+            chips.appendChild(b);
+          }
+          d.appendChild(chips);
+          const sel = document.createElement('select');
+          sel.className = 'field el-add';
+          sel.setAttribute('aria-label', `Ajouter une enveloppe à ${label}`);
+          sel.innerHTML = '<option value="">＋ Ajouter une enveloppe…</option>';
+          for (const env of envs) {
+            if ((env.contestLinks || []).includes(key)) continue;
+            const o = document.createElement('option');
+            o.value = env.id;
+            o.textContent = `${env.name || 'Enveloppe'}${isLive(env) ? '' : ' (pas encore en vente)'}`;
+            sel.appendChild(o);
+          }
+          sel.addEventListener('change', () => { const env = envs.find((e) => e.id === sel.value); if (env) { linksOpen.add(key); save(env, key, true); } });
+          d.appendChild(sel);
+          list.appendChild(d);
+        }
+      }
+      if (!list.children.length) list.innerHTML = '<p class="muted">Rien ne correspond à ta recherche.</p>';
+    };
+    search.addEventListener('input', () => { linksQuery = search.value; draw(); });
+    draw();
   }
 
   // ---------------------------------------------------------------------------
