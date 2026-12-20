@@ -4550,6 +4550,7 @@
     h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
     return h >>> 0;
   }
+  const THEMED_SHOP_FROM = '2026-12-21'; // enveloppes du jour selon le concours : pour tout le monde dès ce jour
   // Choix de l'administratrice pour un jour donné (sinon tirage au sort, le même pour tous).
   const dailyPicks = (day) => {
     const all = state.settings.dailyEnvPicks;
@@ -4565,8 +4566,9 @@
     const fresh = shop.filter((e) => envSlotDay(e) === day).map((e) => e.id);
     const room = Math.max(0, n - fresh.length);
     const chosen = dailyPicks(day).filter((id) => !fresh.includes(id) && shop.some((e) => e.id === id)).slice(0, room);
-    // Essai : ensuite les enveloppes qui vont avec le concours du jour (étiquettes reliées, objet imposé), au hasard entre elles.
-    if (trialView()) {
+    // Ensuite les enveloppes qui vont avec le concours du jour (pièce, couleur, thème cochés ; objet imposé), au hasard entre elles.
+    // Pour toutes les joueuses à partir du 21 décembre 2026 (avant : essai de l'administratrice).
+    if (trialView() || day >= THEMED_SHOP_FROM) {
       const themed = themedEnvelopes(day, shop).filter((e) => !fresh.includes(e.id) && !chosen.includes(e.id))
         .sort((a, b) => seededRank(day + 't' + a.id) - seededRank(day + 't' + b.id))
         .slice(0, room - chosen.length).map((e) => e.id);
