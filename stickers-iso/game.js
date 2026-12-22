@@ -8434,6 +8434,12 @@
     return o;
   };
   // Une idée de joueuse (doc « prop ») vue comme une idée du bulletin.
+  // Deux libellés « pareils » : sans accents ni majuscules, sans article au début, sans s/x de pluriel.
+  function sameIdeaText(x) {
+    return normalizeText(String(x || '')).replace(/[’‘`´]/g, '\'').replace(/[^a-z0-9' ]+/g, ' ')
+      .replace(/^(?:(?:les?|la|une?|des|du|de la)\s+|[ld]')/, '').split(/[\s']+/).filter(Boolean)
+      .map((w) => (w.length > 3 ? w.replace(/[sx]$/, '') : w)).join(' ');
+  }
   function ideaOfDoc(p) {
     const type = p.etype || 'theme';
     const c = { type, label: p.text, room: type === 'theme' ? '' : tvRoom(p.room), src: 'joueur', owner: p.owner, ownerName: p.ownerName, propId: p.id };
@@ -8739,7 +8745,8 @@
       <form class="tv-compo"><select class="field tv-etype"><option value="color">une couleur</option><option value="theme">un thème</option><option value="object">un objet</option></select><select class="field tv-elem"></select><button class="btn btn-primary" type="submit">Proposer</button>
         <div class="tv-objpick" hidden><input class="field tv-objsearch" type="search" placeholder="Chercher un objet…" aria-label="Chercher un objet"><div class="tv-objgrid" role="listbox" aria-label="Choisis un objet"></div></div></form>
       <form class="tv-form tv-new" hidden><input class="field tv-input" type="text" maxlength="${THEME_TEXT_MAX}" placeholder="Ton idée (ex : Fête foraine)" aria-label="Ton idée de thème"><button class="btn btn-primary" type="submit">Proposer</button></form>
-      <p class="cv3-note tv-new-note" hidden>Un thème qui n'existe pas encore passe d'abord par l'administratrice. Un thème, une couleur ou un objet qui existe déjà entre directement dans la file.</p>
+      <p class="cv3-note tv-exists" hidden></p>
+      <p class="cv3-note tv-new-note" hidden>Un thème qui n'existe pas encore passe d'abord par l'administratrice. Un thème, une couleur ou un objet qui existe déjà se choisit dans « Composer ».</p>
       <div class="tv-mine"></div>`;
     wrap.appendChild(propCard);
     const elemSel = propCard.querySelector('.tv-elem');
@@ -8833,22 +8840,49 @@
       if (etype === 'object') doc.imageId = v;
       send(doc, ideaOfDoc(doc));
     });
+    // Un thème, une couleur ou un objet qui existe déjà (ou un thème déjà passé) ne se repropose pas comme
+    // « nouveau thème » : on bloque et on emmène la joueuse le choisir dans « Composer ».
+    const existing = (text) => {
+      const n = sameIdeaText(text);
+      if (!n) return null;
+      const theme = themeList.find((t) => sameIdeaText(t) === n);
+      if (theme) return { etype: 'theme', label: theme, value: theme };
+      const col = colList.find((c) => sameIdeaText(c.name) === n);
+      if (col) return { etype: 'color', label: col.name, value: col.name };
+      const obj = objList.find((o) => sameIdeaText(o.label) === n);
+      if (obj) return { etype: 'object', label: obj.label, value: obj.id };
+      // Un nouveau thème déjà proposé (en attente de validation ou dans la file) par une joueuse.
+      const prop = d.pool.find((p) => p.status !== 'refused' && (p.etype || 'theme') === 'theme' && !d.queue.done.has(p.id) && sameIdeaText(p.text) === n);
+      if (prop) return { etype: 'prop', label: prop.text, owner: prop.owner === me ? 'toi' : (prop.ownerName || prop.owner) };
+      return null;
+    };
+    const kindWord = { theme: 'ce thème', color: 'cette couleur', object: 'cet objet' };
+    const existsMsg = (x) => (x.etype === 'prop'
+      ? `« ${x.label} » a déjà été proposé par ${x.owner} : il passera au vote à son tour.`
+      : `« ${x.label} » existe déjà : choisis ${kindWord[x.etype]} dans « Composer ».`);
+    const existsNote = propCard.querySelector('.tv-exists');
+    propCard.querySelector('.tv-input').addEventListener('input', (e) => {
+      const x = existing(e.target.value.trim());
+      existsNote.hidden = !x;
+      existsNote.textContent = x ? `⚠️ ${existsMsg(x)}` : '';
+    });
+    const goCompose = (x) => {
+      propCard.querySelector('.tv-tab[data-tab="compo"]').click();
+      propCard.querySelector('.tv-etype').value = x.etype;
+      fillElems();
+      elemSel.value = x.value;
+      if (x.etype === 'object') renderObjGrid();
+      propCard.querySelector('.tv-input').value = '';
+      existsNote.hidden = true;
+    };
     propCard.querySelector('.tv-new').addEventListener('submit', (e) => {
       e.preventDefault();
       const text = propCard.querySelector('.tv-input').value.trim().replace(/\s+/g, ' ');
       if (text.length < 2) { toast('Écris un thème d\'au moins 2 lettres.'); return; }
-      // Un thème, une couleur ou un objet qui existe déjà : pas besoin de la validation de l'administratrice,
-      // l'idée est enregistrée comme si elle avait été composée (pièce au choix pour une couleur ou un objet).
-      const same = (x) => normalizeText(x).replace(/[’‘`´]/g, '\'').replace(/\s+/g, ' ');
-      const n = same(text);
-      const theme = themeList.find((t) => same(t) === n);
-      const col = !theme && colList.find((c) => same(c.name) === n);
-      const obj = !theme && !col && objList.find((o) => same(o.label) === n);
-      if (theme || col || obj) {
-        const etype = theme ? 'theme' : col ? 'color' : 'object';
-        const known = { form: 'compo', etype, room: '', status: 'accepted', readyDay: today(), readyAt: Date.now(), text: theme || (col ? col.name : obj.label) };
-        if (obj) known.imageId = obj.id;
-        send(known, ideaOfDoc(known));
+      const x = existing(text);
+      if (x) {
+        toast(`${existsMsg(x)}${x.etype === 'prop' ? '' : ' Je te l\'ai sélectionné : appuie sur « Proposer ».'}`);
+        if (x.etype !== 'prop') goCompose(x);
         return;
       }
       const doc = { etype: 'theme', room: '', text, status: 'pending' };
@@ -8897,6 +8931,33 @@
     }
   }
   const MAX_REPROPOSE = 2; // une idée dont le tour est passé sans gagner peut être reproposée 2 fois
+  // Administratrice : corriger les fautes d'une idée proposée (« ✏️ Corriger » ouvre un champ à la place du texte).
+  function tvEditBtn(row, p, reload) {
+    const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn btn-ghost tv-editbtn'; ed.textContent = '✏️ Corriger';
+    ed.addEventListener('click', () => {
+      const txt = row.querySelector('.tv-text');
+      if (row.querySelector('.tv-edit')) return;
+      const f = document.createElement('form');
+      f.className = 'tv-form tv-edit';
+      f.innerHTML = `<input class="field" type="text" maxlength="${THEME_TEXT_MAX}" aria-label="Corriger l'idée"><button class="btn btn-primary" type="submit">OK</button>`;
+      const inp = f.querySelector('input');
+      inp.value = p.text;
+      txt.replaceWith(f);
+      inp.focus();
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const text = inp.value.trim().replace(/\s+/g, ' ');
+        if (text.length < 2) { toast('Écris au moins 2 lettres.'); return; }
+        if (text === p.text) { reload(); return; }
+        try {
+          if (!(await putThemeDocChecked({ ...p, text, textOrig: p.textOrig || p.text }))) { toast('⚠️ La correction n\'a pas été enregistrée. Réessaie.'); return; }
+        } catch (err) { toast('La correction n\'a pas pu être enregistrée.'); return; }
+        toast(`✏️ Corrigé : « ${text} »`);
+        reload();
+      });
+    });
+    return ed;
+  }
   // Administratrice : réserve d'idées et idées à valider.
   function tvAdminCards(wrap, d, reload) {
     // --- Administratrice : réserve d'idées et idées à valider
@@ -8930,7 +8991,8 @@
           };
           const ok = document.createElement('button'); ok.className = 'btn btn-primary'; ok.textContent = '✓ Accepter'; ok.addEventListener('click', set('accepted'));
           const no = document.createElement('button'); no.className = 'btn btn-ghost'; no.textContent = '✕ Refuser'; no.addEventListener('click', set('refused'));
-          act.append(ok, no);
+          const ed = tvEditBtn(row, p, reload);
+          act.append(ok, ed, no);
           vc.querySelector('.tv-list').appendChild(row);
         }
         wrap.appendChild(vc);
@@ -11136,6 +11198,7 @@
         stEl.textContent = `${ico} ${lab}${it.won.length ? ` : jouée ${it.won.map((x) => `le ${dayShort(x)}`).join(', ')}` : ''}${it.st !== 'refused' && n > 1 ? ` · 👯 proposée ${n} fois` : ''}`;
         row.querySelector('.tv-main').appendChild(stEl);
         if (phSortOf(it.p) === 'new' && it.st !== 'refused') {
+          if (it.st !== 'won') row.appendChild(tvEditBtn(row, it.p, reload || draw));
           if (inList(it.p.text)) {
             const ok = document.createElement('span');
             ok.className = 'ph-inlist';
