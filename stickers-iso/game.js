@@ -134,6 +134,7 @@
     { group: 'Revente des stickers', key: 'sell_epic', label: 'Revente d\'un très rare', unit: '🪙', def: () => RARITIES.epic.sell, max: 100000, step: 5 },
     { group: 'Propositions de stickers', key: 'proposalReward', label: 'Pièces proposées quand je valide', unit: '🪙', def: () => PROPOSAL_REWARD, max: 100000, step: 10 },
     { group: 'Propositions de stickers', key: 'proposalGiveSticker', type: 'bool', label: 'Offrir aussi le sticker (1 exemplaire) au joueur qui l\'a proposé', def: () => true },
+    { group: 'Propositions de stickers', key: 'envProposalReward', label: 'Pièces quand je valide une enveloppe proposée', unit: '🪙', def: () => 150, max: 100000, step: 10 },
     { group: 'Propositions de stickers', key: 'maxPending', label: 'Propositions en attente par joueur', unit: 'au plus', def: () => MAX_PENDING, min: 1, max: 1000, step: 1 },
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_garden', label: '🌳 Jardin', unit: '🌟', def: () => 2, max: 100, step: 1 },
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_size', label: '📐 Taille sur mesure', unit: '🌟', def: () => 1, max: 100, step: 1 },
@@ -5378,6 +5379,13 @@
   }
 
   const maxPending = () => setting('maxPending');
+  // Propositions en attente : une enveloppe proposée (jusqu'à 12 dessins) compte pour une seule.
+  function pendingSlots(list) {
+    const envs = new Set();
+    let n = 0;
+    for (const p of list || []) if (p.status === 'pending') { if (p.envProp) envs.add(p.envProp); else n++; }
+    return n + envs.size;
+  }
 
   function renderAtelier() {
     if (atelierOpen === 'archives' ? !archivedStickers().length : atelierOpen && !state.envelopes.some((e) => e.id === atelierOpen)) atelierOpen = null;
@@ -6746,7 +6754,7 @@
     renderViewSim();
     $('#asPlayerBadge').hidden = !(state.isAdmin && asPlayer);
     $('#asPlayerBadge').textContent = VIEW_BADGE[viewMode] || '';
-    const pending = state.myProposals.filter((x) => x.status === 'pending').length;
+    const pending = pendingSlots(state.myProposals);
     $('#homeCreationsSub').textContent = pending ? `${plural(pending, 'proposition')} en attente` : 'Envoie tes dessins';
     renderMailBadge();
     $('#homeCoffre').hidden = !state.isAdmin;
@@ -7405,7 +7413,7 @@
     e.preventDefault();
     if (!draft) return;
     const name = $('#propName').value.trim() || 'Mon sticker';
-    if (state.myProposals.filter((x) => x.status === 'pending').length >= maxPending()) {
+    if (pendingSlots(state.myProposals) >= maxPending()) {
       toast(`Tu as déjà ${maxPending()} propositions en attente. Attends qu'elles soient regardées !`);
       return;
     }
@@ -7438,13 +7446,15 @@
   let creaTab = 'prop'; // onglet de « Proposer un sticker » : mes propositions, ou objets à retoucher
   function renderFixList() {
     const on = featureOn('retouche');
-    $('#creaTabs').hidden = !on;
-    if (!on) creaTab = 'prop';
+    $('#creaTabs [data-tab="fix"]').hidden = !on;
+    if (!on && creaTab === 'fix') creaTab = 'prop';
     document.querySelectorAll('#creaTabs .crea-tab').forEach((t) => { const a = t.dataset.tab === creaTab; t.classList.toggle('active', a); t.setAttribute('aria-selected', a ? 'true' : 'false'); });
     $('#creaProp').hidden = creaTab !== 'prop';
+    $('#envPropSection').hidden = creaTab !== 'env';
     const sec = $('#fixSection');
     sec.hidden = !on || creaTab !== 'fix';
-    $('#creaPropN').textContent = state.myProposals.filter((p) => !p.fixOf).length || '';
+    $('#creaPropN').textContent = state.myProposals.filter((p) => !p.fixOf && !p.envProp).length || '';
+    $('#creaEnvN').textContent = new Set(state.myProposals.filter((p) => p.envProp).map((p) => p.envProp)).size || '';
     if (!on) return;
     const box = $('#fixList');
     box.innerHTML = '';
@@ -7499,7 +7509,7 @@
   }
   async function sendFix(img, btn) {
     if (!fixDraft || fixDraft.id !== img.id) return;
-    if (state.myProposals.filter((x) => x.status === 'pending').length >= maxPending()) { toast(`Tu as déjà ${maxPending()} propositions en attente. Attends qu'elles soient regardées !`); return; }
+    if (pendingSlots(state.myProposals) >= maxPending()) { toast(`Tu as déjà ${maxPending()} propositions en attente. Attends qu'elles soient regardées !`); return; }
     btn.disabled = true;
     // Juste avant d'envoyer : quelqu'un l'a peut-être pris entre-temps.
     await loadFixTaken();
@@ -7521,14 +7531,137 @@
     renderCreations();
   }
 
+  // ---- Proposer une enveloppe : un nom et jusqu'à 12 dessins (la couleur et le prix sont choisis par l'administratrice).
+  const ENV_PROP_MAX = 12;
+  const ENV_STATUS = { pending: 'En attente', accepted: 'Acceptée', refused: 'Refusée' };
+  let envDraft = []; // dessins choisis, pas encore envoyés : { key, data, w, h, name }
+  let envSending = false;
+  $('#envPropFile').addEventListener('change', async (e) => {
+    const files = [...e.target.files].filter((f) => f.type.startsWith('image/'));
+    e.target.value = '';
+    const room = ENV_PROP_MAX - envDraft.length;
+    if (files.length > room) toast(`12 dessins au plus par enveloppe : ${room > 0 ? `seuls les ${plural(room, 'premier')} sont ajoutés` : 'enlèves-en un pour en ajouter un autre'}.`);
+    for (const file of files.slice(0, Math.max(0, room))) {
+      try {
+        const url = URL.createObjectURL(file);
+        const img = await loadImageEl(url);
+        URL.revokeObjectURL(url);
+        envDraft.push({ key: uid(), ...encodeImage(img), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) });
+      } catch (err) { toast(`Impossible de lire « ${file.name} ». Essaie un PNG ou un JPG.`); }
+    }
+    renderEnvDraft();
+  });
+  function renderEnvDraft() {
+    const grid = $('#envPropGrid');
+    grid.innerHTML = '';
+    for (const it of envDraft) {
+      const cell = document.createElement('div');
+      cell.className = 'envp-cell';
+      cell.innerHTML = '<div class="env-item-img"><img alt=""></div><input class="field" type="text" maxlength="30" aria-label="Nom du sticker" placeholder="Nom du sticker"><button type="button" class="envp-x" aria-label="Enlever ce dessin">✕</button>';
+      cell.querySelector('img').src = it.data;
+      const inp = cell.querySelector('input');
+      inp.value = it.name;
+      inp.addEventListener('input', () => { it.name = inp.value; });
+      cell.querySelector('.envp-x').addEventListener('click', () => { envDraft = envDraft.filter((x) => x !== it); renderEnvDraft(); });
+      grid.appendChild(cell);
+    }
+    $('#envPropCount').textContent = `(${envDraft.length}/${ENV_PROP_MAX})`;
+    $('#envPropPick').hidden = envDraft.length >= ENV_PROP_MAX;
+    $('#envPropSend').disabled = !envDraft.length || envSending;
+  }
+  $('#envPropForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!envDraft.length || envSending) return;
+    const name = $('#envPropName').value.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) { toast('Donne un nom à ton enveloppe.'); $('#envPropName').focus(); return; }
+    if (envDraft.some((it) => !it.name.trim())) { toast('Donne un nom à chaque dessin.'); return; }
+    if (pendingSlots(state.myProposals) >= maxPending()) { toast(`Tu as déjà ${maxPending()} propositions en attente. Attends qu'elles soient regardées !`); return; }
+    envSending = true;
+    $('#envPropSend').disabled = true;
+    const gid = uid(), now = Date.now(), sent = [];
+    try {
+      for (let i = 0; i < envDraft.length; i++) {
+        const it = envDraft[i];
+        $('#envPropSend').textContent = `Envoi… ${i + 1}/${envDraft.length}`;
+        const rec = { id: uid(), proposal: true, envProp: gid, envPropName: name, envPropIdx: i, envPropN: envDraft.length,
+          owner: state.player.key, ownerName: state.player.name, name: it.name.trim(), data: it.data, w: it.w, h: it.h, status: 'pending', created: now + i };
+        await db.putImage(rec);
+        sent.push(rec);
+      }
+      state.myProposals.push(...sent);
+      envDraft = [];
+      $('#envPropName').value = '';
+      toast('Enveloppe envoyée ✉️ L\'administratrice va la regarder. Réponse dans ta boîte aux lettres 📬');
+    } catch (err) {
+      console.warn('Envoi de l\'enveloppe impossible', err);
+      for (const r of sent) db.deleteImage(r.id).catch(() => {});
+      toast('Ton enveloppe n\'a pas pu être envoyée. Vérifie ta connexion et réessaie.');
+    }
+    envSending = false;
+    $('#envPropSend').textContent = 'Envoyer mon enveloppe';
+    renderCreations();
+  });
+  // Regroupe les dessins d'enveloppes proposées : [{ id, name, owner, ownerName, created, items, status }]
+  function envPropGroups(list) {
+    const m = new Map();
+    for (const p of list || []) {
+      if (!p.envProp) continue;
+      if (!m.has(p.envProp)) m.set(p.envProp, { id: p.envProp, name: p.envPropName || 'Enveloppe', owner: p.owner, ownerName: p.ownerName, created: p.created || 0, items: [] });
+      const gr = m.get(p.envProp);
+      gr.items.push(p);
+      gr.created = Math.min(gr.created || p.created || 0, p.created || 0);
+    }
+    for (const gr of m.values()) {
+      gr.items.sort((a, b) => (a.envPropIdx || 0) - (b.envPropIdx || 0));
+      gr.status = gr.items.some((p) => p.status === 'pending') ? 'pending' : gr.items.some((p) => p.status === 'accepted') ? 'accepted' : 'refused';
+      gr.reward = gr.items.reduce((s, p) => s + (p.reward || 0), 0);
+      gr.envId = (gr.items.find((p) => p.envPropEnv) || {}).envPropEnv || '';
+    }
+    return [...m.values()].sort((a, b) => b.created - a.created);
+  }
+  function renderEnvProp() {
+    renderEnvDraft();
+    const box = $('#envPropMine');
+    box.innerHTML = '';
+    const groups = envPropGroups(state.myProposals);
+    $('#envPropEmpty').hidden = groups.length > 0;
+    for (const gr of groups) {
+      const card = document.createElement('div');
+      card.className = 'envp-card';
+      card.dataset.status = gr.status;
+      card.innerHTML = '<h3></h3><p class="muted envp-st"></p><div class="envp-thumbs"></div><div class="envp-actions"></div>';
+      card.querySelector('h3').textContent = `✉️ ${gr.name}`;
+      const kept = gr.items.filter((p) => p.status === 'accepted').length;
+      card.querySelector('.envp-st').textContent = `${plural(gr.items.length, 'dessin')} · ${ENV_STATUS[gr.status]}`
+        + (gr.status === 'accepted' ? `${kept < gr.items.length ? ` (${kept} gardé${kept > 1 ? 's' : ''})` : ''}${gr.reward ? ` · +${gr.reward} 🪙` : ''}` : '');
+      const th = card.querySelector('.envp-thumbs');
+      for (const p of gr.items) { const im = document.createElement('img'); im.alt = p.name; im.title = p.name; im.src = p.data; th.appendChild(im); }
+      if (gr.status === 'pending') {
+        const del = document.createElement('button');
+        del.className = 'btn btn-ghost';
+        del.textContent = 'Retirer';
+        del.addEventListener('click', async () => {
+          if (!(await askConfirm(`Retirer ton enveloppe « ${gr.name} » ?`, 'Retirer'))) return;
+          const ids = new Set(gr.items.map((p) => p.id));
+          state.myProposals = state.myProposals.filter((x) => !ids.has(x.id));
+          for (const p of gr.items) db.deleteImage(p.id).catch(() => toast('L\'enveloppe n\'a pas pu être retirée.'));
+          renderCreations();
+        });
+        card.querySelector('.envp-actions').appendChild(del);
+      }
+      box.appendChild(card);
+    }
+  }
+
   function renderCreations() {
     renderPoints();
     renderDraft();
     renderFixList();
+    renderEnvProp();
     if (featureOn('retouche') && !fixTaken) loadFixTaken();
     const list = $('#propList');
     list.innerHTML = '';
-    const mine = state.myProposals.filter((p) => !p.fixOf || !featureOn('retouche')).sort((a, b) => (b.created || 0) - (a.created || 0));
+    const mine = state.myProposals.filter((p) => !p.envProp && (!p.fixOf || !featureOn('retouche'))).sort((a, b) => (b.created || 0) - (a.created || 0));
     $('#propEmpty').hidden = mine.length > 0;
     for (const p of mine) list.appendChild(propCard(p));
   }
@@ -11589,7 +11722,7 @@
       return;
     }
     try { state.reports = await db.listReports(); } catch (e) { /* signalements indisponibles */ }
-    const n = state.proposals.filter((p) => p.status === 'pending').length;
+    const n = pendingSlots(state.proposals);
     const nr = (state.reports || []).length;
     $('#homeCoffreSub').textContent = (n ? `${plural(n, 'proposition')} à regarder` : 'Rien à valider') + (nr ? ` · 🚩 ${plural(nr, 'signalement')}` : '');
     const cdot = $('#homeCoffre .new-dot');
@@ -11606,6 +11739,7 @@
   }
   // Onglet d'une proposition : une acceptée dont le sticker n'est plus dans une enveloppe est archivée.
   function coffreStatus(p) {
+    if (p.envProp) return 'envprop'; // dessin d'une enveloppe proposée : se décide dans l'onglet « Enveloppes »
     if (p.fixOf) return 'fix'; // retouche d'un objet : se décide dans l'onglet « À modifier »
     if (p.status !== 'accepted') return p.status;
     const rec = catalogOf(p);
@@ -11642,6 +11776,8 @@
     showScreen('coffre');
     $('#coffreList').innerHTML = '<p class="muted">Chargement…</p>';
     await refreshCoffreCount();
+    // Rien à valider en stickers mais une enveloppe proposée : on ouvre directement l'onglet des enveloppes.
+    if (coffreFilter === 'pending' && !state.proposals.some((p) => coffreStatus(p) === 'pending') && envPropGroups(state.proposals).some((gr) => gr.status === 'pending')) coffreFilter = 'envprops';
     renderCoffre();
   }
   $('#homeCoffre').addEventListener('click', openCoffre);
@@ -11878,7 +12014,7 @@
   function renderCoffre() {
     renderCoffreBody();
     const list = $('#coffreList');
-    list.classList.add('coffre-grid');
+    list.classList.toggle('coffre-grid', coffreFilter !== 'envprops');
     const cards = [...list.querySelectorAll('.coffre-card')];
     // Joueurs présents dans cet onglet, pour le menu.
     const sel = $('#coffreAuthor');
@@ -11920,7 +12056,8 @@
   function renderCoffreBody() {
     if (document.activeElement !== coffreRewardInput) coffreRewardInput.value = proposalReward();
     document.querySelectorAll('.coffre-tab[data-filter]').forEach((tab) => {
-      const n = tab.dataset.filter === 'tofix' ? toFixList().length : tab.dataset.filter === 'reports' ? (state.reports || []).length : state.proposals.filter((p) => coffreStatus(p) === tab.dataset.filter).length;
+      const n = tab.dataset.filter === 'tofix' ? toFixList().length : tab.dataset.filter === 'reports' ? (state.reports || []).length
+        : tab.dataset.filter === 'envprops' ? envPropGroups(state.proposals).filter((gr) => gr.status === 'pending').length : state.proposals.filter((p) => coffreStatus(p) === tab.dataset.filter).length;
       tab.classList.toggle('active', tab.dataset.filter === coffreFilter);
       tab.querySelector('span').textContent = n;
     });
@@ -11930,6 +12067,7 @@
     $('#coffreFixTabs').hidden = coffreFilter !== 'tofix';
     if (coffreFilter === 'tofix') { $('#coffreAcceptAll').hidden = true; renderToFix(); return; }
     if (coffreFilter === 'reports') { $('#coffreAcceptAll').hidden = true; renderReports(); return; }
+    if (coffreFilter === 'envprops') { $('#coffreAcceptAll').hidden = true; renderEnvPropsAdmin(); return; }
     const items = state.proposals
       .filter((p) => coffreStatus(p) === coffreFilter)
       .sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -12081,7 +12219,7 @@
   let acceptingAll = false;
   async function acceptAllProposals() {
     if (acceptingAll) return;
-    const list = state.proposals.filter((p) => p.status === 'pending' && !p.fixOf);
+    const list = state.proposals.filter((p) => p.status === 'pending' && !p.fixOf && !p.envProp);
     if (!list.length) return;
     const give = setting('proposalGiveSticker');
     const reward = coffreReward();
@@ -12141,6 +12279,120 @@
       console.warn('Refus impossible', e);
       toast('Le refus n\'a pas pu être enregistré. Vérifie ta connexion.');
     }
+    renderCoffre();
+  }
+
+  // ---- Enveloppes proposées par les joueuses : on garde (ou pas) chaque dessin, on corrige les noms, puis on valide :
+  // une enveloppe brouillon est créée dans l'atelier avec les stickers gardés.
+  function renderEnvPropsAdmin() {
+    const list = $('#coffreList');
+    const groups = envPropGroups(state.proposals).sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || b.created - a.created);
+    $('#coffreEmpty').hidden = groups.length > 0;
+    $('#coffreEmpty').textContent = 'Aucune enveloppe proposée pour l\'instant.';
+    for (const gr of groups) {
+      const card = document.createElement('article');
+      card.className = 'coffre-card envp-card';
+      card.dataset.author = gr.ownerName || gr.owner || '';
+      card.innerHTML = '<h3></h3><p class="muted coffre-meta"></p><div class="envp-grid"></div><div class="envp-actions coffre-actions"></div>';
+      const pending = gr.status === 'pending';
+      card.querySelector('h3').textContent = `✉️ ${gr.name}`;
+      card.querySelector('.coffre-meta').textContent = `par ${gr.ownerName || gr.owner} · ${gr.created ? dateFmt.format(gr.created) : ''} · ${plural(gr.items.length, 'dessin')}`
+        + (pending ? '' : ` · ${ENV_STATUS[gr.status]}${gr.reward ? ` · ${gr.reward} 🪙 offertes` : ''}`);
+      const grid = card.querySelector('.envp-grid');
+      const keep = new Map(); // id → { on, name }
+      for (const p of gr.items) {
+        const cell = document.createElement('div');
+        cell.className = 'envp-cell' + (!pending && p.status !== 'accepted' ? ' off' : '');
+        cell.innerHTML = `<div class="env-item-img"><img alt=""></div>${pending
+          ? '<input class="field" type="text" maxlength="30" aria-label="Nom du sticker"><label class="envp-keep"><input type="checkbox" checked> Garder</label>'
+          : '<span class="prop-name"></span>'}`;
+        cell.querySelector('img').src = p.data;
+        if (pending) {
+          const st = { on: true, name: p.name };
+          keep.set(p.id, st);
+          const inp = cell.querySelector('input[type=text]');
+          inp.value = p.name;
+          inp.addEventListener('input', () => { st.name = inp.value; });
+          cell.querySelector('input[type=checkbox]').addEventListener('change', (e) => { st.on = e.target.checked; cell.classList.toggle('off', !st.on); });
+        } else cell.querySelector('.prop-name').textContent = p.name;
+        grid.appendChild(cell);
+      }
+      const act = card.querySelector('.envp-actions');
+      const button = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', () => fn(b)); act.appendChild(b); return b; };
+      if (pending) {
+        button(`✓ Valider (${setting('envProposalReward')} 🪙)`, 'btn-primary', (b) => acceptEnvProp(gr, keep, b));
+        button('✕ Refuser', '', () => refuseEnvProp(gr));
+      } else {
+        const env = gr.envId && state.envelopes.find((e) => e.id === gr.envId);
+        if (env) button(`📝 Ouvrir « ${env.name} » dans l'atelier`, '', () => { openAtelier(); atelierOpen = env.id; renderAtelier(); });
+        button('Supprimer', 'btn-ghost', async () => {
+          if (!(await askConfirm(`Supprimer la proposition « ${gr.name} » du coffre ?${env ? ' L\'enveloppe et ses stickers restent dans l\'atelier.' : ''}`, 'Supprimer'))) return;
+          const ids = new Set(gr.items.map((p) => p.id));
+          state.proposals = state.proposals.filter((x) => !ids.has(x.id));
+          for (const p of gr.items) db.deleteImage(p.id).catch(() => toast('La proposition n\'a pas pu être supprimée.'));
+          renderCoffre();
+        });
+      }
+      list.appendChild(card);
+    }
+  }
+  async function acceptEnvProp(gr, keep, btn) {
+    const kept = gr.items.filter((p) => keep.get(p.id) && keep.get(p.id).on);
+    if (!kept.length) { toast('Garde au moins un dessin, ou refuse l\'enveloppe.'); return; }
+    if (kept.some((p) => !keep.get(p.id).name.trim())) { toast('Donne un nom à chaque dessin gardé.'); return; }
+    const reward = setting('envProposalReward');
+    const give = setting('proposalGiveSticker');
+    if (!(await askConfirm(`Créer l'enveloppe « ${gr.name} » en brouillon avec ${plural(kept.length, 'sticker')}${kept.length < gr.items.length ? ` (${gr.items.length - kept.length} non gardé${gr.items.length - kept.length > 1 ? 's' : ''})` : ''} ? ${gr.ownerName || gr.owner} recevra ${reward} 🪙${give ? ' et ses stickers' : ''}.`, 'Valider'))) return;
+    btn.disabled = true;
+    const env = {
+      id: uid(), name: gr.name, price: setting('defaultEnvPrice'),
+      color: ENVELOPE_COLORS[state.envelopes.length % ENVELOPE_COLORS.length],
+      created: Date.now(), draft: true, author: gr.ownerName || gr.owner, fromPlayer: gr.owner,
+    };
+    if (state.envelopes.some((e) => Number.isFinite(e.order))) env.order = state.envelopes.length;
+    const recs = [];
+    try {
+      await db.putEnvelope(env);
+      state.envelopes.push(env);
+      for (const p of kept) {
+        const name = keep.get(p.id).name.trim();
+        const rec = { id: uid(), catalog: true, envelope: env.id, rarity: 'common', name, data: p.data, w: p.w, h: p.h, created: Date.now(), author: gr.ownerName || gr.owner, fromProposal: p.id };
+        await db.putImage(rec);
+        addImageToLibrary(rec);
+        recs.push(rec);
+        const r = p === kept[0] ? reward : 0;
+        await db.updateImage(p.id, { status: 'accepted', name, envPropEnv: env.id, reward: r });
+        Object.assign(p, { status: 'accepted', name, envPropEnv: env.id, reward: r });
+      }
+      for (const p of gr.items.filter((x) => !kept.includes(x))) {
+        await db.updateImage(p.id, { status: 'refused' });
+        p.status = 'refused';
+      }
+      await sendMail(gr.owner, 'Enveloppe acceptée 🎉',
+        `Ton enveloppe « ${gr.name} » a été acceptée${kept.length < gr.items.length ? ` avec ${kept.length} de tes dessins` : ''} ! Elle arrivera bientôt dans la boutique. ${reward ? `Voici ${reward} 🪙${give ? ' et tes stickers' : ''} pour te remercier.` : (give ? 'Voici tes stickers pour te remercier.' : 'Merci beaucoup !')}`,
+        reward, give ? recs.map((r) => r.id) : null);
+      toast(`✉️ « ${gr.name} » est dans l'atelier en brouillon 📝 ${gr.ownerName || gr.owner} a reçu un message.`);
+    } catch (e) {
+      console.warn('Validation de l\'enveloppe impossible', e);
+      toast('La validation n\'a pas pu être terminée. Vérifie ta connexion et réessaie.');
+      btn.disabled = false;
+    }
+    refreshCoffreCount();
+    renderCoffre();
+  }
+  async function refuseEnvProp(gr) {
+    const answer = await askText(`Refuser l'enveloppe « ${gr.name} » de ${gr.ownerName || gr.owner}. Message pour la joueuse :`, 'Refuser',
+      'Merci pour ton enveloppe ! Elle n\'a pas été retenue cette fois, n\'hésite pas à en proposer d\'autres.');
+    if (answer === null) return;
+    try {
+      for (const p of gr.items) { await db.updateImage(p.id, { status: 'refused' }); p.status = 'refused'; }
+      await sendMail(gr.owner, 'Enveloppe non retenue', `« ${gr.name} » : ${answer}`);
+      toast(`« ${gr.name} » refusée. ${gr.ownerName || gr.owner} a reçu un message.`);
+    } catch (e) {
+      console.warn('Refus impossible', e);
+      toast('Le refus n\'a pas pu être enregistré. Vérifie ta connexion.');
+    }
+    refreshCoffreCount();
     renderCoffre();
   }
 

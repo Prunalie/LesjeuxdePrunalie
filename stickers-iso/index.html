@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612221100">
+  <link rel="stylesheet" href="style.css?v=202612221930">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -174,7 +174,7 @@
           </button>
           <button id="homeCreations" class="card home-card small">
             <span class="tile-icon" style="background:#F1E7F8"><svg class="mn-only mn-ico" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4 C17 4 9 10 8 22 L11 24 C22 22 27 14 27 4Z" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 22 L4 28 M12 20 L20 11" fill="none" stroke="#1B0F14" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><svg class="mn-off" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 L7 19 L21 5 L27 11 L13 25 Z" fill="#FF9B6B" stroke="#5A3E3A" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 27 L7 19 L13 25 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 8 L24 14" stroke="#5A3E3A" stroke-width="2.2"/></svg></span>
-            <span class="small-text"><span class="card-title">Proposer un sticker</span><span id="homeCreationsSub" class="card-sub"></span></span>
+            <span class="small-text"><span class="card-title">Proposer stickers et enveloppes</span><span id="homeCreationsSub" class="card-sub"></span></span>
           </button>
         </section>
 
@@ -577,13 +577,14 @@
     <header class="topbar">
       <div class="room-title">
         <button id="creationsBack" class="btn btn-ghost" title="Menu principal">←<span class="label-long">&nbsp;Menu</span></button>
-        <h1>Proposer un sticker</h1>
+        <h1>Proposer</h1>
       </div>
       <div class="topbar-actions"><span class="points-pill"></span></div>
     </header>
     <div class="rooms-body">
-      <div id="creaTabs" class="crea-tabs" role="tablist" aria-label="Propositions" hidden>
-        <button type="button" class="crea-tab active" role="tab" aria-selected="true" data-tab="prop">🖼️ Mes propositions <span id="creaPropN"></span></button>
+      <div id="creaTabs" class="crea-tabs" role="tablist" aria-label="Propositions">
+        <button type="button" class="crea-tab active" role="tab" aria-selected="true" data-tab="prop">🖼️ Un sticker <span id="creaPropN"></span></button>
+        <button type="button" class="crea-tab" role="tab" aria-selected="false" data-tab="env">✉️ Une enveloppe <span id="creaEnvN"></span></button>
         <button type="button" class="crea-tab" role="tab" aria-selected="false" data-tab="fix">🛠️ Objets à retoucher <span id="creaFixN"></span></button>
       </div>
       <div id="creaProp">
@@ -611,6 +612,21 @@
       <p id="propEmpty" class="empty">Tu n'as encore rien proposé.</p>
       <div id="propList" class="prop-list"></div>
       </div>
+      <section id="envPropSection" class="envp-section" hidden>
+        <form id="envPropForm" class="prop-form envp-form" novalidate>
+          <p class="muted">Crée ta propre enveloppe : donne-lui un nom et ajoute jusqu'à 12 de tes dessins. L'administratrice la regarde : si elle est acceptée, tu gagnes des pièces 🪙 et elle pourra arriver dans la boutique. La réponse arrive dans ta boîte aux lettres 📬.</p>
+          <label for="envPropName" class="field-label">Nom de l'enveloppe</label>
+          <input id="envPropName" class="field" type="text" maxlength="30" placeholder="Ex. Pique-nique au jardin">
+          <p class="field-label envp-label">Tes dessins <span id="envPropCount" class="muted"></span></p>
+          <div id="envPropGrid" class="envp-grid"></div>
+          <label id="envPropPick" class="btn envp-pick">🖼️ Ajouter des dessins<input id="envPropFile" type="file" accept="image/*" multiple hidden></label>
+          <p class="muted envp-tip">PNG à fond transparent conseillé. Tu peux en choisir plusieurs d'un coup.</p>
+          <button id="envPropSend" class="btn btn-primary btn-big" type="submit" disabled>Envoyer mon enveloppe</button>
+        </form>
+        <h2 class="section-title">Mes enveloppes proposées</h2>
+        <p id="envPropEmpty" class="empty">Tu n'as encore proposé aucune enveloppe.</p>
+        <div id="envPropMine" class="envp-mine"></div>
+      </section>
       <section id="fixSection" class="fix-section" hidden>
         <h2 class="section-title">🛠️ Objets à retoucher</h2>
         <p class="muted">Ces objets ont besoin d'un coup de pinceau (découpe, couleurs…). Télécharge le dessin, corrige-le, puis envoie ta version : l'administratrice choisira entre l'ancienne et la tienne. Dès que tu envoies ta version, l'objet disparaît de la liste des autres joueuses.</p>
@@ -1089,6 +1105,7 @@
       </div>
       <div class="coffre-tabs" role="tablist">
         <button class="coffre-tab" data-filter="pending">À valider <span></span></button>
+        <button class="coffre-tab" data-filter="envprops">✉️ Enveloppes <span></span></button>
         <button class="coffre-tab" data-filter="unfiled">À ranger <span></span></button>
         <button class="coffre-tab" data-filter="accepted">Dans une enveloppe <span></span></button>
         <button class="coffre-tab" data-filter="refused">Refusées <span></span></button>
@@ -1694,7 +1711,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612221100"></script>
-  <script src="game.js?v=202612221100"></script>
+  <script src="firebase-config.js?v=202612221930"></script>
+  <script src="game.js?v=202612221930"></script>
 </body>
 </html>
