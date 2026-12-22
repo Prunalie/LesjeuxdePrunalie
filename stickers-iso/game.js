@@ -144,7 +144,7 @@
     { hidden: true, group: 'Calendrier de l\'Avent', key: 'adventDefault', label: 'Cadeau par défaut', unit: '🪙', def: () => 150, max: 100000, step: 10 },
     { group: 'Salle des potions (essai)', key: 'potionPoisonPrice', label: 'Prix de rachat d\'une potion empoisonnée', unit: '🪙', def: () => 10, max: 100000, step: 5 },
     { group: 'Salle des potions (essai)', key: 'potionCristaux', label: 'Éclats de cristal en plus quand on verse les 7 potions', unit: '🔮', def: () => 3, max: 1000, step: 1 },
-    { group: 'Grimoire des sortilèges (essai)', key: 'cristalCarnet', label: 'Éclats pour un Carnet du jour complet', unit: '🔮', def: () => 1, max: 1000, step: 1 },
+    { group: 'Grimoire des sortilèges (essai)', key: 'cristalCarnet', label: 'Éclats pour une potion du jour complète', unit: '🔮', def: () => 1, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalContest', label: 'Éclats pour une participation au concours', unit: '🔮', def: () => 1, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalPodium', label: 'Éclats en plus pour un podium (1re, 2e ou 3e place)', unit: '🔮', def: () => 2, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalMilestoneEvery', label: 'Bonus d\'éclats : tous les … concours auxquels on participe', unit: 'participations', def: () => 10, min: 1, max: 1000, step: 1 },
