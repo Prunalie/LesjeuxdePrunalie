@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612220900">
+  <link rel="stylesheet" href="style.css?v=202612221000">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -335,6 +335,7 @@
           <button id="btnImmersive" hidden title="Vue immersive : la pièce en plein écran">👁️<span class="label-long">&nbsp;Immersion</span></button>
           <button id="btnLight" title="Lumière" aria-controls="ambientBar" aria-expanded="false" hidden>💡<span class="label-long">&nbsp;Lumière</span></button>
           <button id="btnShape" title="Aménager : jardin, taille, étages">🏗️<span class="label-long">&nbsp;Aménager</span></button>
+          <button id="btnGrimoire" class="tool-grimoire" type="button" hidden title="Grimoire des sortilèges">📖<span class="label-long">&nbsp;Grimoire</span></button>
           <button id="btnHouse" class="tool-house" type="button" hidden title="Voir ma maison">🏠<span class="label-long">&nbsp;Maison</span></button>
           <button id="btnExport2" class="tool-export" title="Exporter la pièce en image">📷<span class="label-long">&nbsp;Exporter</span></button>
           <button id="btnContestDraft" class="tool-draft" hidden title="Enregistrer en brouillon et revenir plus tard">💾<span class="label-long">&nbsp;Brouillon</span></button>
@@ -1003,6 +1004,10 @@
     </header>
     <div class="rooms-body grimoire-body">
       <p id="grimoireCount" class="gr-count"></p>
+      <div id="grimoireTabs" class="crea-tabs gr-tabs" role="tablist" aria-label="Sortilèges">
+        <button type="button" class="crea-tab active" role="tab" aria-selected="true" data-tab="pieces">🏠 Mes pièces</button>
+        <button type="button" class="crea-tab" role="tab" aria-selected="false" data-tab="maison">🏰 Ma grande maison</button>
+      </div>
       <div id="grimoireList" class="gr-list"></div>
       <div class="gr-help">
         <h2>Comment gagner des éclats de cristal ?</h2>
@@ -1689,7 +1694,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612220900"></script>
-  <script src="game.js?v=202612220900"></script>
+  <script src="firebase-config.js?v=202612221000"></script>
+  <script src="game.js?v=202612221000"></script>
 </body>
 </html>

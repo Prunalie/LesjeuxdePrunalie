@@ -12343,6 +12343,7 @@
   function renderHouseNav() {
     const r = currentRoom();
     $('#btnHouse').hidden = !(houseOn() && r && !r.contestDay);
+    $('#btnGrimoire').hidden = !grimoireOn() || inMaisonRoom();
   }
 
   // Le plan de la maison : toutes les pièces dans la vue isométrique, la pièce choisie allumée.
@@ -14147,12 +14148,23 @@
     { k: 'floor', icon: '🏰', name: 'Sortilège de l\'étage', desc: () => 'Ajoute un 1er étage à ton manoir, et l\'escalier pour y monter.' },
   ];
   let grimoireFrom = 'home';
-  function openGrimoire(from = 'home') {
+  let grimoireTab = 'pieces'; // onglet : sortilèges des pièces ou de Ma grande maison
+  // Depuis la grande maison : l'onglet de la maison ; depuis une pièce (ou une option à débloquer) : celui des pièces.
+  function openGrimoire(from = 'home', tab = null) {
     if (!grimoireOn()) return;
     grimoireFrom = from;
+    grimoireTab = tab || (from === 'maison' ? 'maison' : from === 'home' ? grimoireTab : 'pieces');
     showScreen('grimoire');
+    window.scrollTo(0, 0);
     renderGrimoire();
   }
+  document.querySelectorAll('#grimoireTabs .crea-tab').forEach((b) => b.addEventListener('click', () => { grimoireTab = b.dataset.tab; renderGrimoire(); }));
+  $('#btnGrimoire').addEventListener('click', async () => {
+    if (!state.roomId) return;
+    select(null);
+    await saveRoom();
+    openGrimoire(`room:${state.roomId}`, 'pieces');
+  });
   function renderGrimoire() {
     const n = state.profile.cristaux || 0;
     $('#grimoireCount').innerHTML = `${CRISTAL_SVG(26)}<strong>${n}</strong> éclat${n > 1 ? 's' : ''} de cristal`;
@@ -14160,15 +14172,13 @@
     box.innerHTML = '';
     const m = maisonRoom() ? getMaison() : null;
     const spellDone = (sp) => (sp.unlock ? !!(state.profile.unlocks && state.profile.unlocks[sp.k]) : !sp.repeat && !!sorts()[sp.k]);
+    document.querySelectorAll('#grimoireTabs .crea-tab').forEach((b) => { const on = b.dataset.tab === grimoireTab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
     let lastGroup = null;
     for (const sp of SPELLS) {
       const group = sp.group || 'maison';
+      if (group !== grimoireTab) continue;
       if (group !== lastGroup) {
         lastGroup = group;
-        const h = document.createElement('h2');
-        h.className = 'gr-group';
-        h.textContent = group === 'pieces' ? '🏠 Pour tes pièces' : '🏰 Pour Ma grande maison';
-        box.appendChild(h);
         if (group === 'maison' && maisonPending()) {
           const p = document.createElement('p');
           p.className = 'muted gr-group-note';
