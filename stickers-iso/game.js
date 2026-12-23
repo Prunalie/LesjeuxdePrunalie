@@ -145,6 +145,7 @@
     { hidden: true, group: 'Calendrier de l\'Avent', key: 'adventDefault', label: 'Cadeau par défaut', unit: '🪙', def: () => 150, max: 100000, step: 10 },
     { group: 'Salle des potions (essai)', key: 'potionPoisonPrice', label: 'Prix de rachat d\'une potion empoisonnée', unit: '🪙', def: () => 10, max: 100000, step: 5 },
     { group: 'Salle des potions (essai)', key: 'potionCristaux', label: 'Éclats de cristal en plus quand on verse les 7 potions', unit: '🔮', def: () => 3, max: 1000, step: 1 },
+    { group: 'Grimoire des sortilèges (essai)', key: 'cristalMaisonGift', label: 'Éclats offerts à chaque joueuse à l\'ouverture de Ma grande maison', unit: '🔮', def: () => 4, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalCarnet', label: 'Éclats pour une potion du jour complète', unit: '🔮', def: () => 1, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalContest', label: 'Éclats pour une participation au concours', unit: '🔮', def: () => 1, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'cristalPodium', label: 'Éclats en plus pour un podium (1re, 2e ou 3e place)', unit: '🔮', def: () => 2, max: 1000, step: 1 },
@@ -6719,7 +6720,20 @@
     countdownTimer = setInterval(() => { if (!screens.home.hidden) renderCountdown(); }, 1000);
   }
 
+  // Ouverture de Ma grande maison : des éclats de cristal offerts une fois à chaque joueuse.
+  function maisonWelcomeGift() {
+    const p = state.profile, day = featureDay('maison');
+    if (!p || !day || day > today() || p.maisonGift) return;
+    const n = setting('cristalMaisonGift');
+    p.maisonGift = today();
+    addCristaux(n);
+    saveProfile();
+    if (n) setTimeout(() => toast(`🏰 Ma grande maison est ouverte ! Voici ${n} éclat${n > 1 ? 's' : ''} de cristal 🔮 pour ton premier sortilège.`), 1500);
+  }
   function goHome() {
+    setNews();
+    renderNewsBadge();
+    maisonWelcomeGift();
     markPlayedBefore20();
     startCountdown();
     renderPoints();
@@ -7852,9 +7866,38 @@
     },
   ];
   state.news = [...BUILTIN_NEWS];
+  // Jour où une nouveauté du calendrier sort pour les joueuses ('AAAA-MM-JJ'), ou ''.
+  function featureDay(key) {
+    const gifts = (state.settings && state.settings.adventGifts) || {};
+    const g = Object.values(gifts).find((x) => x && x.type === 'feature' && x.id === key && x.on);
+    return g ? g.on : '';
+  }
+  // Annonces liées à une nouveauté du calendrier : elles paraissent le jour de sa sortie, à minuit.
+  function featureNews() {
+    const out = [];
+    const md = featureDay('maison');
+    if (md) {
+      const [y, m, d] = md.split('-').map(Number);
+      const n = setting('cristalMaisonGift');
+      out.push({
+        id: `n-feature-maison-${md}`, date: new Date(y, m - 1, d, 0, 0, 0).getTime(), title: 'Ma grande maison est ouverte ! 🏰',
+        items: [
+          'Touche la boule à neige de l\'accueil pour entrer dans ta grande maison : une maison rien qu\'à toi, à construire carreau par carreau et à décorer avec tes objets.',
+          'En haut, choisis 🧱 Construction pour poser des carreaux et des murs, puis 🛋️ Décoration pour installer tes objets.',
+          'Le grimoire des sortilèges 📖 ouvre aussi : fais grandir ta maison 🌱, débloque la peinture 🎨, les fondations 🪨 et le 1er étage 🏰.',
+          'Les sortilèges se lancent avec des éclats de cristal 🔮 : tu en gagnes en complétant ta potion du jour 🧪, en participant au concours 🏆 et en montant sur le podium 🥇.',
+          ...(n ? [`Cadeau de bienvenue : ${n} éclat${n > 1 ? 's' : ''} de cristal 🔮 pour lancer ton premier sortilège !`] : []),
+          'Les options de tes pièces (jardin, taille sur mesure, décor, étages) se débloquent maintenant dans le grimoire, onglet « Mes pièces ». Celles que tu as déjà restent à toi ✨',
+        ],
+      });
+    }
+    return out;
+  }
+  let newsFromDb = [];
   function setNews(fromDb) {
+    if (fromDb) newsFromDb = fromDb;
     // Une annonce programmée (date à venir) n'est visible que de l'administratrice, pour la relire avant.
-    state.news = [...BUILTIN_NEWS, ...(fromDb || [])].filter((n) => adminView() || !n.date || n.date <= Date.now())
+    state.news = [...BUILTIN_NEWS, ...featureNews(), ...newsFromDb].filter((n) => adminView() || !n.date || n.date <= Date.now())
       .sort((a, b) => (b.date || 0) - (a.date || 0));
   }
   const unseenNews = () => {
