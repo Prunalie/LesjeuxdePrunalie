@@ -13615,7 +13615,7 @@
   // de la date du tiroir (gift.on = 'AAAA-MM-JJ'). L'administratrice (et la vue « joueuse + nouveautés ») les voit avant.
   // Chacune a sa date : le nouvel affichage peut sortir avant les potions (la salle des potions y est alors sous un ruban
   // « À venir », et la chouette apporte les pièces du jour habituelles).
-  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure', retouche: 'Les objets à retoucher', recherche: 'La recherche d\'objets' };
+  const ADVENT_FEATURES = { potions: 'La salle des potions', lib: 'Le nouvel affichage', papier: 'Le papier peint sur mesure', retouche: 'Les objets à retoucher', recherche: 'La recherche d\'objets', maison: 'Ma grande maison' };
   // Jour simulé par l'administratrice (Menu admin > Voir le jeu, ou réglages du calendrier) : 'AAAA-12-JJ', ou ''.
   function adventSimDate() {
     if (!state.isAdmin) return '';
@@ -13884,7 +13884,8 @@
   // Chaque étage est un ensemble de carreaux. Les murs ne sont que sur le contour du fond ; un mur qui cacherait
   // du sol devient un muret. L'étage est à côté du rez-de-chaussée (jamais au-dessus), au niveau du haut des murs. Une plate-forme surélève le rez-de-chaussée ; des marches descendent dehors.
   // ---------------------------------------------------------------------------
-  const maisonOn = () => trialView();
+  // Ouverte aux joueuses le jour choisi dans le calendrier de l'Avent (nouveauté « Ma grande maison »), avec le grimoire.
+  const maisonOn = () => trialView() || featureOn('maison');
   const MS_STEP_Z = 0.2; // hauteur d'une marche (en carreaux)
   const MS_GRID = 12; // taille de la grille où l'on peut construire
   const MS_COLORS = { wallLeft: '#eaa9a0', wallRight: '#eaa9a0', floor: '#c08d5d', base: '#5a3a1b', ground: '#89bd65', sky: '#cfe6ee' };
@@ -14433,7 +14434,7 @@
   // ---------------------------------------------------------------------------
   // Le grimoire (et les éclats) n'est pas encore ouvert : un ruban « À venir » le ferme sur l'accueil.
   // L'administratrice, en vue admin, peut encore l'ouvrir pour le préparer.
-  function grimoireOn() { return adminView(); }
+  function grimoireOn() { return adminView() || featureOn('maison'); }
   let cristauxPending = 0;
   function addCristaux(n) {
     n = Math.max(0, Math.round(Number(n) || 0));
@@ -14449,7 +14450,7 @@
   const msTilesCap = () => (adminView() ? Infinity : 25 + setting('spellGrowTiles') * (sorts().grow || 0));
   const spellCost = (k) => (k === 'grow' ? setting('spellGrowBase') + setting('spellGrowStep') * (sorts().grow || 0) : setting({ paint: 'spellPaint', found: 'spellFound', floor: 'spellFloor', size: 'spellUnlockSize', garden: 'spellUnlockGarden', levels: 'spellUnlockLevels', decor: 'spellUnlockDecor' }[k]));
   // Tant que Ma grande maison n'est pas ouverte (réglage « à venir »), ses sortilèges restent sous cadenas.
-  const maisonPending = () => !!setting('libRibbon');
+  const maisonPending = () => !!setting('libRibbon') && !featureOn('maison');
   // Options des pièces : avant, elles se débloquaient avec des étoiles ; maintenant ce sont des sortilèges.
   // Une joueuse qui les a déjà débloquées les voit « déjà accomplis » (même drapeau : profile.unlocks).
   const SPELLS = [
@@ -14839,7 +14840,7 @@
     fitHomeLib();
     requestAnimationFrame(fitHomeLib);
     // Ruban « À venir » sur la boule à neige : affiché ou non selon le réglage (à mettre à 0 quand la maison sort).
-    $('#libRuban').hidden = !setting('libRibbon');
+    $('#libRuban').hidden = !maisonPending();
     $('#libPotRuban').hidden = potionsOn();
     $('#libPotions').setAttribute('aria-label', potionsOn() ? 'Salle des potions' : 'Salle des potions : à venir');
     if (!potionsOn()) showFee($('#libPotions'), false);
@@ -15566,13 +15567,14 @@
       : `Tu as ouvert ce tiroir le ${opened && opened.length === 10 ? dayShort(opened) : 'jour même'}.`;
     $('#evMedalImg').innerHTML = `<img src="${escXml(gi.url)}" alt="">`;
     if (g.type === 'feature') $('#evGiftText').textContent = g.id === 'lib' ? (potionsOn() ? 'Ton manoir fait peau neuve : une bibliothèque magique, la chouette du matin et la salle des potions t\'attendent !' : 'Ton manoir fait peau neuve : une bibliothèque magique t\'attend, et chaque matin la chouette t\'apporte tes pièces. La salle des potions ouvre bientôt !')
+      : g.id === 'maison' ? 'Ma grande maison est ouverte : construis ta maison carreau par carreau, puis fais-la grandir avec le grimoire des sortilèges et tes éclats de cristal 🔮 (gagnés avec ta potion du jour et le concours) !'
       : g.id === 'recherche' ? 'Une barre de recherche pour retrouver tes objets en un clin d\'œil : dans tes pièces (Mes stickers) et dans la boutique, quand tu choisis un objet avec une étoile !'
       : g.id === 'retouche' ? 'Dans « Proposer un sticker », aide à retoucher les objets qui en ont besoin : télécharge le dessin, corrige-le et renvoie ta version !'
       : g.id === 'papier' ? 'Rayures ou pois : choisis la couleur du fond et celle du motif pour un papier peint rien qu\'à toi ! (dans ta pièce, touche le carré du papier peint)'
       : 'La salle des potions est ouverte : fais tes actions du jour pour remplir ta potion !';
     const go = $('#evGiftGo');
     go.hidden = g.type !== 'feature';
-    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); if (g.id === 'papier') setTimeout(() => { const t = $('#homeRooms'); if (t) t.click(); }, 300); if (g.id === 'retouche') setTimeout(() => openCreations(), 300); };
+    go.onclick = () => { closeGift(); goHome(); if (g.id === 'potions' && !libOn()) setTimeout(() => openCarnet(), 300); if (g.id === 'papier') setTimeout(() => { const t = $('#homeRooms'); if (t) t.click(); }, 300); if (g.id === 'retouche') setTimeout(() => openCreations(), 300); if (g.id === 'maison') setTimeout(() => openMaison(), 300); };
     const pack = $('#evPackage');
     pack.innerHTML = animate ? strip(drawerSvg.paquet) : '';
     box.classList.toggle('anim', animate);
