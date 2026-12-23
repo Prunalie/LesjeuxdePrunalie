@@ -5136,9 +5136,17 @@
     }
     renderStarList();
     starDialog.hidden = false;
-    if (browse && featureOn('recherche')) setTimeout(() => $('#starSearch').focus(), 50);
+    // Pas de focus automatique : sur portable, le clavier ne s'ouvre que si l'on touche la barre de recherche.
+    if (browse && featureOn('recherche') && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('#starSearch').focus(), 50);
   }
   let starOnlyEnv = null;
+  // Sur écran tactile : toucher ailleurs que dans un champ (la liste, une vignette…) referme le clavier d'une recherche.
+  document.addEventListener('touchstart', (e) => {
+    const a = document.activeElement;
+    if (!a || a.type !== 'search') return;
+    if (e.target.closest('input, textarea, select, label')) return;
+    a.blur();
+  }, { passive: true });
   function renderStarList() {
     const onlyEnv = starOnlyEnv;
     const q = $('#starSearch').value.trim();
