@@ -14892,6 +14892,7 @@
     requestAnimationFrame(fitHomeLib);
     // Ruban « À venir » sur la boule à neige : affiché ou non selon le réglage (à mettre à 0 quand la maison sort).
     $('#libRuban').hidden = !maisonPending();
+    $('#libGrimRuban').hidden = grimoireOn(); // le ruban « À venir » du grimoire disparaît dès qu'il est ouvert
     $('#libPotRuban').hidden = potionsOn();
     $('#libPotions').setAttribute('aria-label', potionsOn() ? 'Salle des potions' : 'Salle des potions : à venir');
     if (!potionsOn()) showFee($('#libPotions'), false);
