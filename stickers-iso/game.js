@@ -452,6 +452,10 @@
         // Toutes les participations d'un joueur, tous jours confondus
         listAllEntries: async () => (await all(rooms.where('type', '==', 'contest'))).filter((c) => c.kind === 'entry'),
         listMyContest: async (owner) => (await all(rooms.where('owner', '==', owner))).filter((c) => c.type === 'contest' && c.kind === 'entry'),
+        // La vitrine : une photo par maison ou pièce partagée
+        listVitrine: () => all(rooms.where('type', '==', 'vitrine')),
+        putVitrine: ({ id, ...v }) => rooms.doc(id).set(clean({ ...v, type: 'vitrine' })),
+        deleteVitrine: (id) => rooms.doc(id).delete(),
       };
       return api;
     } catch (e) {
@@ -553,6 +557,9 @@
       deleteContest: (id) => run('contest', 'readwrite', (s) => s.delete(id)),
       listAllEntries: async () => (await getAll('contest')).filter((c) => c.kind === 'entry'),
       listMyContest: async (owner) => (await getAll('contest')).filter((c) => c.kind === 'entry' && c.owner === owner),
+      listVitrine: async () => (await getAll('contest')).filter((c) => c.type === 'vitrine'),
+      putVitrine: (v) => run('contest', 'readwrite', (s) => s.put({ ...v, type: 'vitrine' })),
+      deleteVitrine: (id) => run('contest', 'readwrite', (s) => s.delete(id)),
     };
   })();
 
@@ -3173,6 +3180,7 @@
     todo: $('#screenTodo'),
     house: $('#screenHouse'),
     grimoire: $('#screenGrimoire'),
+    vitrine: $('#screenVitrine'),
     potions: $('#screenPotions'),
     events: $('#screenEvents'),
     adventAdmin: $('#screenAdventAdmin'),
@@ -12710,6 +12718,7 @@
     const r = currentRoom();
     $('#btnHouse').hidden = !(houseOn() && r && !r.contestDay);
     $('#btnGrimoire').hidden = !grimoireOn() || inMaisonRoom();
+    $('#btnVitrine').hidden = !vitrineOn() || !r || !!r.contestDay;
   }
 
   // Le plan de la maison : toutes les pièces dans la vue isométrique, la pièce choisie allumée.
@@ -14252,6 +14261,15 @@
       });
       mo.appendChild(b);
     }
+    if (vitrineOn()) {
+      const vb = document.createElement('button');
+      vb.type = 'button';
+      vb.className = 'ms-mode ms-voisines';
+      vb.title = 'Chez les voisines : les maisons et les pièces des autres joueuses';
+      vb.innerHTML = '<span class="ms-ico" aria-hidden="true">🏘️</span><span>Voisines</span>';
+      vb.addEventListener('click', () => openVitrine('maison'));
+      mo.appendChild(vb);
+    }
     if (msMode === 'deco') return;
     const fl = $('#msFloors');
     fl.innerHTML = '';
@@ -14514,6 +14532,115 @@
     { k: 'found', icon: '🪨', name: 'Sortilège des fondations', desc: () => 'Surélève ton manoir sur une plate-forme, avec des marches pour y monter.' },
     { k: 'floor', icon: '🏰', name: 'Sortilège de l\'étage', desc: () => 'Ajoute un 1er étage à ton manoir, et l\'escalier pour y monter.' },
   ];
+  // ---------------------------------------------------------------------------
+  // La vitrine (essai administratrice) : chaque joueuse peut partager une photo de sa grande maison et de ses pièces
+  // (partage volontaire, mis à jour ou retiré quand elle veut). On les regarde avec « 🏘️ Voisines » dans la grande maison.
+  // Un document par maison ou pièce partagée : vit-<joueuse>-<pièce>.
+  // ---------------------------------------------------------------------------
+  const vitrineOn = () => trialView();
+  const vitId = (roomId) => `vit-${state.player.key}-${roomId}`;
+  let vitTab = 'maison', vitFrom = null, vitDocs = null, vitShot = null;
+  async function vitLoad() {
+    try { vitDocs = await db.listVitrine(); } catch (e) { console.warn('Vitrine indisponible', e); vitDocs = vitDocs || []; }
+    return vitDocs;
+  }
+  async function openVitrine(tab = 'maison') {
+    if (!vitrineOn()) return;
+    vitTab = tab;
+    vitFrom = !screens.room.hidden && state.roomId ? state.roomId : null;
+    if (vitFrom) { select(null); await saveRoom(); }
+    showScreen('vitrine');
+    window.scrollTo(0, 0);
+    vitDocs = null;
+    renderVitrine();
+    await vitLoad();
+    renderVitrine();
+  }
+  function renderVitrine() {
+    document.querySelectorAll('#vitrineTabs .crea-tab').forEach((t) => { const on = t.dataset.tab === vitTab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    const box = $('#vitrineList');
+    box.innerHTML = '';
+    const empty = $('#vitrineEmpty');
+    if (!vitDocs) { empty.hidden = false; empty.textContent = 'Chargement…'; return; }
+    const me = state.player.key;
+    const list = vitDocs.filter((v) => v.kind === vitTab).sort((a, b) => (b.owner === me) - (a.owner === me) || (b.updated || 0) - (a.updated || 0));
+    empty.hidden = list.length > 0;
+    empty.textContent = vitTab === 'maison' ? 'Aucune maison dans la vitrine pour l\'instant. Partage la tienne avec le bouton 🖼️ !' : 'Aucune pièce dans la vitrine pour l\'instant. Partage une pièce avec le bouton 🖼️ !';
+    for (const v of list) {
+      const who = v.owner === me ? 'Toi' : ADMIN_PSEUDOS.includes(v.owner) ? ADMIN_DISPLAY_NAME : (v.ownerName || v.owner);
+      const title = v.kind === 'maison' ? `La maison de ${v.owner === me ? 'toi' : who}` : (v.roomName || 'Une pièce');
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'vit-card' + (v.owner === me ? ' mine' : '');
+      card.innerHTML = '<img alt="" loading="lazy"><span class="vit-who"></span><span class="muted vit-when"></span>';
+      card.querySelector('img').src = v.image;
+      card.querySelector('.vit-who').textContent = v.kind === 'maison' ? `🏰 ${who}` : `🏠 ${title} · ${who}`;
+      card.querySelector('.vit-when').textContent = v.updated ? `mise à jour le ${dateFmt.format(v.updated)}` : '';
+      card.addEventListener('click', () => {
+        $('#ctViewImg').src = v.image;
+        $('#ctViewTitle').textContent = v.kind === 'maison' ? `🏰 La maison de ${who}` : `🏠 ${title} · ${who}`;
+        $('#ctView').hidden = false;
+      });
+      box.appendChild(card);
+    }
+  }
+  document.querySelectorAll('#vitrineTabs .crea-tab').forEach((t) => t.addEventListener('click', () => { vitTab = t.dataset.tab; renderVitrine(); window.scrollTo(0, 0); }));
+  $('#vitrineBack').addEventListener('click', () => {
+    if (vitFrom && state.rooms.some((x) => x.id === vitFrom)) openRoom(vitFrom); else goHome();
+  });
+  // Partager la pièce ouverte (ou la grande maison) : aperçu de la photo, puis Partager / Mettre à jour / Retirer.
+  $('#btnVitrine').addEventListener('click', async () => {
+    const r = currentRoom();
+    if (!r || r.contestDay || !vitrineOn()) return;
+    select(null);
+    try {
+      const cv = await renderScene(0.8, state.colors.background || (state.shape.kind === 'garden' ? GARDEN_COLORS.background : DEFAULT_BACKGROUND));
+      let image = cv.toDataURL('image/webp', 0.85);
+      if (!image.startsWith('data:image/webp')) image = cv.toDataURL('image/jpeg', 0.85);
+      vitShot = { room: r, image };
+    } catch (e) { console.warn('Photo impossible', e); toast('La photo n\'a pas pu être prise. Réessaie.'); return; }
+    const isMaison = !!r.maison;
+    const docs = vitDocs || await vitLoad();
+    const already = docs.some((v) => v.id === vitId(r.id));
+    $('#vitDialogTitle').textContent = isMaison ? '🖼️ Partager ma maison' : '🖼️ Partager cette pièce';
+    $('#vitDialogText').textContent = already
+      ? `${isMaison ? 'Ta maison est' : 'Cette pièce est'} déjà dans la vitrine. Mets la photo à jour pour montrer tes dernières idées, ou retire-${isMaison ? 'la' : 'la'} de la vitrine.`
+      : `Les autres joueuses pourront voir cette photo de ${isMaison ? 'ta maison' : `« ${state.roomName || r.name || 'ta pièce'} »`} dans « 🏘️ Voisines ». Tu pourras la mettre à jour ou la retirer quand tu veux.`;
+    $('#vitDialogImg').src = vitShot.image;
+    $('#vitDialogShare').textContent = already ? '🔄 Mettre à jour la photo' : '🖼️ Partager';
+    $('#vitDialogShare').disabled = false;
+    $('#vitDialogRemove').hidden = !already;
+    $('#vitDialog').hidden = false;
+  });
+  const closeVitDialog = () => { $('#vitDialog').hidden = true; vitShot = null; };
+  $('#vitDialogClose').addEventListener('click', closeVitDialog);
+  $('#vitDialogShare').addEventListener('click', async () => {
+    if (!vitShot) return;
+    const { room: r, image } = vitShot;
+    $('#vitDialogShare').disabled = true;
+    const doc = { id: vitId(r.id), kind: r.maison ? 'maison' : 'piece', owner: state.player.key, ownerName: state.player.name, roomId: r.id, roomName: r.maison ? '' : (state.roomName || r.name || ''), image, updated: Date.now() };
+    try {
+      await db.putVitrine(doc);
+      if (vitDocs) vitDocs = [...vitDocs.filter((v) => v.id !== doc.id), { ...doc, type: 'vitrine' }];
+      toast(r.maison ? '🖼️ Ta maison est dans la vitrine ! Les voisines peuvent la voir 🏘️' : '🖼️ Ta pièce est dans la vitrine ! Les voisines peuvent la voir 🏘️');
+      closeVitDialog();
+    } catch (e) {
+      console.warn('Partage impossible', e);
+      toast('Le partage n\'a pas pu être enregistré. Vérifie ta connexion.');
+      $('#vitDialogShare').disabled = false;
+    }
+  });
+  $('#vitDialogRemove').addEventListener('click', async () => {
+    if (!vitShot) return;
+    const id = vitId(vitShot.room.id);
+    try {
+      await db.deleteVitrine(id);
+      if (vitDocs) vitDocs = vitDocs.filter((v) => v.id !== id);
+      toast('Retirée de la vitrine.');
+      closeVitDialog();
+    } catch (e) { toast('Le retrait n\'a pas pu être enregistré. Vérifie ta connexion.'); }
+  });
+
   let grimoireFrom = 'home';
   let grimoireTab = 'pieces'; // onglet : sortilèges des pièces ou de Ma grande maison
   // Depuis la grande maison : l'onglet de la maison ; depuis une pièce (ou une option à débloquer) : celui des pièces.

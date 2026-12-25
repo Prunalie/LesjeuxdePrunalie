@@ -3952,3 +3952,15 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 #creaTabs { flex-wrap: wrap; }
 #creaTabs .crea-tab { min-width: 140px; }
 #creaTabs .crea-tab[hidden] { display: none; }
+
+/* La vitrine (chez les voisines) */
+.vit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; max-width: 1100px; margin: 0 auto; }
+.vit-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; border: 1px solid var(--line, #d8c8b0); background: rgba(255,255,255,.05); text-align: left; font: inherit; color: inherit; cursor: zoom-in; }
+.vit-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; background: rgba(255,255,255,.06); }
+.vit-card .vit-who { font-weight: 700; }
+.vit-card .vit-when { font-size: .8rem; }
+.vit-card.mine { border-color: var(--gold, #d4a94a); box-shadow: 0 0 0 2px rgba(212,169,74,.35); }
+.vit-preview img { display: block; width: 100%; max-height: 50vh; object-fit: contain; border-radius: 10px; background: rgba(255,255,255,.06); }
+.vit-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+#btnVitrine[hidden] { display: none; }
+.ms-modes .ms-mode.ms-voisines { flex: 0 0 auto; padding-left: 10px; padding-right: 10px; }
