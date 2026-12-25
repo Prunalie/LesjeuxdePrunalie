@@ -13768,7 +13768,7 @@
       potionEarned();
       const gotCristal = grimoireOn() ? addCristaux(setting('cristalCarnet')) : 0;
       saveProfile();
-      setTimeout(() => toast(`📖 Carnet complet ! ${streak > 1 ? `${streak} jours d'affilée. ` : ''}Ta bourse de demain : ${bourseAmount(streak)} 🪙${gotCristal ? ` · +${gotCristal} 🔮` : ''}`), 600);
+      setTimeout(() => toast(`🧪 Potion du jour complète ! ${streak > 1 ? `${streak} jours d'affilée. ` : ''}Ta bourse de demain : ${bourseAmount(streak)} 🪙${gotCristal ? ` · +${gotCristal} 🔮` : ''}`), 600);
     }
     renderCarnetTile();
     if (!$('#carnetDialog').hidden) renderCarnet(s);
@@ -13785,7 +13785,7 @@
     tile.querySelector('.carnet-tile-sub').textContent = done ? `Complet ✓ · bourse de demain : ${bourseAmount(state.profile.carnetStreak || 1)} 🪙`
       : state.profile.lastDaily !== today() ? `Ta bourse t'attend : ${bourseAmount()} 🪙` : `${n}/4 · encore ${4 - n} action${4 - n > 1 ? 's' : ''}`;
     tile.classList.toggle('done', done);
-    showFee(tile, !done, 'Carnet du jour à compléter');
+    showFee(tile, !done, 'Potion du jour à compléter');
   }
   // La bourse : on la touche, elle s'ouvre, les pièces s'envolent vers le compteur.
   function claimBourse(btn) {
@@ -13842,7 +13842,7 @@
     const max = Math.max(1, setting('carnetDays'));
     box.innerHTML = `<p class="carnet-date"></p>
       <div class="carnet-streak"><span class="carnet-flames">${Array.from({ length: max }, (_, i) => `<i class="${i < Math.min(streak, max) ? 'on' : ''}"></i>`).join('')}</span>
-        <span>${streak ? `Série : <b>${plural(streak, 'jour')}</b> d'affilée` : 'Complète ton carnet pour lancer ta série'}</span></div>
+        <span>${streak ? `Série : <b>${plural(streak, 'jour')}</b> d'affilée` : 'Complète ta potion du jour pour lancer ta série'}</span></div>
       <div class="carnet-bourse-zone"></div>
       <ol class="carnet-list"></ol>
       <p class="carnet-foot"></p>`;
@@ -13876,8 +13876,8 @@
       ol.appendChild(li);
     }
     box.querySelector('.carnet-foot').textContent = done
-      ? `Carnet complet ✓ Demain, ta bourse vaudra ${next} 🪙.`
-      : `Complète ton carnet : demain, ta bourse vaudra ${next} 🪙${streak + 1 >= max ? ' (le maximum)' : ''}. Si tu rates un jour, elle revient à ${dailyPoints()} 🪙.`;
+      ? `Potion du jour complète ✓ Demain, ta bourse vaudra ${next} 🪙.`
+      : `Complète ta potion du jour : demain, ta bourse vaudra ${next} 🪙${streak + 1 >= max ? ' (le maximum)' : ''}. Si tu rates un jour, elle revient à ${dailyPoints()} 🪙.`;
   }
   function closeCarnet() { $('#carnetDialog').hidden = true; }
   $('#carnetClose').addEventListener('click', closeCarnet);
