@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612271700">
+  <link rel="stylesheet" href="style.css?v=202612271800">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -352,8 +352,8 @@
         <button id="ambientClose" class="lb-x" type="button" title="Fermer">✕</button>
       </div>
       <div id="motifBar" class="light-bar object-bar motif-bar" hidden role="group" aria-label="Taille du motif">
-        <span class="lb-icon" aria-hidden="true">📏</span>
-        <span id="motifBarLab" class="motif-bar-lab">Taille du motif</span>
+        <div id="motifSlots" class="motif-slots" role="group" aria-label="Surface à régler"></div>
+        <span id="motifBarLab" class="motif-bar-lab">📏 Taille</span>
         <button id="motifMinus" class="btn deco-zoom-btn" type="button" aria-label="Motif plus petit">−</button>
         <output id="motifOut" class="lb-out">100 %</output>
         <button id="motifPlus" class="btn deco-zoom-btn" type="button" aria-label="Motif plus grand">＋</button>
@@ -406,6 +406,7 @@
           <label class="color-pick" title="Couleur du fond autour de la pièce">Fond <button type="button" class="swatch-btn" id="colorBackground" aria-haspopup="dialog"></button></label>
           <button id="bgReset" class="pipette-btn bg-reset" title="Remettre le fond par défaut" hidden>↺</button>
         </div>
+        <button id="motifSizeOpen" class="btn btn-ghost holes-open" type="button" hidden>📏 Régler la taille des motifs</button>
         <div id="holesPanel" class="holes-panel" hidden>
           <button id="holesOpen" class="btn btn-ghost holes-open" type="button">🕳️ Percer une porte ou une fenêtre <small>(essai)</small></button>
         </div>
@@ -1754,7 +1755,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612271700"></script>
-  <script src="game.js?v=202612271700"></script>
+  <script src="firebase-config.js?v=202612271800"></script>
+  <script src="game.js?v=202612271800"></script>
 </body>
 </html>

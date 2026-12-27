@@ -5720,8 +5720,10 @@
       b.textContent = d ? '' : '🖼️';
       b.title = d ? `${d.name} (touche pour changer)` : decoUniOn() && dk !== 'postDeco' ? 'Choisir un motif' : (b.dataset.deco.endsWith('floorDeco') ? 'Choisir un sol à motif' : half ? 'Choisir un demi-mur' : 'Choisir un papier peint');
     }
+    syncMotifSizeBtn();
   }
   for (const b of decoSwatches) b.addEventListener('click', () => openDecoPicker(b.dataset.deco));
+  // (le bouton « Régler la taille des motifs » suit les carrés : voir syncMotifSizeBtn)
   function openDecoPicker(slot) {
     decoSlot = slot;
     renderDecoPicker();
@@ -5864,13 +5866,34 @@
     showMotifZoom();
     drawRoom();
   }
+  const MOTIF_SLOT_SHORT = { wallLeftDeco: 'Mur G', wallRightDeco: 'Mur D', floorDeco: 'Sol', halfLeftDeco: 'Muret G', halfRightDeco: 'Muret D', levelFloorDeco: 'Étage' };
+  // Surfaces de la pièce qui ont un motif (et dont le carré est affiché).
+  const motifSlots = () => decoSwatches.filter((b) => !b.hidden && b.dataset.deco !== 'postDeco' && state.colors[b.dataset.deco] && state.decos.get(state.colors[b.dataset.deco])).map((b) => b.dataset.deco);
+  function syncMotifSizeBtn() { $('#motifSizeOpen').hidden = !decoUniOn() || !motifSlots().length; }
+  function renderMotifSlots() {
+    const box = $('#motifSlots');
+    box.innerHTML = '';
+    for (const s of motifSlots()) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'motif-slot' + (s === motifSlot ? ' active' : '');
+      const d = state.decos.get(state.colors[s]);
+      const sw = document.createElement('span');
+      sw.className = 'motif-slot-sw';
+      if (d) sw.style.backgroundImage = `url("${d.url}")`;
+      b.append(sw, document.createTextNode(MOTIF_SLOT_SHORT[s] || s));
+      b.addEventListener('click', () => { motifSlot = s; renderMotifSlots(); showMotifZoom(); });
+      box.appendChild(b);
+    }
+  }
+  $('#motifSizeOpen').addEventListener('click', () => { const s = motifSlots(); if (s.length) openMotifBar(s[0]); });
   function openMotifBar(slot) {
     motifSlot = slot;
     motifBefore = snapshot();
     decoPicker.hidden = true;
     motifPanelWasOpen = !$('#colorsPanel').hidden;
     $('#colorsPanel').hidden = true; // on voit toute la pièce pendant le réglage
-    $('#motifBarLab').textContent = `Taille · ${MOTIF_SLOT_NAME[slot] || 'motif'}`;
+    renderMotifSlots();
     showMotifZoom();
     $('#motifBar').hidden = false;
   }
