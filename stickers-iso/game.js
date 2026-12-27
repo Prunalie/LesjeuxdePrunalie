@@ -3206,6 +3206,7 @@
   function showScreen(name) {
     const changed = !!screens[name] && screens[name].hidden;
     roomScreenActive = name === 'room';
+    if (name !== 'room' && typeof closeMotifBar === 'function') closeMotifBar();
     for (const [key, el] of Object.entries(screens)) el.hidden = key !== name;
     if (name !== 'room' && !colorPicker.hidden) closeColorPicker(false);
     if (name === 'room') fitStage();
@@ -5746,14 +5747,10 @@
     const otherDeco = otherId && state.decos.get(otherId);
     if (otherDeco && otherId !== cur) action(`Même que le ${slot.otherName} : ${otherDeco.name}`, 'btn-primary', () => applyDeco(otherId));
     if (cur) action('✕ Retirer', 'btn-ghost', () => applyDeco(''));
+    // Taille du motif : réglée dans une petite barre posée sur la pièce, pour voir le motif changer en direct.
     if (decoUniOn() && cur && slot.kind !== 'post') {
-      list.appendChild(decoZoomRow(state.colors[decoSlot + 'Zoom'] || 1, (z) => {
-        const before = snapshot();
-        if (z === 1) delete state.colors[decoSlot + 'Zoom']; else state.colors[decoSlot + 'Zoom'] = z;
-        commit(before);
-        drawRoom();
-        scheduleSave();
-      }));
+      const z = Number(state.colors[decoSlot + 'Zoom']) || 1;
+      action(`📏 Régler la taille du motif (${Math.round(z * 100)} %)`, 'btn-primary', () => openMotifBar(decoSlot));
     }
     if (slot.kind === 'wall' && featureOn('papier')) smSection(list, cur);
     const owned = decoChoices(slot.kind).filter((d) => decoOwned(d.id));
@@ -5859,6 +5856,36 @@
     box.querySelector('.sm-ok').addEventListener('click', () => { const id = smId(smDraft); smRestore(); applyDeco(id); });
     list.appendChild(box);
   }
+  let motifSlot = null, motifBefore = null, motifPanelWasOpen = false;
+  const MOTIF_SLOT_NAME = { wallLeftDeco: 'mur gauche', wallRightDeco: 'mur droit', floorDeco: 'sol', halfLeftDeco: 'demi-mur gauche', halfRightDeco: 'demi-mur droit', levelFloorDeco: 'sol de l\'étage' };
+  function showMotifZoom() { $('#motifOut').textContent = `${Math.round((Number(state.colors[motifSlot + 'Zoom']) || 1) * 100)} %`; }
+  function setMotifZoom(z) {
+    if (z === 1) delete state.colors[motifSlot + 'Zoom']; else state.colors[motifSlot + 'Zoom'] = z;
+    showMotifZoom();
+    drawRoom();
+  }
+  function openMotifBar(slot) {
+    motifSlot = slot;
+    motifBefore = snapshot();
+    decoPicker.hidden = true;
+    motifPanelWasOpen = !$('#colorsPanel').hidden;
+    $('#colorsPanel').hidden = true; // on voit toute la pièce pendant le réglage
+    $('#motifBarLab').textContent = `Taille · ${MOTIF_SLOT_NAME[slot] || 'motif'}`;
+    showMotifZoom();
+    $('#motifBar').hidden = false;
+  }
+  function closeMotifBar() {
+    if (!motifSlot) return;
+    commit(motifBefore);
+    scheduleSave();
+    motifSlot = null;
+    $('#motifBar').hidden = true;
+    if (motifPanelWasOpen) $('#colorsPanel').hidden = false;
+  }
+  $('#motifMinus').addEventListener('click', () => setMotifZoom(zoomStep(state.colors[motifSlot + 'Zoom'] || 1, -1)));
+  $('#motifPlus').addEventListener('click', () => setMotifZoom(zoomStep(state.colors[motifSlot + 'Zoom'] || 1, 1)));
+  $('#motifReset').addEventListener('click', () => setMotifZoom(1));
+  $('#motifOk').addEventListener('click', closeMotifBar);
   function applyDeco(id) {
     const before = snapshot();
     if (id) state.colors[decoSlot] = id; else delete state.colors[decoSlot];

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612271600">
+  <link rel="stylesheet" href="style.css?v=202612271700">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -350,6 +350,15 @@
         <span class="lb-icon" aria-hidden="true">☀️</span>
         <output id="ambientOut" class="lb-out">100 %</output>
         <button id="ambientClose" class="lb-x" type="button" title="Fermer">✕</button>
+      </div>
+      <div id="motifBar" class="light-bar object-bar motif-bar" hidden role="group" aria-label="Taille du motif">
+        <span class="lb-icon" aria-hidden="true">📏</span>
+        <span id="motifBarLab" class="motif-bar-lab">Taille du motif</span>
+        <button id="motifMinus" class="btn deco-zoom-btn" type="button" aria-label="Motif plus petit">−</button>
+        <output id="motifOut" class="lb-out">100 %</output>
+        <button id="motifPlus" class="btn deco-zoom-btn" type="button" aria-label="Motif plus grand">＋</button>
+        <button id="motifReset" class="btn btn-ghost deco-zoom-reset" type="button">100 %</button>
+        <button id="motifOk" class="btn btn-primary motif-ok" type="button">OK</button>
       </div>
       <div id="lightBar" class="light-bar object-bar" hidden role="group" aria-label="Lumière de l'objet">
         <span class="lb-icon" aria-hidden="true">💡</span>
@@ -1745,7 +1754,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612271600"></script>
-  <script src="game.js?v=202612271600"></script>
+  <script src="firebase-config.js?v=202612271700"></script>
+  <script src="game.js?v=202612271700"></script>
 </body>
 </html>
