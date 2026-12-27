@@ -14487,6 +14487,7 @@
         mk(dB && dB.kind === 'floor' ? dB.name : 'Sol à motif', dB && dB.kind === 'floor', () => msOpenDecos('floor'), dB && dB.kind === 'floor' ? `center / cover url("${dB.url}")` : null);
       }
       mk('⌫ Gomme', msBrush.type === 'erase', () => { msBrush = { type: 'erase', c: msBrush.c }; renderMaison(); });
+      mk(msFill ? '🪣 Remplir : oui' : '🪣 Remplir', msFill, () => { msFill = !msFill; renderMaison(); });
       if (decoUniOn() && dB) pb.appendChild(decoZoomRow(msBrush.z || 1, (z) => { msBrush = { ...msBrush, z }; }, 'Taille'));
     }
     $('#msHint').textContent = {
@@ -14494,6 +14495,7 @@
       stairs: 'Touche un carreau du sol pour y poser le bas de l\'escalier (3 carreaux). Touche-le encore pour le tourner.',
       steps: m.platform ? 'Touche un carreau au bord du rez-de-chaussée pour y ajouter des marches. Touche encore pour changer de côté ou les retirer.' : 'Monte d\'abord la plate-forme pour pouvoir ajouter des marches.',
       brush: msBrush.type === 'erase' ? 'Gomme : touche un panneau de mur ou un carreau du sol pour lui rendre la couleur de base.'
+        : msFill ? '🪣 Remplir : touche le sol (ou un mur) de l\'étage pour tout recouvrir d\'un coup.'
         : msBrush.type === 'deco' ? (decoUniOn() ? 'Touche les panneaux de mur, les murets et les carreaux du sol à recouvrir de ce motif (retouche-les pour changer sa taille).' : (state.decos.get(msBrush.id) || {}).kind === 'floor' ? 'Touche les carreaux du sol à recouvrir de ce motif.' : 'Touche les panneaux de mur à tapisser.')
           : 'Touche les panneaux de mur et les carreaux du sol à peindre de cette couleur.',
     }[msTool] || '';
@@ -14603,7 +14605,24 @@
     }
     decoPicker.hidden = false;
   }
+  // Remplir : un appui peint tout le sol (ou tous les murs) de l'étage touché, au lieu d'une seule case.
+  let msFill = false;
   function msPaintPanel(pk) {
+    if (msFill) {
+      const [fi, , , sd] = pk.split(',');
+      const wall = sd !== 'F';
+      const keys = [...new Set([...document.querySelectorAll('#room [data-pk]')].map((el) => el.dataset.pk))]
+        .filter((k) => { const p = k.split(','); return p[0] === fi && (wall ? p[3] !== 'F' : p[3] === 'F'); });
+      for (const k of keys) msPaintOne(k, true);
+      msSave();
+      renderMaison();
+      return;
+    }
+    msPaintOne(pk);
+    msSave();
+    renderMaison();
+  }
+  function msPaintOne(pk, quiet = false) {
     const m = getMaison();
     m.paint = m.paint || {};
     const side = pk.split(',')[3];
@@ -14611,14 +14630,12 @@
     else if (msBrush.type === 'deco') {
       const d = state.decos.get(msBrush.id);
       if (!d) return;
-      if (!decoUniOn() && (side === 'F') !== (d.kind === 'floor')) { toast(d.kind === 'floor' ? 'Ce motif se pose sur le sol.' : 'Ce papier peint se pose sur les murs.'); return; }
+      if (!decoUniOn() && (side === 'F') !== (d.kind === 'floor')) { if (quiet) return; toast(d.kind === 'floor' ? 'Ce motif se pose sur le sol.' : 'Ce papier peint se pose sur les murs.'); return; }
       m.paint[pk] = decoUniOn() && msBrush.z && msBrush.z !== 1 ? { d: d.id, z: msBrush.z } : { d: d.id };
     } else {
       if (!msBrush.c) msBrush.c = m.colors.wallLeft;
       m.paint[pk] = { c: msBrush.c };
     }
-    msSave();
-    renderMaison();
   }
   // Touche dans la scène (Construction / Peinture) : on cherche le carreau ou le panneau sous le doigt.
   function msStageTap(x, y) {
