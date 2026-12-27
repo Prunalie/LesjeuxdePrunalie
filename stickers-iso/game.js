@@ -125,8 +125,8 @@
     { group: 'Boutique', key: 'sundayAllNormal', type: 'bool', label: 'Le dimanche, toutes les enveloppes à prix réduit', def: () => true },
     { group: 'Boutique', key: 'offPricePct', label: 'Hausse du prix des autres enveloppes', unit: '%', def: () => 100, max: 1000, step: 10 },
     { group: 'Boutique', key: 'packDiscountPct', label: 'Réduction sur le paquet « ×5 » (enveloppes du jour seulement)', unit: '% moins cher', def: () => 0, max: 90, step: 5 },
-    { group: 'Boutique', key: 'decoPriceWall', label: 'Prix d\'un papier peint (boutique Décor)', unit: '🪙', def: () => 100, max: 100000, step: 10 },
-    { group: 'Boutique', key: 'decoPriceFloor', label: 'Prix d\'un sol (boutique Décor)', unit: '🪙', def: () => 150, max: 100000, step: 10 },
+    { group: 'Boutique', key: 'decoPriceWall', label: 'Prix d\'un motif (boutique Motifs)', unit: '🪙', def: () => 100, max: 100000, step: 10 },
+    { group: 'Boutique', key: 'decoPriceFloor', label: 'Prix d\'un motif « 2ᵉ prix » (boutique Motifs)', unit: '🪙', def: () => 150, max: 100000, step: 10 },
     { group: 'Boutique', key: 'multiBuy', label: 'Enveloppes du bouton « ×… »', unit: 'enveloppes', def: () => MULTI_BUY, min: 2, max: 50, step: 1 },
     { group: 'Revente des stickers', key: 'collectionReward', label: 'Récompense pour une collection complète (livre de collection)', unit: '🪙', def: () => 150, max: 100000, step: 10 },
     { group: 'Revente des stickers', key: 'sell_common', label: 'Revente d\'un commun', unit: '🪙', def: () => RARITIES.common.sell, max: 100000, step: 5 },
@@ -138,7 +138,7 @@
     { group: 'Propositions de stickers', key: 'maxPending', label: 'Propositions en attente par joueur', unit: 'au plus', def: () => MAX_PENDING, min: 1, max: 1000, step: 1 },
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_garden', label: '🌳 Jardin', unit: '🌟', def: () => 2, max: 100, step: 1 },
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_size', label: '📐 Taille sur mesure', unit: '🌟', def: () => 1, max: 100, step: 1 },
-    { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_decor', label: '🎨 Décor (papiers peints et sols)', unit: '🌟', def: () => 2, max: 100, step: 1 },
+    { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_decor', label: '🎨 Motifs', unit: '🌟', def: () => 2, max: 100, step: 1 },
     { group: 'Options d\'aménagement (en étoiles)', hidden: true, key: 'unlock_levels', label: '🏢 Étages', unit: '🌟', def: () => 2, max: 100, step: 1 },
     { group: 'Accueil « grande bibliothèque » (essai)', key: 'libRibbon', label: 'Ma grande maison à venir : 1 = ruban « À venir » sur la boule à neige et sortilèges de la maison bloqués ; 0 = maison ouverte', unit: '', def: () => 1, min: 0, max: 1, step: 1 },
     { hidden: true, group: 'Calendrier de l\'Avent', key: 'adventCatchUp', label: 'Prix du rattrapage d\'un tiroir manqué', unit: '🪙', def: () => 100, max: 100000, step: 10 },
@@ -157,7 +157,7 @@
     { group: 'Grimoire des sortilèges (essai)', key: 'spellUnlockSize', label: '📐 Sortilège « Taille sur mesure » (pièces)', unit: '🔮', def: () => 4, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'spellUnlockGarden', label: '🌳 Sortilège du jardin (pièces)', unit: '🔮', def: () => 8, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'spellUnlockLevels', label: '🏢 Sortilège des étages (pièces)', unit: '🔮', def: () => 8, max: 1000, step: 1 },
-    { group: 'Grimoire des sortilèges (essai)', key: 'spellUnlockDecor', label: '🖼️ Sortilège du décor (papiers peints et sols)', unit: '🔮', def: () => 8, max: 1000, step: 1 },
+    { group: 'Grimoire des sortilèges (essai)', key: 'spellUnlockDecor', label: '🖼️ Sortilège des motifs', unit: '🔮', def: () => 8, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'spellPaint', label: '🎨 Sortilège de peinture', unit: '🔮', def: () => 6, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'spellFound', label: '🪨 Sortilège des fondations (plate-forme et marches)', unit: '🔮', def: () => 10, max: 1000, step: 1 },
     { group: 'Grimoire des sortilèges (essai)', key: 'spellFloor', label: '🏰 Sortilège de l\'étage (1er étage et escalier)', unit: '🔮', def: () => 25, max: 1000, step: 1 },
@@ -3444,6 +3444,7 @@
     $('#playerName2').textContent = display;
     $('#homeAtelier').hidden = !state.isAdmin;
     $('#homeDecoAtelier').hidden = !state.isAdmin;
+    motifWords();
     $('#homeTodo').hidden = !state.isAdmin;
     $('#homeHouse').hidden = true; // fusionnée avec « Mes pièces » : l'entrée s'appelle « Ma maison »
     $('#homeAdmin').hidden = !state.isAdmin;
@@ -4136,7 +4137,7 @@
   const UNLOCKS = {
     garden: { label: 'Jardin', cost: 2, desc: 'Transforme une pièce en jardin : haies, pelouse et ciel.' },
     size: { label: 'Taille sur mesure', cost: 1, desc: 'Choisis la largeur, la profondeur et la hauteur des murs.' },
-    decor: { label: 'Décor', cost: 2, desc: 'Ouvre la boutique de papiers peints et de sols pour décorer tes pièces.' },
+    decor: { get label() { return decoUniOn() ? 'Motifs' : 'Décor'; }, cost: 2, get desc() { return decoUniOn() ? 'Ouvre la boutique des motifs pour décorer tes pièces.' : 'Ouvre la boutique de papiers peints et de sols pour décorer tes pièces.'; } },
     levels: { label: 'Étages', cost: 2, desc: 'Ajoute jusqu\'à 3 niveaux surélevés au fond de la pièce. Un escalier gratuit 🪜 t\'est envoyé par message.' },
   };
   const UNLOCK_ICONS = { garden: '🌳', size: '📐', decor: '🎨', levels: '🏢' };
@@ -4763,7 +4764,7 @@
     const floors = decoList('floor', true).length;
     document.querySelectorAll('.deco-word').forEach((el) => { el.textContent = decoUniOn() ? 'Motifs' : 'Décor'; });
     $('#decoShopIntro').innerHTML = decoUniOn() ? 'Des motifs en vente un par un, à poser sur les murs, les sols ou les murets. Une fois achetés, tu les poses dans <b>Couleurs</b>, quand tu décores une pièce, et tu règles leur taille.' : 'Papiers peints et sols, en vente un par un. Une fois achetés, tu les poses dans <b>Couleurs</b>, quand tu décores une pièce.';
-    $('#standDeco').setAttribute('aria-label', `Décor : ${plural(walls, 'papier peint')} et ${plural(floors, 'sol')} en vente${decorUnlocked() ? (decoNew ? ', nouveautés' : '') : `, à débloquer pour ${unlockCost('decor')} étoiles`}`);
+    $('#standDeco').setAttribute('aria-label', decoUniOn() ? `Motifs : ${plural(walls + floors, 'motif')} en vente` : `Décor : ${plural(walls, 'papier peint')} et ${plural(floors, 'sol')} en vente${decorUnlocked() ? (decoNew ? ', nouveautés' : '') : `, à débloquer pour ${unlockCost('decor')} étoiles`}`);
     $('#decoRelock').hidden = !(state.isAdmin && decoAsPlayer && state.profile.unlocks && state.profile.unlocks.decor);
     // Administratrice : voir aussi le visuel de l'autre type de jour.
     $('#standPreviewRow').hidden = !adminView();
@@ -6052,12 +6053,30 @@
   // Atelier : importer et régler les décors
   // Filtres : type (papiers peints / sols), collection et recherche.
   let decoAdminKind = 'all', decoAdminCol = '', decoAdminQuery = '';
+  // Décor unique (essai) : on ne parle plus que de « motifs ». Les deux prix (anciens murs / anciens sols) restent.
+  const MOTIF_KIND = { wall: 'Motif', floor: 'Motif (2ᵉ prix)', halfwall: 'Demi-mur (jardin)', post: 'Poteau (jardin)' };
+  const OLD_KIND = { wall: 'Papier peint', floor: 'Sol', halfwall: 'Demi-mur (jardin)', post: 'Poteau (jardin)' };
+  function motifWords() {
+    const uni = decoUniOn();
+    $('#decoAdminTitle').textContent = uni ? 'Atelier motifs 🎨' : 'Atelier décor 🎨';
+    $('#homeDecoAtelierT').textContent = uni ? 'Atelier motifs' : 'Atelier décor';
+    $('#homeDecoAtelierS').textContent = uni ? 'Tous les motifs' : 'Papiers peints et sols';
+    $('#decoAdminIntro').innerHTML = uni
+      ? 'Motifs vendus un par un dans la boutique, à poser partout : murs, sols et murets. Importe un <strong>motif plat qui se répète</strong> (carré, sans angle) : le jeu le plaque lui-même au bon angle. « Taille » = nombre de carreaux de large que couvre le motif (chacune peut ensuite l\'agrandir ou le réduire).'
+      : 'Papiers peints (murs) et sols vendus un par un dans la boutique. Importe un <strong>motif plat qui se répète</strong> (carré, sans angle) : le jeu le plaque lui-même sur le mur ou le sol, au bon angle. « Taille » = nombre de carreaux de large que couvre le motif.';
+    const names = uni ? MOTIF_KIND : OLD_KIND;
+    document.querySelectorAll('#decoImportKind option, .deco-admin-card select[data-f="kind"] option').forEach((o) => { if (names[o.value]) o.textContent = names[o.value]; });
+    const tabs = { wall: uni ? '🎨 Motifs ' : '🖼️ Papiers peints ', floor: uni ? '🎨 Motifs (2ᵉ prix) ' : '🟫 Sols ' };
+    document.querySelectorAll('#decoAdminTabs .deco-tab').forEach((t) => { if (tabs[t.dataset.kind]) t.firstChild.nodeValue = tabs[t.dataset.kind]; });
+    $('#decoAdminSearch').placeholder = uni ? 'Chercher un motif' : 'Chercher un décor';
+  }
   function renderDecoAdmin() {
     const list = $('#decoAdminList');
     list.innerHTML = '';
     const everything = [...state.decos.values()].sort((a, b) => a.kind.localeCompare(b.kind) || decoByName(a, b));
     const collections = [...new Set(everything.map((d) => d.collection).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
     // Compteurs des onglets, liste des collections.
+    motifWords();
     const counts = { all: everything.length, halfwall: everything.filter((d) => d.kind === 'halfwall').length, post: everything.filter((d) => d.kind === 'post').length, wall: everything.filter((d) => d.kind === 'wall').length, floor: everything.filter((d) => d.kind === 'floor').length };
     document.querySelectorAll('#decoAdminTabs .deco-tab').forEach((t) => {
       t.classList.toggle('active', t.dataset.kind === decoAdminKind);
@@ -6074,7 +6093,7 @@
       && (!decoAdminCol || d.collection === decoAdminCol)
       && (!q || normalizePseudo(`${d.name || ''} ${d.collection || ''}`).includes(q)));
     $('#decoAdminEmpty').hidden = items.length > 0;
-    $('#decoAdminEmpty').textContent = everything.length ? 'Aucun décor ne correspond à ce filtre.' : 'Aucun décor pour l\'instant : importe tes premiers motifs.';
+    $('#decoAdminEmpty').textContent = everything.length ? `Aucun ${decoUniOn() ? 'motif' : 'décor'} ne correspond à ce filtre.` : `Aucun ${decoUniOn() ? 'motif' : 'décor'} pour l'instant : importe tes premiers motifs.`;
     for (const d of items) {
       const card = document.createElement('article');
       card.className = 'deco-admin-card';
@@ -6082,7 +6101,7 @@
         <div class="deco-preview"></div>
         <div class="deco-admin-fields">
           <label><span>Nom</span><input class="field" data-f="name" maxlength="40"></label>
-          <label><span>Type</span><select class="field" data-f="kind"><option value="wall">Papier peint</option><option value="floor">Sol</option><option value="halfwall">Demi-mur (jardin)</option><option value="post">Poteau (jardin)</option></select></label>
+          <label><span>Type</span><select class="field" data-f="kind">${Object.entries(decoUniOn() ? MOTIF_KIND : OLD_KIND).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
           <label><span>Collection</span><input class="field" data-f="collection" maxlength="40" list="decoCollections"></label>
           <label><span>Prix 🪙</span><input class="field" data-f="price" type="number" min="0" step="10"></label>
           <label><span>Taille (carreaux)</span><input class="field" data-f="size" type="number" min="0.5" max="12" step="0.5"></label>
@@ -6162,14 +6181,14 @@
     const wall = d.kind === 'wall' || half;
     $('#decoTestTitle').textContent = `Tester : ${d.name}`;
     $('#decoTestTargetRow').hidden = !wall;
-    $('#decoTestTargetRow span').textContent = half ? 'Demi-mur sur' : 'Papier peint sur';
+    $('#decoTestTargetRow span').textContent = half ? 'Demi-mur sur' : decoUniOn() ? 'Motif sur' : 'Papier peint sur';
     $('#decoTestSize').textContent = String(d.size || 2);
     $('#decoPadWall').hidden = !wall;
     $('#decoPadFloor').hidden = wall;
     // Décor complémentaire (l'autre type) pour juger l'ensemble.
     const withSel = $('#decoTestWith');
     const prev = withSel.value;
-    $('#decoTestWithLabel').textContent = wall ? 'Avec ce sol' : 'Avec ce papier peint';
+    $('#decoTestWithLabel').textContent = decoUniOn() ? (wall ? 'Avec ce motif au sol' : 'Avec ce motif aux murs') : wall ? 'Avec ce sol' : 'Avec ce papier peint';
     withSel.innerHTML = '';
     withSel.add(new Option('Couleur unie', ''));
     for (const o of decoList(wall ? 'floor' : 'wall')) withSel.add(new Option(o.name, o.id));
@@ -14594,11 +14613,11 @@
   // Une joueuse qui les a déjà débloquées les voit « déjà accomplis » (même drapeau : profile.unlocks).
   const SPELLS = [
     { k: 'size', unlock: true, group: 'pieces', icon: '📐', name: 'Sortilège de la taille sur mesure', desc: () => 'Choisis la largeur, la profondeur et la hauteur des murs de tes pièces.' },
-    { k: 'decor', unlock: true, group: 'pieces', icon: '🖼️', name: 'Sortilège du décor', desc: () => 'Ouvre la boutique des papiers peints et des sols à motif pour tes pièces.' },
+    { k: 'decor', unlock: true, group: 'pieces', icon: '🖼️', get name() { return decoUniOn() ? 'Sortilège des motifs' : 'Sortilège du décor'; }, desc: () => (decoUniOn() ? 'Ouvre la boutique des motifs, à poser sur les murs, les sols et les murets de tes pièces.' : 'Ouvre la boutique des papiers peints et des sols à motif pour tes pièces.') },
     { k: 'garden', unlock: true, group: 'pieces', icon: '🌳', name: 'Sortilège du jardin', desc: () => 'Transforme une pièce en jardin : murs au choix, herbe et ciel.' },
     { k: 'levels', unlock: true, group: 'pieces', icon: '🏢', name: 'Sortilège des étages', desc: () => 'Ajoute jusqu\'à 3 niveaux surélevés au fond de tes pièces. Un escalier 🪜 t\'est offert par message.' },
     { k: 'grow', icon: '🌱', name: 'Sortilège d\'agrandissement', desc: () => `+${setting('spellGrowTiles')} carreaux pour ton manoir, à placer où tu veux. Tu peux le lancer autant de fois que tu veux.`, repeat: true },
-    { k: 'paint', icon: '🎨', name: 'Sortilège de peinture', desc: () => 'Ouvre la vue Peinture : une couleur, un papier peint ou un sol à motif pour chaque panneau de mur et chaque carreau.' },
+    { k: 'paint', icon: '🎨', name: 'Sortilège de peinture', desc: () => (decoUniOn() ? 'Ouvre la vue Peinture : une couleur ou un motif pour chaque panneau de mur et chaque carreau.' : 'Ouvre la vue Peinture : une couleur, un papier peint ou un sol à motif pour chaque panneau de mur et chaque carreau.') },
     { k: 'found', icon: '🪨', name: 'Sortilège des fondations', desc: () => 'Surélève ton manoir sur une plate-forme, avec des marches pour y monter.' },
     { k: 'floor', icon: '🏰', name: 'Sortilège de l\'étage', desc: () => 'Ajoute un 1er étage à ton manoir, et l\'escalier pour y monter.' },
   ];

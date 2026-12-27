@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612271500">
+  <link rel="stylesheet" href="style.css?v=202612271600">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -197,7 +197,7 @@
             </button>
             <button id="homeDecoAtelier" class="mini home-card admin-card" hidden>
               <span class="tile-icon" style="background:#DCEBFA"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="4" fill="#F6D27A" stroke="#5A3E3A" stroke-width="2.4"/><path d="M11 4 V28 M17 4 V28 M23 4 V28" stroke="#5A3E3A" stroke-width="2" opacity=".5"/><circle cx="14" cy="16" r="2.4" fill="#E8906B" stroke="#5A3E3A" stroke-width="1.6"/></svg></span>
-              <span class="small-text"><span class="card-title">Atelier décor</span><span class="card-sub">Papiers peints et sols</span></span>
+              <span class="small-text"><span class="card-title" id="homeDecoAtelierT">Atelier décor</span><span class="card-sub" id="homeDecoAtelierS">Papiers peints et sols</span></span>
             </button>
             <button id="homeAdminContest" class="mini home-card admin-card">
               <span class="tile-icon" style="background:#FFF3CC"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5 H23 V13 A7 7 0 0 1 9 13 Z" fill="#FFC84A" stroke="#5A3E3A" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 8 H4 C4 14 6 16 9 16 M23 8 H28 C28 14 26 16 23 16" fill="none" stroke="#5A3E3A" stroke-width="2.4" stroke-linecap="round"/><rect x="14.5" y="19" width="3" height="5" fill="#5A3E3A"/><rect x="10" y="24" width="12" height="5" rx="1.5" fill="#B07AD8" stroke="#5A3E3A" stroke-width="2.4"/></svg></span>
@@ -1189,12 +1189,12 @@
     <header class="topbar">
       <div class="room-title">
         <button id="decoAdminBack" class="btn btn-ghost" title="Menu principal">←<span class="label-long">&nbsp;Menu</span></button>
-        <h1>Atelier décor 🎨</h1>
+        <h1 id="decoAdminTitle">Atelier décor 🎨</h1>
       </div>
     </header>
     <div class="rooms-body">
       <div class="atelier-intro">
-        <p>Papiers peints (murs) et sols vendus un par un dans la boutique. Importe un <strong>motif plat qui se répète</strong> (carré, sans angle) : le jeu le plaque lui-même sur le mur ou le sol, au bon angle. « Taille » = nombre de carreaux de large que couvre le motif.</p>
+        <p id="decoAdminIntro">Papiers peints (murs) et sols vendus un par un dans la boutique. Importe un <strong>motif plat qui se répète</strong> (carré, sans angle) : le jeu le plaque lui-même sur le mur ou le sol, au bon angle. « Taille » = nombre de carreaux de large que couvre le motif.</p>
         <div class="atelier-intro-actions">
           <select id="decoImportKind" class="coffre-select" aria-label="Type">
             <option value="wall">Papier peint</option>
@@ -1745,7 +1745,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612271500"></script>
-  <script src="game.js?v=202612271500"></script>
+  <script src="firebase-config.js?v=202612271600"></script>
+  <script src="game.js?v=202612271600"></script>
 </body>
 </html>
