@@ -14272,7 +14272,7 @@
       const op = it.dim ? ' opacity=".35" pointer-events="none"' : '';
       return it.line
         ? `<line x1="${it.line[0].x.toFixed(1)}" y1="${it.line[0].y.toFixed(1)}" x2="${it.line[1].x.toFixed(1)}" y2="${it.line[1].y.toFixed(1)}" stroke="${it.stroke}" stroke-width="1.2"${op}/>`
-        : `<polygon points="${pts(...it.poly)}" fill="${it.fill}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"${it.attrs}${op}/>`;
+        : `<polygon points="${pts(...it.poly)}" fill="${it.fill}" stroke="${String(it.fill).startsWith('url(') ? it.fill : ink}" stroke-width="1.6" stroke-linejoin="round"${it.attrs}${op}/>`;
     }).join('');
     const ghostSvg = ghosts.map((g) => `<polygon class="ms-ghost" data-u="${g.u}" data-v="${g.v}" points="${pts(...g.poly)}"/>`).join('');
     const all = [...items.flatMap((it) => it.poly || it.line || []), ...ghosts.flatMap((g) => g.poly)];
