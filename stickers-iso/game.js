@@ -1589,12 +1589,14 @@
   }
 
   function undo() {
+    if (msEditing()) { msUndoRedo(true); return; }
     if (!history.undo.length || gesture) return;
     history.redo.push(snapshot());
     restore(history.undo.pop());
   }
 
   function redo() {
+    if (msEditing()) { msUndoRedo(false); return; }
     if (!history.redo.length || gesture) return;
     history.undo.push(snapshot());
     restore(history.redo.pop());
@@ -1603,7 +1605,49 @@
   function updateUndoButtons() {
     $('#btnUndo').disabled = !history.undo.length;
     $('#btnRedo').disabled = !history.redo.length;
+    $('#msUndo').disabled = !msHist.undo.length;
+    $('#msRedo').disabled = !msHist.redo.length;
   }
+  // Grande maison, Construction et Peinture : un historique à part (la maison et la place des objets, qui suivent le recadrage).
+  const msHist = { undo: [], redo: [] };
+  let msLast = null, msLastRoom = null;
+  const msEditing = () => inMaisonRoom() && msMode !== 'deco';
+  const msSnap = () => JSON.stringify({ m: getMaison(), st: state.stickers });
+  function msHistStart() {
+    if (msLastRoom === state.roomId && msLast) return;
+    msLastRoom = state.roomId;
+    msHist.undo = []; msHist.redo = [];
+    msLast = msSnap();
+    updateUndoButtons();
+  }
+  function msHistRecord() {
+    const cur = msSnap();
+    if (msLast && cur !== msLast) {
+      msHist.undo.push(msLast);
+      if (msHist.undo.length > 80) msHist.undo.shift();
+      msHist.redo = [];
+    }
+    msLast = cur;
+    updateUndoButtons();
+  }
+  function msUndoRedo(back) {
+    const from = back ? msHist.undo : msHist.redo, to = back ? msHist.redo : msHist.undo;
+    if (!from.length) return;
+    to.push(msSnap());
+    const snap = from.pop();
+    const d = JSON.parse(snap);
+    const r = maisonRoom();
+    if (r) r.maison = d.m;
+    state.stickers = d.st;
+    msLast = snap;
+    renderStickers();
+    renderMaisonUi();
+    drawRoom();
+    scheduleSave();
+    updateUndoButtons();
+  }
+  $('#msUndo').addEventListener('click', () => msUndoRedo(true));
+  $('#msRedo').addEventListener('click', () => msUndoRedo(false));
 
   $('#btnUndo').addEventListener('click', undo);
   $('#btnRedo').addEventListener('click', redo);
@@ -14292,7 +14336,7 @@
   const MS_TOOLS = [['paint', '⬚ Carreaux'], ['stairs', '🪜 Escalier'], ['steps', '👣 Marches']];
   const maisonRoom = () => state.rooms.find((r) => r.maison && r.owner === (state.player && state.player.key)) || null;
   const inMaisonRoom = () => !!(currentRoom() && currentRoom().maison);
-  function msSave() { scheduleSave(); }
+  function msSave() { msHistRecord(); scheduleSave(); }
   // Recadre la maison dans la scène après une construction ; les meubles suivent (même déplacement, même échelle).
   function msRefit(first = false) {
     const m = getMaison();
@@ -14371,6 +14415,9 @@
     stageArea.classList.toggle('ms-editing-area', on && msMode !== 'deco');
     for (const id of ['#btnShape', '#btnColors']) $(id).hidden = on;
     if (!on) return;
+    // L'historique de la maison vaut pour Construction et Peinture ; en Décoration, c'est l'historique habituel des objets.
+    if (!editing) msLastRoom = null; else msHistStart();
+    updateUndoButtons();
     const m = getMaison();
     if (msFloor === 1 && !hasSpell('floor')) msFloor = 0;
     if (msMode === 'paint' && !hasSpell('paint')) msMode = 'build';
