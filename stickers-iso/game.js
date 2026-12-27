@@ -3191,11 +3191,25 @@
     adminCouncil: $('#screenAdminCouncil'),
     maintenance: $('#screenMaintenance'),
   };
+  // Garde anti double-clic : quand un écran met du temps à s'ouvrir, on reclique souvent… et ce clic tombait sur
+  // le nouvel écran (achat d'une enveloppe sans le vouloir). Les clics faits avant l'affichage, ou juste après
+  // (moins de UI_SETTLE_MS), sont ignorés.
+  const UI_SETTLE_MS = 600;
+  let uiShownAt = -Infinity;
+  const markUiShown = () => { uiShownAt = performance.now(); };
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted || e.timeStamp >= uiShownAt + UI_SETTLE_MS) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+  }, true);
   function showScreen(name) {
+    const changed = !!screens[name] && screens[name].hidden;
     roomScreenActive = name === 'room';
     for (const [key, el] of Object.entries(screens)) el.hidden = key !== name;
     if (name !== 'room' && !colorPicker.hidden) closeColorPicker(false);
     if (name === 'room') fitStage();
+    if (changed) markUiShown();
     // On retient l'écran (et la pièce) pour y revenir après une actualisation.
     if (name !== 'start') store(PLACE_KEY, JSON.stringify({ screen: name, roomId: state.roomId }));
     // Pile des écrans : un écran déjà dans la pile (retour) la raccourcit, un nouvel écran s'y ajoute.
@@ -4613,7 +4627,9 @@
 
   // Boutique : un écran de choix (enveloppes ou décor), puis la page choisie.
   let shopView = 'envelopes';
+  let lastShopView = null;
   function applyShopView() {
+    if (shopView !== lastShopView) { lastShopView = shopView; markUiShown(); }
     $('#shopFindObj').hidden = !featureOn('recherche') || !state.profile;
     if (state.profile) $('#shopFindObj .shop-find-sub').textContent = `· ${state.profile.stars || 0} 🌟`;
     $('#shopChoice').hidden = shopView !== 'choice';
