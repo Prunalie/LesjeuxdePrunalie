@@ -12345,9 +12345,10 @@
   // une enveloppe brouillon est créée dans l'atelier avec les stickers gardés.
   function renderEnvPropsAdmin() {
     const list = $('#coffreList');
-    const groups = envPropGroups(state.proposals).sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || b.created - a.created);
+    // Une enveloppe validée part dans l'atelier (en brouillon) : elle n'est plus listée ici.
+    const groups = envPropGroups(state.proposals).filter((gr) => gr.status !== 'accepted').sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || b.created - a.created);
     $('#coffreEmpty').hidden = groups.length > 0;
-    $('#coffreEmpty').textContent = 'Aucune enveloppe proposée pour l\'instant.';
+    $('#coffreEmpty').textContent = 'Aucune enveloppe à valider pour l\'instant.';
     for (const gr of groups) {
       const card = document.createElement('article');
       card.className = 'coffre-card envp-card';
