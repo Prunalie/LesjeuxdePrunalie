@@ -14236,6 +14236,14 @@
       const add = (depth, layer, poly, fill, attrs = '') => items.push({ key: depth * 10 + layer, poly, fill, attrs, dim });
       // Un mur cacherait-il un bout de sol (de n'importe quel étage) ? Alors il devient un muret.
       const hides = (wall, u0, v0) => allCells.some(([cu, cv, cf]) => (cu !== u0 || cv !== v0 || cf !== fi) && [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]].some(([a, b]) => inside(P(cu + a, cv + b, zOf[cf]), wall)));
+      // Hauteur du mur d'un côté d'une case (-1 : pas de mur là).
+      const wallHeight = (u, v, side) => {
+        if (!has(u, v) || (side === 'L' ? has(u - 1, v) : has(u, v - 1))) return -1;
+        const a = [u, v], b = side === 'L' ? [u, v + 1] : [u + 1, v];
+        const behind1 = fi === 0 && (side === 'L' ? hasF(1, u - 1, v) : hasF(1, u, v - 1));
+        const full = [P(a[0], a[1], zf), P(b[0], b[1], zf), P(b[0], b[1], zf + H), P(a[0], a[1], zf + H)];
+        return behind1 ? H : hides(full, u, v) ? 0.35 : H;
+      };
       for (const [u, v] of msCells(m.floors[fi].cells)) {
         const d = u + v;
         const pick = edit !== fi ? '' : brush ? ` data-pk="${msPanelKey(fi, u, v, 'F')}" class="ms-cell"` : ` data-u="${u}" data-v="${v}" class="ms-cell"`;
@@ -14252,6 +14260,12 @@
           if (behind1) continue; // pas de dessus de mur : le sol de l'étage arrive juste là
           const o = side === 'L' ? [-T, 0] : [0, -T];
           add(d, 0.5, [P(a[0], a[1], zf + h), P(b[0], b[1], zf + h), P(b[0] + o[0], b[1] + o[1], zf + h), P(a[0] + o[0], a[1] + o[1], zf + h)], shade(col.base, 0.15));
+          // Bout du mur, côté avant : là où le mur s'arrête (ou devient un muret plus bas), on voit son épaisseur.
+          const nh = side === 'L' ? wallHeight(u, v + 1, 'L') : wallHeight(u + 1, v, 'R');
+          if (nh < h) {
+            const z0 = zf + Math.max(0, nh);
+            add(d, 0.45, [P(b[0], b[1], z0), P(b[0] + o[0], b[1] + o[1], z0), P(b[0] + o[0], b[1] + o[1], zf + h), P(b[0], b[1], zf + h)], shade(col.base, side === 'L' ? -0.02 : -0.12));
+          }
         }
         if (hs.L && hs.R) {
           const z = zf + Math.min(hs.L, hs.R);
