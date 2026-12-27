@@ -5001,8 +5001,13 @@
     }
     buying = true;
     const results = [];
+    // Pas de doublon dans un même paquet : chaque objet tiré sort du tirage (s'il y a moins d'objets que d'enveloppes,
+    // on repart de toute l'enveloppe une fois tous sortis).
+    let pool = [...list];
     for (let i = 0; i < n; i++) {
-      const pick = drawSticker(list);
+      if (!pool.length) pool = [...list];
+      const pick = drawSticker(pool);
+      pool = pool.filter((x) => x.id !== pick.id);
       const isNew = owned(pick.id) === 0;
       state.profile.inventory[pick.id] = owned(pick.id) + 1;
       results.push({ img: pick, isNew });
