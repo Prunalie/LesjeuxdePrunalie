@@ -823,16 +823,18 @@
     };
     // along : vecteur écran d'un carreau vers la droite du motif ; down : vers le bas du motif.
     // sx = -1 pour le mur de gauche, dont l'axe du motif va vers la gauche : un décalage « vers la droite » reste vers la droite à l'écran.
-    const texture = (d, along, down, origin, sx = 1) => {
+    const texture = (d, along, down, origin, sx = 1, zoom = 1) => {
       const id = `deco${++decoSeq}`;
-      const wu = Math.max(0.5, Math.min(12, Number(d.size) || 2)), hu = wu * d.h / d.w;
+      const wu = Math.max(0.25, Math.min(24, (Number(d.size) || 2) * (Number(zoom) || 1))), hu = wu * d.h / d.w;
       const fx = (Number(d.offX) || 0) * sx, fy = Number(d.offY) || 0; // décalage réglé à la main, en part de motif
       origin = { x: origin.x + along.x * wu * fx + down.x * hu * fy, y: origin.y + along.y * wu * fx + down.y * hu * fy };
       const m = [along.x * wu / d.w, along.y * wu / d.w, down.x * hu / d.h, down.y * hu / d.h, origin.x, origin.y].map((n) => n.toFixed(5)).join(' ');
       defs.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" x="0" y="0" width="${d.w}" height="${d.h}" patternTransform="matrix(${m})"><image href="${d.data}" width="${d.w}" height="${d.h}" preserveAspectRatio="none"/></pattern>`);
       return `url(#${id})`;
     };
-    const decoWL = decoFor(garden && g.gwL !== 'full' ? 'halfLeftDeco' : 'wallLeftDeco'), decoWR = decoFor(garden && g.gwR !== 'full' ? 'halfRightDeco' : 'wallRightDeco'), decoF = decoFor('floorDeco'), decoLF = decoFor('levelFloorDeco');
+    const keyWL = garden && g.gwL !== 'full' ? 'halfLeftDeco' : 'wallLeftDeco', keyWR = garden && g.gwR !== 'full' ? 'halfRightDeco' : 'wallRightDeco';
+    const decoWL = decoFor(keyWL), decoWR = decoFor(keyWR), decoF = decoFor('floorDeco'), decoLF = decoFor('levelFloorDeco');
+    const zoomOf = (key) => Number(colors && colors[key + 'Zoom']) || 1; // taille du motif réglée sur cette surface
     const W = sh.w, D = sh.d, Z = g.wallTiles;
     const C = P(0, 0), R = P(W, 0), L = P(0, D), B = P(W, D);
     const up = (p) => ({ x: p.x, y: p.y - g.wallPx });
@@ -843,8 +845,8 @@
 
     // Murs (ou haies pour un jardin)
     const wallDown = { x: 0, y: TILE_Z * k * DECO_VK };
-    const fillWL = decoWL ? texture(decoWL, { x: -TILE_X * k, y: TILE_Y * k }, wallDown, upL(C), -1) : wallLeft;
-    const fillWR = decoWR ? texture(decoWR, { x: TILE_X * k, y: TILE_Y * k }, wallDown, upR(C)) : wallRight;
+    const fillWL = decoWL ? texture(decoWL, { x: -TILE_X * k, y: TILE_Y * k }, wallDown, upL(C), -1, zoomOf(keyWL)) : wallLeft;
+    const fillWR = decoWR ? texture(decoWR, { x: TILE_X * k, y: TILE_Y * k }, wallDown, upR(C), 1, zoomOf(keyWR)) : wallRight;
     // Ouvertures dans les murs (essai admin) : { wall: 'L' | 'R', x: milieu (0-1 le long du mur), w: largeur, y: bas, h: hauteur (0-1) }.
     const holes = !garden && trialView() && Array.isArray(colors && colors.holes) ? colors.holes.filter((h) => h && (h.wall === 'L' || h.wall === 'R')) : [];
     const holePts = (h) => {
@@ -886,7 +888,7 @@
     if (!garden || (g.wallL && g.wallR)) parts.push(`<line x1="${C.x.toFixed(1)}" y1="${C.y.toFixed(1)}" x2="${C.x.toFixed(1)}" y2="${(C.y - Math.min(g.wallL, g.wallR)).toFixed(1)}" stroke="${shade(wallLeft, -0.3)}" stroke-opacity=".35" stroke-width="2"/>`);
 
     // Sol
-    const fillF = decoF ? texture(decoF, { x: TILE_X * k, y: TILE_Y * k }, { x: -TILE_X * k, y: TILE_Y * k }, C) : floor;
+    const fillF = decoF ? texture(decoF, { x: TILE_X * k, y: TILE_Y * k }, { x: -TILE_X * k, y: TILE_Y * k }, C, 1, zoomOf('floorDeco')) : floor;
     parts.push(`<polygon points="${pts(C, R, B, L)}" fill="${fillF}"/>`);
     if (!decoF) floorPattern(parts, P, W, D, 0, floor, garden, k);
 
@@ -896,7 +898,7 @@
       const z1 = z + lv.h;
       const lc = levelColors(colors || {}, shape);
       // Sol à motif de l'étage (plate-forme) : le motif part du coin du fond, à la hauteur du dessus.
-      const top = decoLF ? texture(decoLF, { x: TILE_X * k, y: TILE_Y * k }, { x: -TILE_X * k, y: TILE_Y * k }, P(0, 0, z1)) : lc.levelFloor;
+      const top = decoLF ? texture(decoLF, { x: TILE_X * k, y: TILE_Y * k }, { x: -TILE_X * k, y: TILE_Y * k }, P(0, 0, z1), 1, zoomOf('levelFloorDeco')) : lc.levelFloor;
       // Face avant gauche (côté v = d) et face avant droite (côté u = w).
       parts.push(`<polygon points="${pts(P(0, lv.d, z), P(lv.w, lv.d, z), P(lv.w, lv.d, z1), P(0, lv.d, z1))}" fill="${lc.levelLeft}"/>`);
       parts.push(`<polygon points="${pts(P(lv.w, 0, z), P(lv.w, lv.d, z), P(lv.w, lv.d, z1), P(lv.w, 0, z1))}" fill="${lc.levelRight}"/>`);
@@ -5607,6 +5609,34 @@
   let decoAsPlayer = asPlayer; // admin : ne voir que ses achats, comme un joueur
   // L'herbe du jardin est offerte à toutes : pas en vente, et toujours dans les sols de chacune.
   const isGrass = (d) => !!d && d.kind === 'floor' && normalizeText(d.name || '') === 'herbe';
+  // Essai admin : plus de « papiers peints » et de « sols » séparés, une seule catégorie Décor. Chaque motif se pose
+  // partout (murs, sol, demi-murs, panneaux de la grande maison), et sa taille se règle sur chaque surface (zoom).
+  function decoUniOn() { return trialView(); }
+  const DECO_ZOOMS = [0.25, 0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4];
+  const zoomStep = (z, dir) => {
+    const i = DECO_ZOOMS.findIndex((x) => x >= (Number(z) || 1) - 0.001);
+    return DECO_ZOOMS[Math.max(0, Math.min(DECO_ZOOMS.length - 1, (i < 0 ? DECO_ZOOMS.length - 1 : i) + dir))];
+  };
+  // Petit réglage « Taille du motif : − 100 % + » ; onChange(nouveau zoom).
+  function decoZoomRow(z, onChange, label = 'Taille du motif') {
+    const row = document.createElement('div');
+    row.className = 'deco-zoom';
+    row.innerHTML = `<span class="deco-zoom-lab"></span><button type="button" class="btn deco-zoom-btn" aria-label="Motif plus petit">−</button><output></output><button type="button" class="btn deco-zoom-btn" aria-label="Motif plus grand">＋</button><button type="button" class="btn btn-ghost deco-zoom-reset">100 %</button>`;
+    row.querySelector('.deco-zoom-lab').textContent = label;
+    const out = row.querySelector('output');
+    const show = () => { out.textContent = `${Math.round((Number(z) || 1) * 100)} %`; };
+    const set = (nz) => { z = nz; show(); onChange(nz); };
+    const [minus, plus] = row.querySelectorAll('.deco-zoom-btn');
+    minus.addEventListener('click', () => set(zoomStep(z, -1)));
+    plus.addEventListener('click', () => set(zoomStep(z, 1)));
+    row.querySelector('.deco-zoom-reset').addEventListener('click', () => set(1));
+    show();
+    return row;
+  }
+  // Les motifs que l'on peut poser sur une surface (tous en mode Décor unique).
+  const decoChoices = (kind) => (decoUniOn() && kind !== 'post'
+    ? [...decoList('wall'), ...decoList('floor'), ...(kind === 'halfwall' ? decoList('halfwall') : [])].sort(decoByName)
+    : decoList(kind));
   const decoOwned = (id) => (state.isAdmin && !decoAsPlayer) || isGrass(state.decos.get(id)) || !!(state.profile && state.profile.decos && state.profile.decos[id]);
   const decoByName = (a, b) => (a.collection || '').localeCompare(b.collection || '', 'fr') || (a.name || '').localeCompare(b.name || '', 'fr');
   // Les décors privés (🔒) ne sont ni en vente ni chez les joueurs : l'administratrice les pose gratuitement.
@@ -5680,7 +5710,7 @@
   function renderDecoPicker() {
     smRestore(); // on quitte le réglage sur mesure sans poser : le mur revient comme avant
     const slot = DECO_SLOTS[decoSlot];
-    $('#decoPickTitle').textContent = slot.title;
+    $('#decoPickTitle').textContent = decoUniOn() && slot.kind !== 'post' ? `Décor · ${{ wallLeftDeco: 'mur gauche', wallRightDeco: 'mur droit', floorDeco: 'sol', halfLeftDeco: 'demi-mur gauche', halfRightDeco: 'demi-mur droit', levelFloorDeco: 'sol de l\'étage' }[decoSlot] || ''}` : slot.title;
     const list = $('#decoPickList');
     list.innerHTML = '';
     const cur = state.colors[decoSlot] || '';
@@ -5697,8 +5727,17 @@
     const otherDeco = otherId && state.decos.get(otherId);
     if (otherDeco && otherId !== cur) action(`Même que le ${slot.otherName} : ${otherDeco.name}`, 'btn-primary', () => applyDeco(otherId));
     if (cur) action('✕ Retirer', 'btn-ghost', () => applyDeco(''));
+    if (decoUniOn() && cur && slot.kind !== 'post') {
+      list.appendChild(decoZoomRow(state.colors[decoSlot + 'Zoom'] || 1, (z) => {
+        const before = snapshot();
+        if (z === 1) delete state.colors[decoSlot + 'Zoom']; else state.colors[decoSlot + 'Zoom'] = z;
+        commit(before);
+        drawRoom();
+        scheduleSave();
+      }));
+    }
     if (slot.kind === 'wall' && featureOn('papier')) smSection(list, cur);
-    const owned = decoList(slot.kind).filter((d) => decoOwned(d.id));
+    const owned = decoChoices(slot.kind).filter((d) => decoOwned(d.id));
     decoGroups(owned, list, (d) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -5714,7 +5753,7 @@
     if (!owned.length) {
       const p = document.createElement('p');
       p.className = 'muted deco-empty';
-      p.textContent = slot.kind === 'post' ? 'Aucun poteau pour l\'instant : importe-en dans l\'Atelier décor (les poteaux par défaut restent en place).' : slot.kind === 'halfwall' ? 'Aucun demi-mur pour l\'instant : importe-en dans l\'Atelier décor.' : slot.kind === 'floor' ? 'Aucun sol pour l\'instant : il y en a à la boutique (🎨 Décor).' : 'Aucun papier peint pour l\'instant : il y en a à la boutique (🎨 Décor).';
+      p.textContent = decoUniOn() && slot.kind !== 'post' ? 'Aucun décor pour l\'instant : il y en a à la boutique (🎨 Décor).' : slot.kind === 'post' ? 'Aucun poteau pour l\'instant : importe-en dans l\'Atelier décor (les poteaux par défaut restent en place).' : slot.kind === 'halfwall' ? 'Aucun demi-mur pour l\'instant : importe-en dans l\'Atelier décor.' : slot.kind === 'floor' ? 'Aucun sol pour l\'instant : il y en a à la boutique (🎨 Décor).' : 'Aucun papier peint pour l\'instant : il y en a à la boutique (🎨 Décor).';
       list.appendChild(p);
     }
   }
@@ -5821,6 +5860,7 @@
   };
   const DV_SECTION = {
     wall: { title: 'Papiers peints', tag: 'Mur', bg: '#FFE08A', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 L12 9 V21 L3 17 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M12 9 L21 5 V17 L12 21 Z" fill="#F7A8B8" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
+    all: { title: 'Décor : murs, sols et demi-murs', tag: 'Décor', bg: '#F7D6E0', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 L12 9 V21 L3 17 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M12 9 L21 5 V17 L12 21 Z" fill="#F7A8B8" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
     floor: { title: 'Sols', tag: 'Sol', bg: '#C9E8D9', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 L21 11 L12 16 L3 11 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M3 11 V14 L12 19 L21 14 V11" fill="#DDAB70" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
   };
   const DV_CHECK = '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="#5A3E3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -5836,14 +5876,15 @@
     const list = $('#decoShopList');
     list.innerHTML = '';
     const smShop = smShopList();
-    const shopList = (k) => (k === 'wall' ? [...smShop, ...decoList(k, true)] : decoList(k, true));
-    const kinds = ['wall', 'floor'].filter((k) => shopList(k).length);
+    const uni = decoUniOn();
+    const shopList = (k) => (k === 'all' ? [...smShop, ...[...decoList('wall', true), ...decoList('floor', true)].sort(decoByName)] : k === 'wall' ? [...smShop, ...decoList(k, true)] : decoList(k, true));
+    const kinds = (uni ? ['all'] : ['wall', 'floor']).filter((k) => shopList(k).length);
     if (kinds.length && !kinds.includes(decoShopKind)) decoShopKind = kinds[0];
     $('#decoTabs').hidden = kinds.length < 2;
     document.querySelectorAll('#decoTabs .dv-tab').forEach((t) => t.classList.toggle('active', t.dataset.kind === decoShopKind));
     if (!kinds.length) { list.innerHTML = '<p class="muted deco-empty">Rien en vente pour l\'instant.</p>'; return; }
     for (const kind of kinds) {
-      const meta = DV_SECTION[kind];
+      const meta = DV_SECTION[kind] || DV_SECTION.all;
       const sec = document.createElement('section');
       sec.className = 'dv-sec';
       sec.id = kind === 'wall' ? 'decoSecWall' : 'decoSecFloor';
@@ -5866,7 +5907,7 @@
         const own = decoOwned(d.id);
         const card = document.createElement('div');
         card.className = 'dv-card';
-        card.innerHTML = `<div class="dv-preview"><span class="dv-tag">${DV_ICON[kind]}${meta.tag}</span></div><div class="dv-name"></div>`;
+        card.innerHTML = `<div class="dv-preview">${kind === 'all' ? '' : `<span class="dv-tag">${DV_ICON[kind]}${meta.tag}</span>`}</div><div class="dv-name"></div>`;
         card.querySelector('.dv-preview').style.backgroundImage = `url("${d.url}")`;
         card.querySelector('.dv-preview').style.backgroundSize = decoBgSize(d);
         card.querySelector('.dv-name').textContent = d.name;
@@ -5908,7 +5949,7 @@
     const colors = { ...DEFAULT_COLORS };
     const pid = d.product ? smTryId(d.motif) : (d.previewId || d.id); // motif sur mesure : de nouvelles couleurs à chaque essai
     $('#decoPreviewNote').textContent = d.product ? 'Un exemple de couleurs : touche encore « Tester » pour en voir d\'autres. Une fois acheté, c\'est toi qui choisis !' : 'Aperçu';
-    if (d.kind === 'wall') { colors.wallLeftDeco = pid; colors.wallRightDeco = pid; } else colors.floorDeco = pid;
+    if (decoUniOn()) { colors.wallLeftDeco = pid; colors.wallRightDeco = pid; colors.floorDeco = pid; } else if (d.kind === 'wall') { colors.wallLeftDeco = pid; colors.wallRightDeco = pid; } else colors.floorDeco = pid;
     $('#decoPreviewSvg').innerHTML = roomSvg(colors, null);
     const box = $('#decoPreviewActions');
     box.innerHTML = '';
@@ -14018,12 +14059,12 @@
     const defs = [];
     const patDone = new Set();
     // Motif posé sur un panneau : aligné sur toute la maison, comme dans les pièces.
-    const pattern = (d, side, zTop) => {
-      const id = `msp-${d.id}-${side}-${Math.round(zTop * 100)}`;
+    const pattern = (d, side, zTop, zoom = 1) => {
+      const id = `msp-${d.id}-${side}-${Math.round(zTop * 100)}-${Math.round((Number(zoom) || 1) * 100)}`.replace(/[^\w-]/g, '_');
       if (!patDone.has(id)) {
         patDone.add(id);
         const TX = TILE_X, TY = TILE_Y, TZ = TILE_Z;
-        const wu = Math.max(0.5, Math.min(12, Number(d.size) || 2)), hu = (wu * d.h) / d.w;
+        const wu = Math.max(0.25, Math.min(24, (Number(d.size) || 2) * (Number(zoom) || 1))), hu = (wu * d.h) / d.w;
         const along = side === 'L' ? { x: -TX, y: TY } : { x: TX, y: TY };
         const down = side === 'F' ? { x: -TX, y: TY } : { x: 0, y: TZ * DECO_VK };
         const o = { x: 0, y: -zTop * TZ };
@@ -14037,7 +14078,7 @@
       if (!pt) return base;
       if (pt.c) return pt.c;
       const d = pt.d && state.decos.get(pt.d);
-      if (d && d.w && d.h && d.kind === (side === 'F' ? 'floor' : 'wall')) return pattern(d, side, zTop);
+      if (d && d.w && d.h && (decoUniOn() ? d.kind === 'wall' || d.kind === 'floor' : d.kind === (side === 'F' ? 'floor' : 'wall'))) return pattern(d, side, zTop, pt.z);
       return base;
     };
     const TX = TILE_X, TY = TILE_Y, TZ = TILE_Z;
@@ -14352,16 +14393,21 @@
         if (msBrush.type !== 'color') { msBrush = { type: 'color', c: msBrush.c || m.colors.wallLeft }; renderMaison(); }
         openColorPickerFor({ label: 'Couleur du pinceau', get: () => msBrush.c || m.colors.wallLeft, set: (hex) => { msBrush = { type: 'color', c: hex }; renderMaison(); } });
       }, msBrush.c || m.colors.wallLeft);
-      mk(dB && dB.kind === 'wall' ? dB.name : 'Papier peint', dB && dB.kind === 'wall', () => msOpenDecos('wall'), dB && dB.kind === 'wall' ? `center / cover url("${dB.url}")` : null);
-      mk(dB && dB.kind === 'floor' ? dB.name : 'Sol à motif', dB && dB.kind === 'floor', () => msOpenDecos('floor'), dB && dB.kind === 'floor' ? `center / cover url("${dB.url}")` : null);
+      if (decoUniOn()) {
+        mk(dB ? dB.name : 'Décor', !!dB, () => msOpenDecos('all'), dB ? `center / cover url("${dB.url}")` : null);
+      } else {
+        mk(dB && dB.kind === 'wall' ? dB.name : 'Papier peint', dB && dB.kind === 'wall', () => msOpenDecos('wall'), dB && dB.kind === 'wall' ? `center / cover url("${dB.url}")` : null);
+        mk(dB && dB.kind === 'floor' ? dB.name : 'Sol à motif', dB && dB.kind === 'floor', () => msOpenDecos('floor'), dB && dB.kind === 'floor' ? `center / cover url("${dB.url}")` : null);
+      }
       mk('⌫ Gomme', msBrush.type === 'erase', () => { msBrush = { type: 'erase', c: msBrush.c }; renderMaison(); });
+      if (decoUniOn() && dB) pb.appendChild(decoZoomRow(msBrush.z || 1, (z) => { msBrush = { ...msBrush, z }; }, 'Taille'));
     }
     $('#msHint').textContent = {
       paint: 'Touche un carreau en pointillés pour agrandir l\'étage, un carreau du sol pour le retirer.',
       stairs: 'Touche un carreau du sol pour y poser le bas de l\'escalier (3 carreaux). Touche-le encore pour le tourner.',
       steps: m.platform ? 'Touche un carreau au bord du rez-de-chaussée pour y ajouter des marches. Touche encore pour changer de côté ou les retirer.' : 'Monte d\'abord la plate-forme pour pouvoir ajouter des marches.',
       brush: msBrush.type === 'erase' ? 'Gomme : touche un panneau de mur ou un carreau du sol pour lui rendre la couleur de base.'
-        : msBrush.type === 'deco' ? ((state.decos.get(msBrush.id) || {}).kind === 'floor' ? 'Touche les carreaux du sol à recouvrir de ce motif.' : 'Touche les panneaux de mur à tapisser.')
+        : msBrush.type === 'deco' ? (decoUniOn() ? 'Touche les panneaux de mur, les murets et les carreaux du sol à recouvrir de ce motif (retouche-les pour changer sa taille).' : (state.decos.get(msBrush.id) || {}).kind === 'floor' ? 'Touche les carreaux du sol à recouvrir de ce motif.' : 'Touche les panneaux de mur à tapisser.')
           : 'Touche les panneaux de mur et les carreaux du sol à peindre de cette couleur.',
     }[msTool] || '';
     $('#msSliders').hidden = msMode !== 'build';
@@ -14446,10 +14492,10 @@
   }
   let msBrush = { type: 'color', c: null };
   function msOpenDecos(kind) {
-    $('#decoPickTitle').textContent = kind === 'wall' ? 'Papiers peints' : 'Sols à motif';
+    $('#decoPickTitle').textContent = kind === 'all' ? 'Décor' : kind === 'wall' ? 'Papiers peints' : 'Sols à motif';
     const list = $('#decoPickList');
     list.innerHTML = '';
-    const owned = decoList(kind).filter((d) => decoOwned(d.id));
+    const owned = (kind === 'all' ? decoChoices('wall') : decoList(kind)).filter((d) => decoOwned(d.id));
     decoGroups(owned, list, (d) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -14459,13 +14505,13 @@
       n.className = 'deco-name';
       n.textContent = d.name;
       b.appendChild(n);
-      b.addEventListener('click', () => { msBrush = { type: 'deco', id: d.id, c: msBrush.c }; decoPicker.hidden = true; renderMaison(); });
+      b.addEventListener('click', () => { msBrush = { type: 'deco', id: d.id, c: msBrush.c, z: msBrush.z || 1 }; decoPicker.hidden = true; renderMaison(); });
       return b;
     });
     if (!owned.length) {
       const p = document.createElement('p');
       p.className = 'muted deco-empty';
-      p.textContent = kind === 'wall' ? 'Aucun papier peint pour l\'instant : on en trouve dans la boutique.' : 'Aucun sol à motif pour l\'instant : on en trouve dans la boutique.';
+      p.textContent = kind === 'all' ? 'Aucun décor pour l\'instant : on en trouve dans la boutique.' : kind === 'wall' ? 'Aucun papier peint pour l\'instant : on en trouve dans la boutique.' : 'Aucun sol à motif pour l\'instant : on en trouve dans la boutique.';
       list.appendChild(p);
     }
     decoPicker.hidden = false;
@@ -14478,8 +14524,8 @@
     else if (msBrush.type === 'deco') {
       const d = state.decos.get(msBrush.id);
       if (!d) return;
-      if ((side === 'F') !== (d.kind === 'floor')) { toast(d.kind === 'floor' ? 'Ce motif se pose sur le sol.' : 'Ce papier peint se pose sur les murs.'); return; }
-      m.paint[pk] = { d: d.id };
+      if (!decoUniOn() && (side === 'F') !== (d.kind === 'floor')) { toast(d.kind === 'floor' ? 'Ce motif se pose sur le sol.' : 'Ce papier peint se pose sur les murs.'); return; }
+      m.paint[pk] = decoUniOn() && msBrush.z && msBrush.z !== 1 ? { d: d.id, z: msBrush.z } : { d: d.id };
     } else {
       if (!msBrush.c) msBrush.c = m.colors.wallLeft;
       m.paint[pk] = { c: msBrush.c };
