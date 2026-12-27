@@ -15595,7 +15595,8 @@
   // un jour sans cadeau choisi donne le cadeau par défaut. La joueuse : profile.advent = { year, opened: { jour: date } }.
   // ---------------------------------------------------------------------------
   // Ouvert à toutes les joueuses pendant le mois de décembre (heure de Paris) ; l'administratrice le voit toujours.
-  const adventSeason = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', month: '2-digit' }).format(new Date()) === '12';
+  // Le calendrier est ouvert aux joueuses du 1er au 25 décembre ; ensuite il reste en archive chez l'administratrice.
+  const adventSeason = () => { const [m, d] = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number); return m === 12 && d <= 25; };
   const eventsOn = () => !!state.isAdmin || adventSeason();
   // (Potions et éclats de cristal ne sont pas encore ouverts aux joueuses : pas proposés en cadeau.)
   const ADVENT_TYPES = [['points', '🪙 Pièces'], ['stars', '🌟 Étoiles'], ['sticker', '🧸 Un objet (sticker)'], ['deco', '🖼️ Un papier peint ou sol'], ['feature', '✨ Une nouveauté']];
@@ -15873,7 +15874,7 @@
     const todo = D >= 1 && D <= 25 && state.profile && !adventState().opened[D] && !isFeatureDay(D);
     showFee(tab, todo, 'Le tiroir du jour t\'attend');
     showFee(tile, todo, 'Le tiroir du jour t\'attend');
-    $('#homeAventSub').textContent = D < 1 ? 'Ouverture le 1er décembre' : D > 25 ? 'Joyeux Noël !' : todo ? `Le tiroir du ${adventDateLabel(D)} t'attend` : 'Reviens demain pour le tiroir suivant';
+    $('#homeAventSub').textContent = !adventSeason() ? '🔒 Archive (fermé aux joueuses)' : D < 1 ? 'Ouverture le 1er décembre' : D > 25 ? 'Joyeux Noël !' : todo ? `Le tiroir du ${adventDateLabel(D)} t'attend` : 'Reviens demain pour le tiroir suivant';
   }
   function swipeNav(el, dir, go) {
     let sx = null, sy = null, moved = false;
