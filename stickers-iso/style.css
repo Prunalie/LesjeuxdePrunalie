@@ -3981,3 +3981,26 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .motif-bar-lab { font-weight: 700; font-size: .85rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .motif-bar .deco-zoom-btn { min-width: 36px; padding: 2px 8px; }
 .motif-bar .motif-ok { padding: 4px 12px; }
+
+/* Vœu du chaudron (essai) */
+.po-cauldron.wishable { cursor: pointer; }
+.po-wish-btn { margin-top: 6px; padding: 6px 14px; border-radius: 999px; border: 1px solid #D2BF93; background: rgba(255,215,106,.15); color: #FFE7A8; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.wish-box { max-width: 560px; width: calc(100% - 20px); max-height: calc(100vh - 40px); display: flex; flex-direction: column; }
+.wish-sub { margin: 0 0 10px; }
+.wish-modes { display: flex; gap: 8px; margin-bottom: 10px; }
+.wish-mode { flex: 1; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.wish-mode.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+#wishListPart { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+#wishListPart[hidden] { display: none; }
+.wish-count { margin: 0; font-weight: 700; }
+.wish-chosen { display: flex; flex-wrap: wrap; gap: 6px; }
+.wish-chip { position: relative; width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--accent); background: #fff; padding: 3px; cursor: pointer; }
+.wish-chip img { width: 100%; height: 100%; object-fit: contain; }
+.wish-x { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 10px; line-height: 18px; }
+.wish-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; overflow-y: auto; min-height: 120px; max-height: 42vh; padding: 2px; }
+.wish-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 12px; border: 2px solid transparent; background: rgba(255,255,255,.6); cursor: pointer; font: inherit; color: var(--ink); }
+.wish-item.on { border-color: var(--accent); background: rgba(255,215,106,.35); }
+.wish-item-img { width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; }
+.wish-item-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.wish-item-name { font-size: 11px; line-height: 1.15; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.wish-random { padding: 14px; border-radius: 12px; background: rgba(255,215,106,.18); font-weight: 600; }

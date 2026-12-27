@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612271800">
+  <link rel="stylesheet" href="style.css?v=202612271900">
   <script>try{var t=localStorage.getItem("ma-petite-piece:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -923,6 +923,7 @@
         <div class="po-cauldron-wrap">
           <div id="poCauldron" class="po-cauldron"></div>
           <span class="po-cauldron-cap">7 potions<br>= 1 nouvel objet</span>
+          <button id="poWishBtn" class="po-wish-btn" type="button" hidden>✨ Faire un vœu</button>
         </div>
       </div>
       <p id="poFull" class="po-full" hidden>Ton étagère est pleine ! Le chaudron t'attend ✨</p>
@@ -1297,6 +1298,26 @@
   </div>
 
   <!-- Potions empoisonnées : on peut les revendre -->
+  <!-- Vœu du chaudron (essai administratrice) : jusqu'à 10 objets souhaités, ou au hasard -->
+  <div id="wishDialog" class="modal" hidden>
+    <div class="modal-box wish-box" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+      <div class="modal-head"><h2 id="wishTitle" class="modal-title">✨ Ton vœu au chaudron</h2><button id="wishClose" class="modal-x" type="button" aria-label="Fermer">✕</button></div>
+      <p class="muted wish-sub">Choisis jusqu'à 10 objets que tu n'as pas encore. Quand tu verseras tes 7 potions, le chaudron t'en donnera un au hasard parmi eux.</p>
+      <div class="wish-modes" role="radiogroup" aria-label="Mon vœu">
+        <button type="button" class="wish-mode" data-mode="list">🎯 Mes objets</button>
+        <button type="button" class="wish-mode" data-mode="random">🎲 Au hasard</button>
+      </div>
+      <div id="wishListPart">
+        <p id="wishCount" class="wish-count"></p>
+        <div id="wishChosen" class="wish-chosen"></div>
+        <input id="wishSearch" class="field" type="search" placeholder="Chercher un objet" aria-label="Chercher un objet">
+        <div id="wishResults" class="wish-results"></div>
+      </div>
+      <p id="wishRandomPart" class="wish-random" hidden>🎲 Le chaudron choisira pour toi un objet que tu n'as pas encore, dans toutes les enveloppes en vente.</p>
+      <div class="modal-actions"><button id="wishOk" class="btn btn-primary" type="button">C'est mon vœu</button></div>
+    </div>
+  </div>
+
   <div id="poisonDialog" class="modal" hidden>
     <div class="modal-box poison-box" role="dialog" aria-modal="true" aria-labelledby="poisonTitle">
       <p class="poison-kicker">Série perdue</p>
@@ -1755,7 +1776,7 @@
   <!-- Firebase : sauvegarde en ligne des stickers (voir firebase-config.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js?v=202612271800"></script>
-  <script src="game.js?v=202612271800"></script>
+  <script src="firebase-config.js?v=202612271900"></script>
+  <script src="game.js?v=202612271900"></script>
 </body>
 </html>

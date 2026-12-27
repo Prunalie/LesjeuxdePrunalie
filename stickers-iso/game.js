@@ -15531,6 +15531,7 @@
     foot.textContent = done ? `Potion terminée ✓ Elle a rejoint ton étagère. Demain, ta bourse vaudra ${next} 🪙.`
       : `Potion terminée : elle rejoint ton étagère et ta bourse passe à ${next} 🪙 demain.`;
     ol.appendChild(foot);
+    syncWishBtn();
     const pour = $('#poPour');
     pour.disabled = !full;
     pour.textContent = full ? `Verser les ${PO_MAX} potions` : `Verser dans le chaudron · ${good}/${PO_MAX}`;
@@ -15559,10 +15560,96 @@
     renderPotions(poStatus);
   });
   // Le chaudron : un objet nouveau, au hasard parmi les enveloppes en vente.
+  // Vœu (essai administratrice) : si la joueuse a choisi des objets, le chaudron prend l'un d'eux (pas encore possédé).
+  const wishOn = () => trialView();
+  const WISH_MAX = 10;
+  const wishable = () => { const live = new Set(liveEnvelopes().map((e) => e.id)); return [...state.images.values()].filter((i) => i.catalog && i.url && live.has(i.envelope) && owned(i.id) === 0); };
+  const wishIds = () => { const w = potionsData().wish; return Array.isArray(w) ? w : []; };
+  const wishLeft = () => { const ok = new Set(wishable().map((i) => i.id)); return wishIds().filter((id) => ok.has(id)); };
   function cauldronPick() {
-    const live = new Set(liveEnvelopes().map((e) => e.id));
-    const pool = [...state.images.values()].filter((i) => i.catalog && i.url && live.has(i.envelope) && owned(i.id) === 0);
+    if (wishOn() && !potionsData().wishRandom) {
+      const left = wishLeft();
+      if (left.length) return state.images.get(left[Math.floor(Math.random() * left.length)]);
+    }
+    const pool = wishable();
     return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  }
+  let wishDraft = null; // { ids, random } pendant le choix
+  function openWish() {
+    if (!wishOn()) return;
+    const d = potionsData();
+    wishDraft = { ids: wishLeft(), random: !!d.wishRandom };
+    $('#wishSearch').value = '';
+    renderWish();
+    $('#wishDialog').hidden = false;
+  }
+  function renderWish() {
+    const w = wishDraft;
+    document.querySelectorAll('.wish-mode').forEach((b) => { const on = (b.dataset.mode === 'random') === w.random; b.classList.toggle('active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    $('#wishListPart').hidden = w.random;
+    $('#wishRandomPart').hidden = !w.random;
+    $('#wishCount').textContent = w.ids.length ? `${w.ids.length} / ${WISH_MAX} objets choisis` : `Aucun objet choisi pour l'instant (sans choix, le chaudron choisit au hasard).`;
+    const chosen = $('#wishChosen');
+    chosen.innerHTML = '';
+    for (const id of w.ids) {
+      const img = state.images.get(id);
+      if (!img) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wish-chip';
+      b.title = `Retirer ${objectLabel(img)}`;
+      b.innerHTML = '<img alt=""><span class="wish-x" aria-hidden="true">✕</span>';
+      b.querySelector('img').src = img.url;
+      b.addEventListener('click', () => { w.ids = w.ids.filter((x) => x !== id); renderWish(); });
+      chosen.appendChild(b);
+    }
+    const q = $('#wishSearch').value.trim();
+    const box = $('#wishResults');
+    box.innerHTML = '';
+    let list = wishable();
+    if (q) list = list.filter(objSearchMatch(q));
+    list.sort((a, b) => objectLabel(a).localeCompare(objectLabel(b), 'fr'));
+    for (const img of list.slice(0, 90)) {
+      const sel = w.ids.includes(img.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wish-item' + (sel ? ' on' : '');
+      b.dataset.rarity = img.rarity || 'common';
+      b.innerHTML = '<span class="wish-item-img"><img alt="" loading="lazy"></span><span class="wish-item-name"></span>';
+      b.querySelector('img').src = img.url;
+      b.querySelector('.wish-item-name').textContent = objectLabel(img);
+      b.addEventListener('click', () => {
+        if (sel) w.ids = w.ids.filter((x) => x !== img.id);
+        else if (w.ids.length >= WISH_MAX) { toast(`Ton vœu a déjà ${WISH_MAX} objets : retires-en un pour en choisir un autre.`); return; }
+        else w.ids.push(img.id);
+        renderWish();
+      });
+      box.appendChild(b);
+    }
+    if (!list.length) box.innerHTML = `<p class="muted">${q ? 'Aucun objet trouvé.' : 'Tu as déjà tous les objets en vente !'}</p>`;
+  }
+  document.querySelectorAll('.wish-mode').forEach((b) => b.addEventListener('click', () => { wishDraft.random = b.dataset.mode === 'random'; renderWish(); }));
+  $('#wishSearch').addEventListener('input', () => renderWish());
+  $('#wishClose').addEventListener('click', () => { $('#wishDialog').hidden = true; });
+  $('#wishDialog').addEventListener('click', (e) => { if (e.target.id === 'wishDialog') $('#wishDialog').hidden = true; });
+  $('#wishOk').addEventListener('click', () => {
+    const d = potionsData();
+    d.wish = [...wishDraft.ids];
+    d.wishRandom = wishDraft.random;
+    saveProfile();
+    $('#wishDialog').hidden = true;
+    toast(wishDraft.random ? '🎲 Vœu enregistré : le chaudron choisira au hasard.' : wishDraft.ids.length ? `✨ Vœu enregistré : ${plural(wishDraft.ids.length, 'objet')} dans ton chaudron.` : '🎲 Sans objet choisi, le chaudron choisira au hasard.');
+    renderPotions(poStatus);
+  });
+  $('#poCauldron').addEventListener('click', () => openWish());
+  $('#poWishBtn').addEventListener('click', () => openWish());
+  function syncWishBtn() {
+    const b = $('#poWishBtn');
+    b.hidden = !wishOn();
+    $('#poCauldron').classList.toggle('wishable', wishOn());
+    if (!wishOn()) return;
+    const d = potionsData(), n = wishLeft().length;
+    b.textContent = d.wishRandom ? '🎲 Vœu : au hasard' : n ? `✨ Mon vœu · ${plural(n, 'objet')}` : '✨ Faire un vœu';
   }
   $('#poPour').addEventListener('click', async () => {
     if (goodPotions() < PO_MAX) return;
@@ -15573,6 +15660,7 @@
     const shelfItems = [...potionsData().shelf];
     // On donne l'objet tout de suite (même si l'animation est interrompue).
     state.profile.inventory[img.id] = (state.profile.inventory[img.id] || 0) + 1;
+    if (Array.isArray(potionsData().wish)) potionsData().wish = potionsData().wish.filter((id) => id !== img.id);
     const bonus = grimoireOn() ? addCristaux(setting('potionCristaux')) : 0;
     potionsData().shelf = [];
     saveProfile();
