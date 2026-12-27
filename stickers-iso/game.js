@@ -4637,7 +4637,7 @@
     $('#shopDecoView').hidden = shopView !== 'deco';
     $('#shopStamps').hidden = false; // la carte de tampons reste dans la barre du haut, sur toutes les pages de la boutique
     $('#decoAsPlayerRow').hidden = true /* remplacé par la case « Voir le jeu comme une joueuse » du menu admin */;
-    $('#shopTitle').textContent = shopView === 'envelopes' && shopV2() ? 'Toutes les enveloppes' : (shopView === 'deco' ? 'Décor' : 'Boutique');
+    $('#shopTitle').textContent = shopView === 'envelopes' && shopV2() ? 'Toutes les enveloppes' : (shopView === 'deco' ? (decoUniOn() ? 'Motifs' : 'Décor') : 'Boutique');
     $('#shopBack').title = shopView === 'choice' || !shopV2() ? 'Retour' : 'Retour à la boutique';
   }
 
@@ -4761,6 +4761,8 @@
     else pill.innerHTML = `${unlockCost('decor')}<svg width="13" height="13" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 L17.5 10.5 L25.5 11.5 L19.5 17 L21.2 25 L14 21 L6.8 25 L8.5 17 L2.5 11.5 L10.5 10.5 Z" fill="#FFD96B" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
     const walls = decoList('wall', true).length;
     const floors = decoList('floor', true).length;
+    document.querySelectorAll('.deco-word').forEach((el) => { el.textContent = decoUniOn() ? 'Motifs' : 'Décor'; });
+    $('#decoShopIntro').innerHTML = decoUniOn() ? 'Des motifs en vente un par un, à poser sur les murs, les sols ou les murets. Une fois achetés, tu les poses dans <b>Couleurs</b>, quand tu décores une pièce, et tu règles leur taille.' : 'Papiers peints et sols, en vente un par un. Une fois achetés, tu les poses dans <b>Couleurs</b>, quand tu décores une pièce.';
     $('#standDeco').setAttribute('aria-label', `Décor : ${plural(walls, 'papier peint')} et ${plural(floors, 'sol')} en vente${decorUnlocked() ? (decoNew ? ', nouveautés' : '') : `, à débloquer pour ${unlockCost('decor')} étoiles`}`);
     $('#decoRelock').hidden = !(state.isAdmin && decoAsPlayer && state.profile.unlocks && state.profile.unlocks.decor);
     // Administratrice : voir aussi le visuel de l'autre type de jour.
@@ -5714,7 +5716,7 @@
       b.classList.toggle('empty', !d);
       b.style.backgroundImage = d ? `url("${d.url}")` : '';
       b.textContent = d ? '' : '🖼️';
-      b.title = d ? `${d.name} (touche pour changer)` : (b.dataset.deco.endsWith('floorDeco') ? 'Choisir un sol à motif' : half ? 'Choisir un demi-mur' : 'Choisir un papier peint');
+      b.title = d ? `${d.name} (touche pour changer)` : decoUniOn() && dk !== 'postDeco' ? 'Choisir un motif' : (b.dataset.deco.endsWith('floorDeco') ? 'Choisir un sol à motif' : half ? 'Choisir un demi-mur' : 'Choisir un papier peint');
     }
   }
   for (const b of decoSwatches) b.addEventListener('click', () => openDecoPicker(b.dataset.deco));
@@ -5726,7 +5728,7 @@
   function renderDecoPicker() {
     smRestore(); // on quitte le réglage sur mesure sans poser : le mur revient comme avant
     const slot = DECO_SLOTS[decoSlot];
-    $('#decoPickTitle').textContent = decoUniOn() && slot.kind !== 'post' ? `Décor · ${{ wallLeftDeco: 'mur gauche', wallRightDeco: 'mur droit', floorDeco: 'sol', halfLeftDeco: 'demi-mur gauche', halfRightDeco: 'demi-mur droit', levelFloorDeco: 'sol de l\'étage' }[decoSlot] || ''}` : slot.title;
+    $('#decoPickTitle').textContent = decoUniOn() && slot.kind !== 'post' ? `Motif · ${{ wallLeftDeco: 'mur gauche', wallRightDeco: 'mur droit', floorDeco: 'sol', halfLeftDeco: 'demi-mur gauche', halfRightDeco: 'demi-mur droit', levelFloorDeco: 'sol de l\'étage' }[decoSlot] || ''}` : slot.title;
     const list = $('#decoPickList');
     list.innerHTML = '';
     const cur = state.colors[decoSlot] || '';
@@ -5769,7 +5771,7 @@
     if (!owned.length) {
       const p = document.createElement('p');
       p.className = 'muted deco-empty';
-      p.textContent = decoUniOn() && slot.kind !== 'post' ? 'Aucun décor pour l\'instant : il y en a à la boutique (🎨 Décor).' : slot.kind === 'post' ? 'Aucun poteau pour l\'instant : importe-en dans l\'Atelier décor (les poteaux par défaut restent en place).' : slot.kind === 'halfwall' ? 'Aucun demi-mur pour l\'instant : importe-en dans l\'Atelier décor.' : slot.kind === 'floor' ? 'Aucun sol pour l\'instant : il y en a à la boutique (🎨 Décor).' : 'Aucun papier peint pour l\'instant : il y en a à la boutique (🎨 Décor).';
+      p.textContent = decoUniOn() && slot.kind !== 'post' ? 'Aucun motif pour l\'instant : il y en a à la boutique (🎨 Motifs).' : slot.kind === 'post' ? 'Aucun poteau pour l\'instant : importe-en dans l\'Atelier décor (les poteaux par défaut restent en place).' : slot.kind === 'halfwall' ? 'Aucun demi-mur pour l\'instant : importe-en dans l\'Atelier décor.' : slot.kind === 'floor' ? 'Aucun sol pour l\'instant : il y en a à la boutique (🎨 Décor).' : 'Aucun papier peint pour l\'instant : il y en a à la boutique (🎨 Décor).';
       list.appendChild(p);
     }
   }
@@ -5800,7 +5802,7 @@
     if (!mine.length) {
       const p = document.createElement('p');
       p.className = 'muted deco-empty';
-      p.textContent = `Rayures ou pois aux couleurs de ton choix : débloque-les dans la boutique (🎨 Décor), ${decoPriceWallText()} chacun.`;
+      p.textContent = `Rayures ou pois aux couleurs de ton choix : débloque-les dans la boutique (🎨 ${decoUniOn() ? 'Motifs' : 'Décor'}), ${decoPriceWallText()} chacun.`;
       list.appendChild(p);
     }
     for (const motif of mine) {
@@ -5818,7 +5820,7 @@
     }
     const h2 = document.createElement('h3');
     h2.className = 'deco-group';
-    h2.textContent = 'Tes papiers peints';
+    h2.textContent = decoUniOn() ? 'Tes motifs' : 'Tes papiers peints';
     list.appendChild(h2);
   }
   function renderSmEditor() {
@@ -5831,7 +5833,7 @@
       <div class="sm-motifs" role="radiogroup" aria-label="Motif">${Object.entries(SM_MOTIFS).map(([k, l]) => `<button type="button" class="btn sm-motif${k === smDraft.motif ? ' on' : ''}" role="radio" aria-checked="${k === smDraft.motif}" data-motif="${k}">${l}</button>`).join('')}</div>
       <button type="button" class="btn sm-pick" data-part="bg"><span class="sm-dot"></span><span>Couleur du fond</span><span class="sm-change">Changer ›</span></button>
       <button type="button" class="btn sm-pick" data-part="fg"><span class="sm-dot"></span><span>Couleur ${smDraft.motif === 'raye' ? 'des rayures' : 'des pois'}</span><span class="sm-change">Changer ›</span></button>
-      <div class="sm-actions"><button type="button" class="btn btn-ghost sm-back">‹ Retour</button><button type="button" class="btn btn-primary sm-ok">Poser ce papier peint</button></div>`;
+      <div class="sm-actions"><button type="button" class="btn btn-ghost sm-back">‹ Retour</button><button type="button" class="btn btn-primary sm-ok">${decoUniOn() ? 'Poser ce motif' : 'Poser ce papier peint'}</button></div>`;
     const prev = box.querySelector('.sm-preview');
     prev.style.backgroundImage = `url("${d.url}")`;
     for (const b of box.querySelectorAll('.sm-pick')) {
@@ -5876,7 +5878,7 @@
   };
   const DV_SECTION = {
     wall: { title: 'Papiers peints', tag: 'Mur', bg: '#FFE08A', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 L12 9 V21 L3 17 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M12 9 L21 5 V17 L12 21 Z" fill="#F7A8B8" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
-    all: { title: 'Décor : murs, sols et demi-murs', tag: 'Décor', bg: '#F7D6E0', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 L12 9 V21 L3 17 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M12 9 L21 5 V17 L12 21 Z" fill="#F7A8B8" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
+    all: { title: 'Motifs', tag: 'Motif', bg: '#F7D6E0', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5 L12 9 V21 L3 17 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M12 9 L21 5 V17 L12 21 Z" fill="#F7A8B8" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
     floor: { title: 'Sols', tag: 'Sol', bg: '#C9E8D9', icon: '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 L21 11 L12 16 L3 11 Z" fill="#FFF8EF" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/><path d="M3 11 V14 L12 19 L21 14 V11" fill="#DDAB70" stroke="#5A3E3A" stroke-width="2" stroke-linejoin="round"/></svg>' },
   };
   const DV_CHECK = '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 5.5" fill="none" stroke="#5A3E3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -5990,7 +5992,7 @@
     state.profile.decos = { ...(state.profile.decos || {}), [d.id]: true };
     renderPoints();
     saveProfile();
-    toast(d.product ? `« ${d.name} » est à toi ! Dans une pièce, touche le carré du papier peint pour choisir tes couleurs.` : `« ${d.name} » est à toi ! Tu le trouves dans 🎨 Couleurs, quand tu décores une pièce.`);
+    toast(d.product ? `« ${d.name} » est à toi ! Dans une pièce, touche le carré ${decoUniOn() ? 'du motif' : 'du papier peint'} pour choisir tes couleurs.` : `« ${d.name} » est à toi ! Tu le trouves dans 🎨 Couleurs, quand tu décores une pièce.`);
     renderDecoShop();
   }
   $('#standDeco').addEventListener('click', async () => {
@@ -14410,7 +14412,7 @@
         openColorPickerFor({ label: 'Couleur du pinceau', get: () => msBrush.c || m.colors.wallLeft, set: (hex) => { msBrush = { type: 'color', c: hex }; renderMaison(); } });
       }, msBrush.c || m.colors.wallLeft);
       if (decoUniOn()) {
-        mk(dB ? dB.name : 'Décor', !!dB, () => msOpenDecos('all'), dB ? `center / cover url("${dB.url}")` : null);
+        mk(dB ? dB.name : 'Motif', !!dB, () => msOpenDecos('all'), dB ? `center / cover url("${dB.url}")` : null);
       } else {
         mk(dB && dB.kind === 'wall' ? dB.name : 'Papier peint', dB && dB.kind === 'wall', () => msOpenDecos('wall'), dB && dB.kind === 'wall' ? `center / cover url("${dB.url}")` : null);
         mk(dB && dB.kind === 'floor' ? dB.name : 'Sol à motif', dB && dB.kind === 'floor', () => msOpenDecos('floor'), dB && dB.kind === 'floor' ? `center / cover url("${dB.url}")` : null);
@@ -14508,7 +14510,7 @@
   }
   let msBrush = { type: 'color', c: null };
   function msOpenDecos(kind) {
-    $('#decoPickTitle').textContent = kind === 'all' ? 'Décor' : kind === 'wall' ? 'Papiers peints' : 'Sols à motif';
+    $('#decoPickTitle').textContent = kind === 'all' ? 'Motifs' : kind === 'wall' ? 'Papiers peints' : 'Sols à motif';
     const list = $('#decoPickList');
     list.innerHTML = '';
     const owned = (kind === 'all' ? decoChoices('wall') : decoList(kind)).filter((d) => decoOwned(d.id));
@@ -14527,7 +14529,7 @@
     if (!owned.length) {
       const p = document.createElement('p');
       p.className = 'muted deco-empty';
-      p.textContent = kind === 'all' ? 'Aucun décor pour l\'instant : on en trouve dans la boutique.' : kind === 'wall' ? 'Aucun papier peint pour l\'instant : on en trouve dans la boutique.' : 'Aucun sol à motif pour l\'instant : on en trouve dans la boutique.';
+      p.textContent = kind === 'all' ? 'Aucun motif pour l\'instant : on en trouve dans la boutique.' : kind === 'wall' ? 'Aucun papier peint pour l\'instant : on en trouve dans la boutique.' : 'Aucun sol à motif pour l\'instant : on en trouve dans la boutique.';
       list.appendChild(p);
     }
     decoPicker.hidden = false;
