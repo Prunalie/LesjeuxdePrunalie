@@ -13896,9 +13896,14 @@
   const bourseAmount = (streak = carnetStreakBefore()) => dailyPoints() + setting('carnetStep') * Math.min(streak, Math.max(1, setting('carnetDays')) - 1);
   let carnetLast = null; // dernier état calculé
   // A-t-elle joué aujourd'hui avant 20 h ? Les ingrédients des votes ne sont offerts qu'aux joueuses arrivées après 20 h.
+  // Seulement si elle a vraiment joué (un geste sur l'écran, jeu affiché) : un jeu resté ouvert en arrière-plan, ou
+  // simplement réaffiché après minuit, ne compte pas (sinon les joueuses du soir perdaient leurs ingrédients offerts).
+  let realGestureAt = 0;
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { realGestureAt = Date.now(); markPlayedBefore20(); }, { capture: true, passive: true });
   function markPlayedBefore20() {
     const p = state.profile;
     if (!p || !state.player || votingOver() || p.playedBefore20 === today()) return;
+    if (document.visibilityState === 'hidden' || Date.now() - realGestureAt > 5 * 60000) return;
     p.playedBefore20 = today();
     saveProfile();
   }
