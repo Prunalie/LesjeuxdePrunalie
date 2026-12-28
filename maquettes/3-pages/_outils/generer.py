@@ -611,27 +611,33 @@ def cabane(cle, toit, toit_fonce, marchandises, etagere, cote=False):
     festons = ''.join(f'Q{24 + i*16 + 8} {75} {24 + (i+1)*16} 67 ' for i in range(10))
     flanc = ''
     if cote:
-        flanc = (f'<polygon points="32,64 12,50 12,170 32,182" fill="#4A2A18" {T}/>'
-                 '<path d="M18.7 54.6 V174 M25.3 59.4 V178" stroke="#3A1E10" stroke-width="1.4"/>'
-                 '<polygon points="32,128 12,116 12,124 22,136" fill="#A8794C" stroke="#1B0F14" stroke-width="1.6" stroke-linejoin="round"/>'
-                 '<polygon points="10,68 -4,56 82,4 100,10" fill="#000" opacity=".22"/>')
+        flanc = (f'<polygon points="32,64 2,44 2,164 32,182" fill="#4A2A18" {T}/>'
+                 '<path d="M12 50.7 V170 M22 57.3 V176" stroke="#3A1E10" stroke-width="1.4"/>'
+                 '<polygon points="2,44 32,64 32,182 2,164" fill="url(#flanc-' + cle + ')"/>'
+                 '<polygon points="32,126 4,108 4,118 20,138" fill="#B8885A" stroke="#1B0F14" stroke-width="1.6" stroke-linejoin="round"/>'
+                 f'<polygon points="10,68 -16,48 74,-6 100,10" fill="{toit_fonce}" {T}/>'
+                 '<path d="M-3 58 L87 2 M-10 53 L80 -2" stroke="#000" stroke-width="1.2" opacity=".25"/>')
     return f"""<svg class="cabane-dessin" viewBox="0 0 200 196" aria-hidden="true">
   <defs>
     <linearGradient id="lum-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#C98B4A"/></linearGradient>
     <linearGradient id="ombre-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B0F14" stop-opacity=".6"/><stop offset="1" stop-color="#1B0F14" stop-opacity="0"/></linearGradient>
     <linearGradient id="toit-{cle}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{toit}"/><stop offset=".5" stop-color="{toit}"/><stop offset="1" stop-color="{toit_fonce}"/></linearGradient>
     <linearGradient id="bois-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A6A42"/><stop offset="1" stop-color="#6E4428"/></linearGradient>
+    <linearGradient id="flanc-{cle}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
     <linearGradient id="poteau-{cle}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A5034"/><stop offset=".4" stop-color="#5A3520"/><stop offset="1" stop-color="#3A1E10"/></linearGradient>
   </defs>
-  <ellipse cx="100" cy="186" rx="94" ry="9" fill="#000" opacity=".4"/>
+  <ellipse cx="96" cy="184" rx="104" ry="13" fill="#000" opacity=".38"/><ellipse cx="100" cy="185" rx="80" ry="6" fill="#000" opacity=".35"/>
   {flanc}
   <rect x="32" y="62" width="136" height="120" fill="#6E4428" {T}/>
   <path d="M50 62 V182 M68 62 V182 M86 62 V182 M104 62 V182 M122 62 V182 M140 62 V182" stroke="#5A3520" stroke-width="1.5"/>
-  <rect x="42" y="76" width="116" height="56" rx="2" fill="url(#lum-{cle})" {T}/>
-  <path d="M44 100 H156" stroke="#8A5A3A" stroke-width="4"/><path d="M44 102.5 H156" stroke="#1B0F14" stroke-width="1.2" opacity=".35"/>
+  <rect x="42" y="76" width="116" height="56" rx="2" fill="#3A2214" {T}/>
+  <rect x="56" y="84" width="88" height="44" fill="url(#lum-{cle})"/>
+  <polygon points="43,77 56,84 56,128 43,131" fill="#8A5A3A"/><polygon points="157,77 144,84 144,128 157,131" fill="#6E4428"/>
+  <polygon points="43,77 157,77 144,84 56,84" fill="#2A160E"/>
+  <path d="M43 77 L56 84 M157 77 L144 84 M56 84 V128 M144 84 V128" stroke="#1B0F14" stroke-width="1" opacity=".6"/>
+  <path d="M50 100 H150" stroke="#8A5A3A" stroke-width="4"/><path d="M50 102.5 H150" stroke="#1B0F14" stroke-width="1.2" opacity=".35"/>
   {etagere}
-  <rect x="43" y="77" width="114" height="20" fill="url(#ombre-{cle})"/>
-  <rect x="43" y="77" width="10" height="54" fill="#1B0F14" opacity=".18"/><rect x="147" y="77" width="10" height="54" fill="#1B0F14" opacity=".28"/>
+  <rect x="43" y="77" width="114" height="24" fill="url(#ombre-{cle})"/>
   <polygon points="10,68 190,68 182,76 18,76" fill="#3A1E14" {T}/>
   <path d="M10 68 L100 10 L190 68Z" fill="url(#toit-{cle})" {T}/>
   <path d="M30 56 L100 18 M170 56 L100 18 M52 62 L100 34 M148 62 L100 34 M76 66 L100 50 M124 66 L100 50" stroke="{toit_fonce}" stroke-width="1.4" opacity=".6"/>
@@ -645,8 +651,9 @@ def cabane(cle, toit, toit_fonce, marchandises, etagere, cote=False):
   <path d="M40 80 v6" stroke="#1B0F14" stroke-width="1.5"/><rect x="35" y="86" width="10" height="13" rx="3" fill="#FFD76A" {T}/><circle cx="40" cy="92" r="9" fill="#FFD76A" opacity=".25"/>
   <path d="M160 80 v6" stroke="#1B0F14" stroke-width="1.5"/><rect x="155" y="86" width="10" height="13" rx="3" fill="#FFD76A" {T}/><circle cx="160" cy="92" r="9" fill="#FFD76A" opacity=".25"/>
   {marchandises}
-  <polygon points="34,128 166,128 180,137 20,137" fill="#D9AE78" {T}/>
-  <rect x="20" y="137" width="160" height="8" fill="#A8794C" {T}/>
+  <polygon points="36,124 164,124 182,138 18,138" fill="#D9AE78" {T}/>
+  <polygon points="36,124 164,124 166,127 34,127" fill="#1B0F14" opacity=".25"/>
+  <rect x="18" y="138" width="164" height="9" fill="#A8794C" {T}/>
   <rect x="32" y="145" width="136" height="37" fill="url(#bois-{cle})" {T}/>
   <rect x="32" y="145" width="136" height="6" fill="#1B0F14" opacity=".35"/>
   <path d="M32 158 H168 M32 170 H168" stroke="#5A3520" stroke-width="1.6"/>
