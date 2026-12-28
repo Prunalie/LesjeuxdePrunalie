@@ -689,7 +689,7 @@ def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
                 f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".7"/>'
                 f'<path d="M{x + w/2:.1f} {y} V{y + h} M{x} {y + h/2:.1f} H{x + w}" stroke="{ENCRE}" stroke-width=".5"/>'
                 f'<rect x="{x - 1.5:.1f}" y="{y + h}" width="{w + 3}" height="2" fill="#D8C8A8"/>')
-    s.append(fen(L + 6, yT + 52) + fen(R + 14, yT + 52) + fen(L + 6, yT + 92) + fen(R + 14, yT + 92))
+    s.append(fen(L + 6, yT + 52) + fen(R + 14, yT + 52) + fen(L + 6, yT + 92) + fen(R + 14, yT + 92) + (fen(L + 22, yT + 128, 8, 13) if not marches else ''))
     # l'angle d'une autre maison, un peu plus près, sur la droite (le tournant passe devant elle)
     s.append(f'<polygon points="{R - 6},{yT + 60} {R + 40},{yT + 50} {R + 40},{yP + 6} {R - 6},{yP + 2}" fill="#8E7A62" stroke="{ENCRE}" stroke-width="1"/>')
     s.append(f'<polygon points="{R - 10},{yT + 62} {R + 44},{yT + 48} {R + 44},{yT + 42} {R - 10},{yT + 56}" fill="#6E3A2E" stroke="{ENCRE}" stroke-width=".8"/>')
@@ -700,42 +700,56 @@ def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
     s.append(f'<path d="M{lx - 6} {ly - 4} H{lx} V{ly}" fill="none" stroke="#2A2A3A" stroke-width="1.2"/>'
              f'<path d="M{lx - 3.5} {ly + 1} H{lx + 3.5} L{lx + 2.5} {ly + 10} H{lx - 2.5}Z" fill="#FFE3A3" stroke="{ENCRE}" stroke-width=".7"/>')
     if marches:
-        # Un escalier aux marches bien droites, sur toute la largeur de la ruelle. En haut, il tourne peu à peu
-        # vers la droite : chaque marche reste horizontale mais commence un peu plus à droite que la précédente,
-        # le long d'un muret de pierre qui suit la courbe ; les dernières marches passent derrière la librairie.
-        N, yHaut, k0 = 15, yG - 128, 6
-        ys = [yG - (yG - yHaut) * (1 - (1 - k / N) ** 1.4) for k in range(N + 1)]
-        def gauche(k):
-            if k <= k0:
-                return L + 1.5 * k / N
-            f = (k - k0) / (N - k0)
-            return L + (R - L) * .78 * f ** 1.25
-        # muret qui suit le tournant (à gauche des marches du haut)
-        courbe = [(gauche(k), ys[k]) for k in range(k0, N + 1)]
-        s.append(f'<polygon points="{L - 4},{ys[k0]} ' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in courbe) + f' {courbe[-1][0]:.1f},{ys[N] - 16:.1f} {L - 4},{ys[N] - 16:.1f}" fill="#8E7A62" stroke="{ENCRE}" stroke-width=".8"/>')
-        s.append('<path d="M' + ' L'.join(f'{x:.1f} {y - 5:.1f}' for x, y in courbe) + '" fill="none" stroke="#D8C8A8" stroke-width="3"/>')
-        for k in range(N):
-            xa, ya, yb = gauche(k), ys[k], ys[k + 1]
-            xa2 = gauche(k + 1)
-            hm = (ya - yb) * .66
-            s.append(f'<polygon points="{xa:.1f},{ya:.1f} {R + 60},{ya:.1f} {R + 60},{ya - hm:.1f} {xa:.1f},{ya - hm:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
-            s.append(f'<polygon points="{xa:.1f},{ya - hm:.1f} {R + 60},{ya - hm:.1f} {R + 60},{yb:.1f} {xa2:.1f},{yb:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".6"/>')
-            s.append(f'<path d="M{xa:.1f} {ya - hm:.1f} H{R + 60}" stroke="#F4EAD4" stroke-width=".8" opacity=".8"/>')
-        # ombre portée de la maison d'angle sur les marches du haut
-        s.append(f'<polygon points="{R - 8},{ys[k0]} {R + 2},{ys[k0]} {R + 2},{ys[N]} {R - 16},{ys[N]}" fill="#1B1030" opacity=".22"/>')
-        # rampe en fer forgé : le long du mur, puis sur le muret
-        pts = [(gauche(k) + 4, ys[k] - 20) for k in range(0, N + 1, 2)]
-        s.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + '" fill="none" stroke="#2A2A3A" stroke-width="1.8"/>')
-        for x, y in pts[1::2]:
-            s.append(f'<path d="M{x:.1f} {y:.1f} V{y + 19:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
-        s.append(buis(L + 7, ys[k0] - 2, .26))
+        # Une volée droite sur toute la largeur de la ruelle jusqu'à un palier assez bas, puis l'escalier
+        # tourne à droite : on voit la volée suivante de profil, qui monte vers la droite derrière la librairie.
+        n, yP2 = 8, yG - 58
+        for k in range(n):
+            ya = yG - k * (yG - yP2) / n; yb = yG - (k + 1) * (yG - yP2) / n
+            hm = (ya - yb) * .68
+            s.append(f'<polygon points="{L - 2},{ya:.1f} {R + 2},{ya:.1f} {R + 2},{ya - hm:.1f} {L - 2},{ya - hm:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<polygon points="{L - 2},{ya - hm:.1f} {R + 2},{ya - hm:.1f} {R + 2},{yb:.1f} {L - 2},{yb:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<path d="M{L - 2} {ya - hm:.1f} H{R + 2}" stroke="#F4EAD4" stroke-width=".8" opacity=".8"/>')
+        # palier sur toute la largeur
+        s.append(f'<polygon points="{L - 2},{yP2} {R + 2},{yP2} {R + 2},{yP2 - 10} {L - 2},{yP2 - 10}" fill="#D8C8A8" stroke="#5E4E40" stroke-width=".6"/>')
+        # volée suivante, de profil : elle part vers la droite et passe derrière la maison d'angle
+        w, h, m = (R - L + 6) / 5.5, 7.5, 7
+        pts = [(L - 2, yP2 - 10)]
+        for i in range(m):
+            x = L - 2 + i * w; y = yP2 - 10 - (i + 1) * h
+            pts += [(x, y), (x + w, y)]
+        pts += [(R + 60, pts[-1][1]), (R + 60, yP2 - 10)]
+        s.append(f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" fill="#A8957A" stroke="#5E4E40" stroke-width=".8"/>')
+        for i in range(m):   # dessus des marches, vus en fuite, et joints des pierres du limon
+            x = L - 2 + i * w; y = yP2 - 10 - (i + 1) * h
+            s.append(f'<polygon points="{x:.1f},{y:.1f} {x + w:.1f},{y:.1f} {x + w + 3:.1f},{y - 2.5:.1f} {x + 3:.1f},{y - 2.5:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".5"/>')
+            s.append(f'<path d="M{x:.1f} {y:.1f} V{yP2 - 10:.1f}" stroke="#7E6A52" stroke-width=".6" opacity=".7"/>')
+        s.append(f'<polygon points="{L - 2},{yP2 - 10} {R + 60},{yP2 - 10} {R + 60},{yP2 - 4} {L - 2},{yP2 - 4}" fill="#000" opacity=".15"/>')
+        # rampe en fer forgé : le long du mur, puis le long de la volée qui tourne
+        rp = [(L + 3, yG - 22), (L + 3, yP2 - 30)] + [(L - 2 + i * w + w * .5, yP2 - 10 - (i + 1) * h - 20) for i in range(0, m, 2)]
+        s.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in rp) + '" fill="none" stroke="#2A2A3A" stroke-width="1.8"/>')
+        for x, y in rp[1:]:
+            s.append(f'<path d="M{x:.1f} {y:.1f} V{y + 18:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
+        s.append(buis(R - 6, yP2 - 10, .26))
     else:
         # la rue continue (mêmes pavés) puis tourne à droite derrière la maison de droite
         sol = f'{L},{yG + 2} {R + 80},{yG + 2} {R + 80},{yP - 10} {L + 12},{yP - 10} {L + 4},{yP + 2}'
         s.append(f'<clipPath id="{uid}-sol"><polygon points="{sol}"/></clipPath>')
         s.append(f'<g clip-path="url(#{uid}-sol)">{paves_realistes(yP - 12, yG + 4, lambda y: L - 4, lambda y: R + 80, 11)}</g>')
         s.append(f'<path d="M{L + 4} {yP + 2} Q{L + 8} {yP - 9} {L + 26} {yP - 10} H{R + 80}" fill="none" stroke="#D8C8A8" stroke-width="1.6"/>')
-        s.append(buis(L + 22, yP - 8, .28))
+        # décor : une porte en arc avec sa marche, une petite fenêtre à barreaux, une jardinière, une plaque de rue
+        dx, dy = L + 13, yP - 10
+        s.append(f'<rect x="{dx - 2}" y="{dy - 2}" width="17" height="3" fill="#C9B48E" stroke="#5E4E40" stroke-width=".5"/>')
+        s.append(f'<path d="M{dx} {dy - 2} V{dy - 22} Q{dx + 6.5} {dy - 31} {dx + 13} {dy - 22} V{dy - 2}Z" fill="#D8C8A8" stroke="{ENCRE}" stroke-width=".7"/>')
+        s.append(f'<path d="M{dx + 1.5} {dy - 2} V{dy - 21} Q{dx + 6.5} {dy - 28} {dx + 11.5} {dy - 21} V{dy - 2}Z" fill="#3B6FB5" stroke="{ENCRE}" stroke-width=".6"/>')
+        s.append(f'<path d="M{dx + 6.5} {dy - 26} V{dy - 2} M{dx + 1.5} {dy - 12} H{dx + 11.5}" stroke="#2A4A80" stroke-width=".6"/><circle cx="{dx + 9.5}" cy="{dy - 11}" r=".9" fill="#E6B85C"/>')
+        s.append(f'<rect x="{dx + 2}" y="{dy - 27}" width="9" height="3.5" rx="1.5" fill="#FFD98A"/>')
+        s.append(f'<rect x="{L + 2}" y="{yP - 48}" width="8" height="10" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".6"/><path d="M{L + 4.7} {yP - 48} V{yP - 38} M{L + 7.3} {yP - 48} V{yP - 38}" stroke="#2A2A3A" stroke-width=".8"/>')
+        s.append(f'<rect x="{R - 10}" y="{yP - 62}" width="12" height="14" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".6"/>'
+                 f'<rect x="{R - 16}" y="{yP - 62}" width="5" height="14" fill="{VOLET}" stroke="{ENCRE}" stroke-width=".5"/>'
+                 f'<rect x="{R - 11}" y="{yP - 48}" width="14" height="4" fill="#8A5A3A" stroke="{ENCRE}" stroke-width=".5"/>'
+                 + ''.join(f'<circle cx="{R - 9 + i * 3}" cy="{yP - 49}" r="1.6" fill="{c}"/>' for i, c in enumerate(("#E58CA0", "#FFFFFF", "#F4D58A", "#E58CA0"))))
+        s.append(f'<rect x="{R - 30}" y="{yP - 34}" width="14" height="6" rx="1" fill="#26335E" stroke="#FFF8EF" stroke-width=".6"/>')
+        s.append(buis(R - 2, yP - 8, .28))
     if lierre:
         import random
         rnd = random.Random(3)
