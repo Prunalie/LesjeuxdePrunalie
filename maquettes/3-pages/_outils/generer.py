@@ -604,30 +604,53 @@ def boutique_ecran():
     (ICI / 'boutique-ecran.html').write_text(h, encoding='utf-8')
 
 # ---------------------------------------------------------------- Proposition 2 : Mon atelier · Mon manoir · Mon village
-def cabane(cle, toit, toit_fonce, marchandises, etagere):
-    """Une cabane de marché en bois : toit, lambrequin, comptoir, et ce qui est à vendre sur l'étal."""
+def cabane(cle, toit, toit_fonce, marchandises, etagere, cote=False):
+    """Une cabane de marché en bois, avec du relief : toit épais éclairé par la gauche, intérieur dans l'ombre,
+    comptoir en saillie, poteaux arrondis. cote=True montre aussi le flanc gauche (cabanes de côté)."""
     T = 'stroke="#1B0F14" stroke-width="2.2" stroke-linejoin="round"'
     festons = ''.join(f'Q{24 + i*16 + 8} {75} {24 + (i+1)*16} 67 ' for i in range(10))
+    flanc = ''
+    if cote:
+        flanc = (f'<polygon points="32,64 12,50 12,170 32,182" fill="#4A2A18" {T}/>'
+                 '<path d="M18.7 54.6 V174 M25.3 59.4 V178" stroke="#3A1E10" stroke-width="1.4"/>'
+                 '<polygon points="32,128 12,116 12,124 22,136" fill="#A8794C" stroke="#1B0F14" stroke-width="1.6" stroke-linejoin="round"/>'
+                 '<polygon points="10,68 -4,56 82,4 100,10" fill="#000" opacity=".22"/>')
     return f"""<svg class="cabane-dessin" viewBox="0 0 200 196" aria-hidden="true">
-  <defs><linearGradient id="lum-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#C98B4A"/></linearGradient></defs>
-  <ellipse cx="100" cy="186" rx="88" ry="8" fill="#000" opacity=".35"/>
+  <defs>
+    <linearGradient id="lum-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#C98B4A"/></linearGradient>
+    <linearGradient id="ombre-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B0F14" stop-opacity=".6"/><stop offset="1" stop-color="#1B0F14" stop-opacity="0"/></linearGradient>
+    <linearGradient id="toit-{cle}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{toit}"/><stop offset=".5" stop-color="{toit}"/><stop offset="1" stop-color="{toit_fonce}"/></linearGradient>
+    <linearGradient id="bois-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A6A42"/><stop offset="1" stop-color="#6E4428"/></linearGradient>
+    <linearGradient id="poteau-{cle}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7A5034"/><stop offset=".4" stop-color="#5A3520"/><stop offset="1" stop-color="#3A1E10"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="186" rx="94" ry="9" fill="#000" opacity=".4"/>
+  {flanc}
   <rect x="32" y="62" width="136" height="120" fill="#6E4428" {T}/>
   <path d="M50 62 V182 M68 62 V182 M86 62 V182 M104 62 V182 M122 62 V182 M140 62 V182" stroke="#5A3520" stroke-width="1.5"/>
   <rect x="42" y="76" width="116" height="56" rx="2" fill="url(#lum-{cle})" {T}/>
-  <path d="M44 100 H156" stroke="#8A5A3A" stroke-width="4"/>
+  <path d="M44 100 H156" stroke="#8A5A3A" stroke-width="4"/><path d="M44 102.5 H156" stroke="#1B0F14" stroke-width="1.2" opacity=".35"/>
   {etagere}
-  <path d="M10 68 L100 10 L190 68Z" fill="{toit}" {T}/>
-  <path d="M10 68 L100 10 L190 68" fill="none" stroke="{toit_fonce}" stroke-width="2"/>
-  <path d="M30 56 L100 18 M170 56 L100 18 M52 62 L100 34 M148 62 L100 34" stroke="{toit_fonce}" stroke-width="1.4" opacity=".6"/>
-  <path d="M24 67 {festons}V70 H24Z" fill="#F4D58A" {T}/>
-  <path d="M28 70 V182 M172 70 V182" stroke="#4A2A18" stroke-width="7"/><path d="M28 70 V182 M172 70 V182" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
-  <circle cx="100" cy="38" r="9" fill="#F4D58A" {T}/><circle cx="100" cy="38" r="4" fill="{toit}"/>
-  <path d="M40 76 v8" stroke="#1B0F14" stroke-width="1.5"/><rect x="35" y="84" width="10" height="13" rx="3" fill="#FFD76A" {T}/>
-  <path d="M160 76 v8" stroke="#1B0F14" stroke-width="1.5"/><rect x="155" y="84" width="10" height="13" rx="3" fill="#FFD76A" {T}/>
+  <rect x="43" y="77" width="114" height="20" fill="url(#ombre-{cle})"/>
+  <rect x="43" y="77" width="10" height="54" fill="#1B0F14" opacity=".18"/><rect x="147" y="77" width="10" height="54" fill="#1B0F14" opacity=".28"/>
+  <polygon points="10,68 190,68 182,76 18,76" fill="#3A1E14" {T}/>
+  <path d="M10 68 L100 10 L190 68Z" fill="url(#toit-{cle})" {T}/>
+  <path d="M30 56 L100 18 M170 56 L100 18 M52 62 L100 34 M148 62 L100 34 M76 66 L100 50 M124 66 L100 50" stroke="{toit_fonce}" stroke-width="1.4" opacity=".6"/>
+  <path d="M14 66 L100 12" stroke="#fff" stroke-width="2.4" opacity=".28" stroke-linecap="round"/>
+  <path d="M10 68 L100 10 L190 68" fill="none" stroke="#1B0F14" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M24 72 {festons.replace(' 67 ', ' 72 ').replace(' 75 ', ' 80 ')}V75 H24Z" fill="#F4D58A" {T}/>
+  <path d="M24 80 H176" stroke="#1B0F14" stroke-width="0" />
+  <rect x="24.5" y="74" width="7" height="108" rx="3.5" fill="url(#poteau-{cle})" stroke="#1B0F14" stroke-width="1.4"/>
+  <rect x="168.5" y="74" width="7" height="108" rx="3.5" fill="url(#poteau-{cle})" stroke="#1B0F14" stroke-width="1.4"/>
+  <circle cx="100" cy="38" r="9" fill="#F4D58A" {T}/><circle cx="100" cy="38" r="4" fill="{toit_fonce}"/><circle cx="97" cy="35" r="2" fill="#fff" opacity=".6"/>
+  <path d="M40 80 v6" stroke="#1B0F14" stroke-width="1.5"/><rect x="35" y="86" width="10" height="13" rx="3" fill="#FFD76A" {T}/><circle cx="40" cy="92" r="9" fill="#FFD76A" opacity=".25"/>
+  <path d="M160 80 v6" stroke="#1B0F14" stroke-width="1.5"/><rect x="155" y="86" width="10" height="13" rx="3" fill="#FFD76A" {T}/><circle cx="160" cy="92" r="9" fill="#FFD76A" opacity=".25"/>
   {marchandises}
-  <rect x="24" y="132" width="152" height="12" rx="2" fill="#C99A64" {T}/>
-  <rect x="32" y="144" width="136" height="38" fill="#8A5A3A" {T}/>
-  <path d="M32 156 H168 M32 169 H168" stroke="#6E4428" stroke-width="1.6"/>
+  <polygon points="34,128 166,128 180,137 20,137" fill="#D9AE78" {T}/>
+  <rect x="20" y="137" width="160" height="8" fill="#A8794C" {T}/>
+  <rect x="32" y="145" width="136" height="37" fill="url(#bois-{cle})" {T}/>
+  <rect x="32" y="145" width="136" height="6" fill="#1B0F14" opacity=".35"/>
+  <path d="M32 158 H168 M32 170 H168" stroke="#5A3520" stroke-width="1.6"/>
+  <path d="M34 159.5 H166 M34 171.5 H166" stroke="#B88A5C" stroke-width=".8" opacity=".7"/>
 </svg>"""
 
 def enveloppe_svg(x, y, w, h, coul, cachet, angle=0):
@@ -635,7 +658,7 @@ def enveloppe_svg(x, y, w, h, coul, cachet, angle=0):
             f'<path d="M{x} {y} L{x + w/2} {y + h*0.6} L{x + w} {y}" fill="none" stroke="#1B0F14" stroke-width="1.3"/>'
             f'<circle cx="{x + w/2}" cy="{y + h*0.6}" r="{h*0.16}" fill="{cachet}" stroke="#1B0F14" stroke-width="1"/></g>')
 
-def cabanes():
+def cabanes(cote=False):
     T = 'stroke="#1B0F14" stroke-width="1.8" stroke-linejoin="round"'
     # La papeterie : enveloppes du jour en éventail sur le comptoir, piles sur l'étagère
     pap_et = (enveloppe_svg(52, 84, 22, 14, '#F2C6D0', '#9E3346') + enveloppe_svg(56, 80, 22, 14, '#BFE3F5', '#3B6FB5')
@@ -663,15 +686,16 @@ def cabanes():
              f'<path d="M124 131 Q116 118 124 108 Q122 102 128 100 H136 Q142 102 140 108 Q148 118 140 131Z" fill="#3B6FB5" {T}/><path d="M122 118 H142" stroke="#F4D58A" stroke-width="2"/>'
              f'<circle cx="160" cy="114" r="9" fill="#BFE3F5" stroke="#1B0F14" stroke-width="2.4"/><path d="M166 120 L173 128" stroke="#8A5A3A" stroke-width="4" stroke-linecap="round"/>')
     return {
-        'papeterie': cabane('pap', '#9E3346', '#6A2436', pap_m, pap_et),
-        'tapissier': cabane('tap', '#3E7C59', '#24503A', tap_m, tap_et),
-        'brocanteur': cabane('bro', '#3B4F8C', '#26335E', bro_m, bro_et),
+        'papeterie': cabane('pap', '#C0475B', '#6A2436', pap_m, pap_et, cote),
+        'tapissier': cabane('tap', '#4E9A6C', '#24503A', tap_m, tap_et, cote),
+        'brocanteur': cabane('bro', '#4E68B0', '#26335E', bro_m, bro_et, cote),
     }
 
 def place_svg(C):
     """La place du marché vue de face : une cabane en face, une à gauche, une à droite,
     un petit puits au milieu, et derrière le village et la forêt."""
-    dedans = lambda k: C[k].split('>', 1)[1].rsplit('</svg>', 1)[0]
+    C2 = cabanes(cote=True)
+    dedans = lambda k: (C2 if k != 'papeterie' else C)[k].split('>', 1)[1].rsplit('</svg>', 1)[0]
     T = 'stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"'
     def sapin(x, y, h, coul):
         w = h * .42
@@ -687,9 +711,26 @@ def place_svg(C):
                + maison(300, 260, 36, 30, '#2E3A5A', (6, 22)) + maison(340, 264, 44, 34, '#4A2436', (10, 28))
                + '<rect x="186" y="120" width="18" height="70" fill="#3A2C4A" stroke="#120A1E" stroke-width="1.5"/>'
                + '<path d="M182 122 L195 86 L208 122Z" fill="#2E3A5A" stroke="#120A1E" stroke-width="1.5"/><circle cx="195" cy="138" r="5" fill="#FFD76A"/>')
-    # pavés de la place
-    paves = ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{9 + (x+y) % 4}" ry="{4 + (x*y) % 2}" fill="#8A6E66" opacity=".55"/>'
-                    for y in range(318, 600, 14) for x in range(-10 + (y % 28), 410, 26))
+    # pavés de la place : anneaux concentriques de pavés, sans rien qui dépasse du rond
+    import math
+    cx, cy, RX, RY = 195, 450, 250, 170
+    anneaux = [i / 9 for i in range(1, 10)]
+    joints = ''
+    for i, k0 in enumerate(anneaux[:-1]):
+        k1 = anneaux[i + 1]
+        n = int(10 + 16 * k0 * 2.2)
+        dec = (math.pi / n) if i % 2 else 0
+        for j in range(n):
+            t = 2 * math.pi * j / n + dec
+            x0, y0 = cx + RX * k0 * math.cos(t), cy + RY * k0 * math.sin(t)
+            x1, y1 = cx + RX * k1 * math.cos(t), cy + RY * k1 * math.sin(t)
+            joints += f'M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}'
+    cercles = ''.join(f'<ellipse cx="{cx}" cy="{cy}" rx="{RX*k:.1f}" ry="{RY*k:.1f}"/>' for k in anneaux[:-1])
+    paves = (f'<g clip-path="url(#pl-rond)"><g fill="none" stroke="#4A3430" stroke-width="2.2">{cercles}<path d="{joints}"/></g>'
+             f'<g fill="none" stroke="#A88A80" stroke-width="1" opacity=".45" transform="translate(0 -1.6)">{cercles}</g></g>'
+             f'<ellipse cx="{cx}" cy="{cy}" rx="{RX}" ry="{RY}" fill="none" stroke="#3A2620" stroke-width="12"/>'
+             f'<ellipse cx="{cx}" cy="{cy}" rx="{RX}" ry="{RY}" fill="none" stroke="#9A867C" stroke-width="8"/>'
+             f'<ellipse cx="{cx}" cy="{cy - 2}" rx="{RX}" ry="{RY}" fill="none" stroke="#C8B8AE" stroke-width="2" opacity=".6"/>')
     def plaque(cx, y, nom, sous, w=128):
         return (f'<g class="place-plaque"><rect x="{cx - w/2}" y="{y}" width="{w}" height="34" rx="4" fill="#A86E44" {T}/>'
                 f'<rect x="{cx - w/2 + 3}" y="{y + 3}" width="{w - 6}" height="28" rx="2" fill="none" stroke="#F4D58A" stroke-width=".8" opacity=".6"/>'
@@ -702,6 +743,8 @@ def place_svg(C):
     return f"""<svg class="place" viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice" aria-labelledby="v-t">
   <defs>
     <linearGradient id="pl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A26"/><stop offset="1" stop-color="#3A2650"/></linearGradient>
+    <clipPath id="pl-rond"><ellipse cx="195" cy="450" rx="250" ry="170"/></clipPath>
+    <radialGradient id="pl-pierre" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#8E7068"/><stop offset="1" stop-color="#6B4F4A"/></radialGradient>
     <radialGradient id="pl-lueur" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#F4D58A" stop-opacity=".28"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
   </defs>
   <rect x="-200" y="-400" width="790" height="1200" fill="url(#pl-ciel)"/>
@@ -711,14 +754,14 @@ def place_svg(C):
   {foret}
   {village}
   <path d="M-200 262 Q195 246 590 262 V700 H-200Z" fill="#2E4A36"/>
-  <ellipse cx="195" cy="450" rx="250" ry="170" fill="#6B4F4A" stroke="#3A2620" stroke-width="3"/>
+  <ellipse cx="195" cy="450" rx="250" ry="170" fill="url(#pl-pierre)"/>
   {paves}
-  <ellipse cx="195" cy="440" rx="230" ry="160" fill="url(#pl-lueur)"/>
+  <ellipse cx="195" cy="440" rx="230" ry="160" fill="url(#pl-lueur)" clip-path="url(#pl-rond)"/>
   <path d="M100 236 Q150 276 195 262 Q240 276 290 236" fill="none" stroke="#1B0F14" stroke-width="1.2"/>
-  {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 140) scale(.8)', 195, 296)}
   {lampions}
-  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-4 302) matrix(.78 -.17 0 1 0 0) scale(.95)', 72, 488)}
-  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(394 302) matrix(-.78 -.17 0 1 0 0) scale(.95)', 318, 488)}
+  {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 140) scale(.8)', 195, 296)}
+  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-4 302) matrix(.78 -.17 0 1 0 0) scale(.95)', 72, 468)}
+  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(394 302) matrix(-.78 -.17 0 1 0 0) scale(.95)', 318, 468)}
   <g class="puits" aria-hidden="true">
     <ellipse cx="195" cy="508" rx="50" ry="12" fill="#000" opacity=".3"/>
     <path d="M155 452 V498 Q195 512 235 498 V452Z" fill="#9A8A8A" {T}/>
