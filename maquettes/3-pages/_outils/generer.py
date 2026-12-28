@@ -21,6 +21,8 @@ ICO = {
     'manoir': f'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19 H33 V35 H7Z" fill="#FBEFD2" {TRAIT}/><path d="M4 20 L20 6 L36 20Z" fill="#7A2F3F" {TRAIT}/><path d="M28 12 V6 H32 V16" fill="#8A5A3A" {TRAIT}/><path d="M17 35 V27 Q17 23 20 23 Q23 23 23 27 V35Z" fill="#8A5A3A" {TRAIT}/><rect x="10" y="23" width="5" height="5" fill="#FFD76A" {TRAIT}/><rect x="25" y="23" width="5" height="5" fill="#FFD76A" {TRAIT}/><circle cx="20" cy="15" r="2.4" fill="#FFD76A" stroke="#1B0F14" stroke-width="1.5"/></svg>',
     'boutique': f'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14 H32 L34 36 H6Z" fill="#9E3346" {TRAIT}/><path d="M14 14 Q14 5 20 5 Q26 5 26 14" fill="none" {TRAIT}/><path d="M20 19 Q21 25 27 26 Q21 27 20 33 Q19 27 13 26 Q19 25 20 19Z" fill="#F4D58A"/><path d="M8 14 H32 L32.4 18 H7.6Z" fill="#7A2F3F"/></svg>',
     'palmares': '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4 L20 16 L27 4" fill="none" stroke="#9E3346" stroke-width="5"/><circle cx="20" cy="25" r="11" fill="#F2B84B" stroke="#1B0F14" stroke-width="2"/><circle cx="20" cy="25" r="6.5" fill="none" stroke="#C98B1B" stroke-width="2"/><path d="M20 20 L21.6 23.4 L25 23.8 L22.4 26 L23.2 29.4 L20 27.6 L16.8 29.4 L17.6 26 L15 23.8 L18.4 23.4Z" fill="#FFF1B8"/></svg>',
+    'atelier': f'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 C30 5 36 11 36 18 C36 24 31 25 28 24 C25 23 23 25 24 28 C25 32 22 35 18 35 C10 35 4 28 4 20 C4 11 11 5 20 5Z" fill="#E9C48A" {TRAIT}/><circle cx="12" cy="17" r="3" fill="#9E3346"/><circle cx="18" cy="11" r="3" fill="#3B6FB5"/><circle cx="26" cy="12" r="3" fill="#3E7C59"/><circle cx="12" cy="26" r="3" fill="#F2B84B"/><path d="M30 34 L38 20" stroke="#8A5A3A" stroke-width="3.4" stroke-linecap="round"/><path d="M28.6 36.4 L30.4 33.2" stroke="#1B0F14" stroke-width="4" stroke-linecap="round"/></svg>',
+    'village': f'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 18 V35 H32 V18" fill="#8A5A3A" {TRAIT}/><path d="M3 19 L20 6 L37 19Z" fill="#9E3346" {TRAIT}/><path d="M6 19 Q9.5 23 13 19 Q16.5 23 20 19 Q23.5 23 27 19 Q30.5 23 34 19" fill="#F4D58A" {TRAIT}/><rect x="11" y="24" width="18" height="5" fill="#C99A64" {TRAIT}/><rect x="13" y="20.5" width="4" height="3.5" fill="#E06A7E"/><rect x="19" y="20.5" width="4" height="3.5" fill="#7FB0E0"/><rect x="25" y="21.5" width="3" height="2.5" fill="#7FD1A3"/></svg>',
     'loupe': '<svg viewBox="0 0 32 32" aria-hidden="true" width="26" height="26"><circle cx="13" cy="13" r="8" fill="#BFE3F5" stroke="#1B0F14" stroke-width="2.4"/><path d="M19 19 L27 27" stroke="#8A5A3A" stroke-width="4.5" stroke-linecap="round"/><path d="M9 10 Q11 8 14 8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
     'papier-peint': f'<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="16" y="4" width="20" height="40" rx="10" fill="#F2C6D0" {TRAIT}/><path d="M20 12 l3 3 l3 -3 l3 3 M20 22 l3 3 l3 -3 l3 3 M20 32 l3 3 l3 -3 l3 3" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M26 44 V48 H44 V30" fill="none" {TRAIT}/></svg>',
     'sol': f'<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M4 30 L26 18 L48 30 L26 42Z" fill="#C99A64" {TRAIT}/><path d="M15 24 L37 36 M26 18 L26 18 M15 36 L37 24" stroke="#8A5A3A" stroke-width="1.6"/><path d="M4 30 V34 L26 46 V42Z M26 46 L48 34 V30" fill="#8A5A3A" {TRAIT}/></svg>',
@@ -62,7 +64,11 @@ PARAMETRES = '''<div class="feuille-voile" id="parametres" hidden>
   </div>
 </div>'''
 
+PROPOSITION_2 = False   # True : onglets « Mon atelier · Mon manoir · Mon village »
+
 def onglets(actif):
+    if PROPOSITION_2:
+        return onglets_2(actif)
     def o(cle, href, nom, pastille=''):
         cur = ' aria-current="page"' if cle == actif else ''
         p = f'<span class="pastille" aria-label="{pastille} à faire">{pastille}</span>' if pastille else ''
@@ -71,6 +77,16 @@ def onglets(actif):
   {o('aujourdhui', 'aujourdhui-matin.html', 'Aujourd’hui')}
   {o('manoir', 'manoir-cases.html', 'Mon manoir')}
   {o('boutique', 'boutique.html', 'Boutique')}
+</div></nav>'''
+
+def onglets_2(actif):
+    def o(cle, ico, href, nom):
+        cur = ' aria-current="page"' if cle == actif else ''
+        return f'<a class="onglet" href="{href}"{cur}><span class="onglet-ico">{ICO[ico]}</span>{nom}</a>'
+    return f'''<nav class="onglets" aria-label="Pages du jeu"><div class="onglets-rang">
+  {o('aujourdhui', 'atelier', 'p2-atelier.html', 'Mon atelier')}
+  {o('manoir', 'manoir', 'p2-manoir.html', 'Mon manoir')}
+  {o('boutique', 'village', 'p2-village.html', 'Mon village')}
 </div></nav>'''
 
 def page(fichier, titre, onglet, corps, apres=''):
@@ -375,45 +391,42 @@ def manoir_ecran():
 
 # ---------------------------------------------------------------- Mon manoir · la grande maison au centre
 def maison_svg():
-    """La grande maison en coupe, dans son jardin de nuit : chaque alcôve montre une pièce de la joueuse."""
-    def alcove(x, y, w, h, piece=None):
-        fond = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#2A1840"/>'
-        if piece:
-            dedans = f'<image href="{S}{piece}" x="{x+3}" y="{y+3}" width="{w-6}" height="{h-6}" preserveAspectRatio="xMidYMid meet"/>'
-        else:
-            cx, cy = x + w / 2, y + h / 2
-            dedans = (f'<circle cx="{cx}" cy="{cy}" r="12" fill="none" stroke="#E6B85C" stroke-width="2" stroke-dasharray="4 3"/>'
-                      f'<path d="M{cx-5} {cy} H{cx+5} M{cx} {cy-5} V{cy+5}" stroke="#F4D58A" stroke-width="2.4" stroke-linecap="round"/>')
-        cadre = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/>'
-                 f'<rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>')
-        return f'<g class="gm-alcove">{fond}{dedans}{cadre}</g>'
-    T = 'stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"'
-    return f"""<svg class="gm-dessin" viewBox="0 0 390 440" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées, une place libre">
-  <defs>
-    <linearGradient id="gm-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E9C4"/><stop offset="1" stop-color="#E2C99A"/></linearGradient>
-    <linearGradient id="gm-toit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E3A4C"/><stop offset="1" stop-color="#6A2436"/></linearGradient>
-    <radialGradient id="gm-halo"><stop offset="0" stop-color="#F4D58A" stop-opacity=".32"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
-    <linearGradient id="gm-herbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E7C59"/><stop offset="1" stop-color="#24503A"/></linearGradient>
-  </defs>
-  <ellipse cx="195" cy="230" rx="200" ry="190" fill="url(#gm-halo)"/>
-  <path d="M0 372 Q195 350 390 372 V440 H0Z" fill="url(#gm-herbe)" {T}/>
-  <path d="M178 372 L164 440 H226 L212 372Z" fill="#C9A36A" opacity=".8"/>
-  <path d="M262 50 V24 H284 V86" fill="#8A5A3A" {T}/>
-  <path d="M74 140 L195 40 L316 140Z" fill="url(#gm-toit)" {T}/>
-  <path d="M88 136 L195 50 L302 136" fill="none" stroke="#E6B85C" stroke-width="2"/>
-  <rect x="88" y="138" width="214" height="234" fill="url(#gm-mur)" {T}/>
-  {alcove(163, 82, 64, 48)}
-  {alcove(98, 150, 62, 80, 'piece-cinema.svg')}
-  {alcove(164, 150, 62, 80, 'piece-chateau-4.svg')}
-  {alcove(230, 150, 62, 80, 'piece-chateau-1.svg')}
-  <path d="M88 242 H302" stroke="#8A5A3A" stroke-width="7"/><path d="M88 242 H302" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
-  {alcove(98, 254, 62, 80, 'piece-chateau-2.svg')}
-  <path d="M176 372 V304 Q176 278 195 278 Q214 278 214 304 V372Z" fill="#8A5A3A" {T}/><circle cx="207" cy="326" r="3" fill="#F4D58A"/>
-  {alcove(230, 254, 62, 80, 'piece-chateau-3.svg')}
-  <path d="M158 372 H232" stroke="#1B0F14" stroke-width="2.5"/>
-  <circle cx="74" cy="362" r="18" fill="#4E9A6C" {T}/><circle cx="56" cy="372" r="13" fill="#4E9A6C" {T}/>
-  <circle cx="316" cy="362" r="18" fill="#4E9A6C" {T}/><circle cx="334" cy="372" r="13" fill="#4E9A6C" {T}/>
-  <path d="M146 392 v-26 M244 392 v-26" stroke="#1B0F14" stroke-width="3"/><circle cx="146" cy="362" r="6" fill="#FFD76A" {T}/><circle cx="244" cy="362" r="6" fill="#FFD76A" {T}/>
+    """La grande maison telle qu'elle est dans le jeu : un grand espace isométrique ouvert
+    (deux murs à lambris roses, un parquet de 5 × 5), posé sur l'herbe sous un ciel clair."""
+    B, G, D, F = (415, 352), (186, 467), (644, 467), (415, 583)   # fond, gauche, droite, devant (sol)
+    H = 134                                                        # hauteur des murs
+    def pt(u, v):  # point du sol : u vers la gauche, v vers la droite (0 à 5)
+        return (B[0] + (G[0] - B[0]) * u / 5 + (D[0] - B[0]) * v / 5, B[1] + (G[1] - B[1]) * u / 5 + (D[1] - B[1]) * v / 5)
+    def ligne(p, q, coul, ep, op=1):
+        return f'<path d="M{p[0]:.1f} {p[1]:.1f} L{q[0]:.1f} {q[1]:.1f}" stroke="{coul}" stroke-width="{ep}" opacity="{op}"/>'
+    lambris = ''
+    for i in range(1, 5):
+        x = G[0] + (B[0] - G[0]) * i / 5; y = G[1] + (B[1] - G[1]) * i / 5
+        lambris += ligne((x, y - H), (x, y), '#5A3A3A', 1.3)
+        x = B[0] + (D[0] - B[0]) * i / 5; y = B[1] + (D[1] - B[1]) * i / 5
+        lambris += ligne((x, y - H), (x, y), '#5A3A3A', 1.3)
+    parquet = ''
+    for k in range(1, 5):
+        parquet += ligne(pt(k, 0), pt(k, 5), '#6E4428', 1.4) + ligne(pt(0, k), pt(5, k), '#6E4428', 1.4)
+    for k in range(5):
+        for f in (.33, .66):
+            parquet += ligne(pt(k + f, 0), pt(k + f, 5), '#A87A4E', .8, .7)
+    poly = lambda *pts: ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+    return f"""<svg class="gm-dessin" viewBox="96 170 580 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ta grande maison : un grand espace à aménager">
+  <rect x="-3000" y="-3000" width="7000" height="3283" fill="#CFE6EE"/>
+  <rect x="-3000" y="283" width="7000" height="4000" fill="#A8CE8A"/>
+  <ellipse cx="415" cy="470" rx="250" ry="130" fill="#8FBF72" opacity=".35"/>
+  <polygon points="{poly((G[0], G[1] - H), (B[0], B[1] - H), B, G)}" fill="#C27B7C" stroke="#5A3A3A" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="{poly((B[0], B[1] - H), (D[0], D[1] - H), D, B)}" fill="#E8A8A0" stroke="#5A3A3A" stroke-width="1.6" stroke-linejoin="round"/>
+  {lambris}
+  <path d="M{G[0]} {G[1] - H} L{B[0]} {B[1] - H} L{D[0]} {D[1] - H}" fill="none" stroke="#B07860" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M{G[0]} {G[1] - H} L{B[0]} {B[1] - H} L{D[0]} {D[1] - H}" fill="none" stroke="#5A3A3A" stroke-width="1.2" transform="translate(0 -2.5)"/>
+  <polygon points="{poly(G, F, (F[0], F[1] + 8), (G[0], G[1] + 8))}" fill="#A0705A" stroke="#5A3A3A" stroke-width="1.4"/>
+  <polygon points="{poly(F, D, (D[0], D[1] + 8), (F[0], F[1] + 8))}" fill="#8A5A44" stroke="#5A3A3A" stroke-width="1.4"/>
+  <polygon points="{poly(B, D, F, G)}" fill="#C4986A" stroke="#5A3A3A" stroke-width="1.6" stroke-linejoin="round"/>
+  {parquet}
+  <rect x="{G[0]-4}" y="{G[1]-H}" width="4" height="{H+8}" fill="#A0705A" stroke="#5A3A3A" stroke-width="1"/>
+  <rect x="{D[0]}" y="{D[1]-H}" width="4" height="{H+8}" fill="#A0705A" stroke="#5A3A3A" stroke-width="1"/>
 </svg>"""
 
 def manoir_maison():
@@ -590,6 +603,152 @@ def boutique_ecran():
     h = (ICI / 'boutique-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
     (ICI / 'boutique-ecran.html').write_text(h, encoding='utf-8')
 
+# ---------------------------------------------------------------- Proposition 2 : Mon atelier · Mon manoir · Mon village
+def cabane(cle, toit, toit_fonce, marchandises, etagere):
+    """Une cabane de marché en bois : toit, lambrequin, comptoir, et ce qui est à vendre sur l'étal."""
+    T = 'stroke="#1B0F14" stroke-width="2.2" stroke-linejoin="round"'
+    festons = ''.join(f'Q{24 + i*16 + 8} {75} {24 + (i+1)*16} 67 ' for i in range(10))
+    return f"""<svg class="cabane-dessin" viewBox="0 0 200 196" aria-hidden="true">
+  <defs><linearGradient id="lum-{cle}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#C98B4A"/></linearGradient></defs>
+  <ellipse cx="100" cy="186" rx="88" ry="8" fill="#000" opacity=".35"/>
+  <rect x="32" y="62" width="136" height="120" fill="#6E4428" {T}/>
+  <path d="M50 62 V182 M68 62 V182 M86 62 V182 M104 62 V182 M122 62 V182 M140 62 V182" stroke="#5A3520" stroke-width="1.5"/>
+  <rect x="42" y="76" width="116" height="56" rx="2" fill="url(#lum-{cle})" {T}/>
+  <path d="M44 100 H156" stroke="#8A5A3A" stroke-width="4"/>
+  {etagere}
+  <path d="M10 68 L100 10 L190 68Z" fill="{toit}" {T}/>
+  <path d="M10 68 L100 10 L190 68" fill="none" stroke="{toit_fonce}" stroke-width="2"/>
+  <path d="M30 56 L100 18 M170 56 L100 18 M52 62 L100 34 M148 62 L100 34" stroke="{toit_fonce}" stroke-width="1.4" opacity=".6"/>
+  <path d="M24 67 {festons}V70 H24Z" fill="#F4D58A" {T}/>
+  <path d="M28 70 V182 M172 70 V182" stroke="#4A2A18" stroke-width="7"/><path d="M28 70 V182 M172 70 V182" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
+  <circle cx="100" cy="38" r="9" fill="#F4D58A" {T}/><circle cx="100" cy="38" r="4" fill="{toit}"/>
+  <path d="M40 76 v8" stroke="#1B0F14" stroke-width="1.5"/><rect x="35" y="84" width="10" height="13" rx="3" fill="#FFD76A" {T}/>
+  <path d="M160 76 v8" stroke="#1B0F14" stroke-width="1.5"/><rect x="155" y="84" width="10" height="13" rx="3" fill="#FFD76A" {T}/>
+  {marchandises}
+  <rect x="24" y="132" width="152" height="12" rx="2" fill="#C99A64" {T}/>
+  <rect x="32" y="144" width="136" height="38" fill="#8A5A3A" {T}/>
+  <path d="M32 156 H168 M32 169 H168" stroke="#6E4428" stroke-width="1.6"/>
+</svg>"""
+
+def enveloppe_svg(x, y, w, h, coul, cachet, angle=0):
+    return (f'<g transform="rotate({angle} {x + w/2} {y + h/2})"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="{coul}" stroke="#1B0F14" stroke-width="1.6"/>'
+            f'<path d="M{x} {y} L{x + w/2} {y + h*0.6} L{x + w} {y}" fill="none" stroke="#1B0F14" stroke-width="1.3"/>'
+            f'<circle cx="{x + w/2}" cy="{y + h*0.6}" r="{h*0.16}" fill="{cachet}" stroke="#1B0F14" stroke-width="1"/></g>')
+
+def cabanes():
+    T = 'stroke="#1B0F14" stroke-width="1.8" stroke-linejoin="round"'
+    # La papeterie : enveloppes du jour en éventail sur le comptoir, piles sur l'étagère
+    pap_et = (enveloppe_svg(52, 84, 22, 14, '#F2C6D0', '#9E3346') + enveloppe_svg(56, 80, 22, 14, '#BFE3F5', '#3B6FB5')
+              + enveloppe_svg(124, 84, 22, 14, '#BFE3CF', '#3E7C59') + enveloppe_svg(128, 80, 22, 14, '#F4D58A', '#9E3346')
+              + f'<rect x="88" y="80" width="24" height="18" rx="2" fill="#FBEFD2" {T}/><circle cx="94" cy="86" r="2.4" fill="#9E3346"/><circle cx="100" cy="86" r="2.4" fill="#9E3346"/><circle cx="106" cy="86" r="2.4" fill="none" stroke="#9E3346"/><circle cx="94" cy="92" r="2.4" fill="none" stroke="#9E3346"/>')
+    pap_m = (enveloppe_svg(40, 108, 34, 23, '#9E3346', '#F4D58A', -10) + enveloppe_svg(72, 106, 34, 23, '#BFE3F5', '#3B6FB5', -3)
+             + enveloppe_svg(104, 106, 34, 23, '#F2C6D0', '#9E3346', 4) + enveloppe_svg(134, 108, 34, 23, '#BFE3CF', '#3E7C59', 10))
+    # Le tapissier : rouleaux de papier peint debout, carreaux de sol et pot de peinture
+    def rouleau(x, coul, motif):
+        return (f'<rect x="{x}" y="78" width="13" height="22" rx="2" fill="{coul}" {T}/><ellipse cx="{x+6.5}" cy="78" rx="6.5" ry="2.5" fill="#FBEFD2" {T}/>'
+                f'<path d="{motif.format(x=x)}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>')
+    tap_et = (rouleau(48, '#E58CA0', 'M{x} 86 h13 M{x} 92 h13') + rouleau(63, '#7FB0E0', 'M{x} 84 l13 6 M{x} 92 l13 6')
+              + rouleau(78, '#7FD1A3', 'M{x} 88 h13') + rouleau(110, '#F2B84B', 'M{x} 84 h13 M{x} 90 h13 M{x} 96 h13')
+              + rouleau(125, '#B58AD6', 'M{x} 86 l13 4') + rouleau(140, '#E9C48A', 'M{x} 90 h13'))
+    tap_m = (f'<path d="M40 124 L60 114 L80 124 L60 134Z" fill="#C99A64" {T}/><path d="M50 119 L70 129 M50 129 L70 119" stroke="#8A5A3A" stroke-width="1.4"/>'
+             f'<path d="M42 118 L62 108 L82 118 L62 128Z" fill="#E9D3B0" {T}/><path d="M52 113 L72 123 M52 123 L72 113" stroke="#C99A64" stroke-width="1.4"/>'
+             f'<g transform="rotate(-18 112 118)"><rect x="92" y="106" width="40" height="13" rx="6.5" fill="#F2C6D0" {T}/><path d="M100 106 v13 M108 106 v13 M116 106 v13 M124 106 v13" stroke="#fff" stroke-width="1.4"/></g>'
+             f'<path d="M140 112 H164 L161 132 H143Z" fill="#7FB0E0" {T}/><ellipse cx="152" cy="112" rx="12" ry="3.5" fill="#3B6FB5" {T}/><path d="M146 104 Q152 96 158 104" fill="none" stroke="#1B0F14" stroke-width="1.8"/>')
+    # Le brocanteur : objets uniques (lampe, horloge, théière, vase, cadre)
+    bro_et = (f'<circle cx="64" cy="88" r="10" fill="#FBEFD2" {T}/><path d="M64 88 V82 M64 88 L69 90" stroke="#1B0F14" stroke-width="1.6"/>'
+              f'<rect x="88" y="78" width="24" height="20" rx="2" fill="#E6B85C" {T}/><rect x="92" y="82" width="16" height="12" fill="#7FB0E0"/>'
+              f'<path d="M128 98 Q124 86 132 80 Q140 86 136 98Z" fill="#7FD1A3" {T}/><path d="M131 80 Q128 72 124 74 M133 80 Q136 70 140 74" stroke="#3E7C59" stroke-width="1.8" fill="none"/>')
+    bro_m = (f'<path d="M50 131 V116 M44 131 H56" stroke="#1B0F14" stroke-width="2"/><path d="M40 116 L45 100 H55 L60 116Z" fill="#F2B84B" {T}/>'
+             f'<path d="M78 131 Q70 116 82 110 H100 Q112 116 104 131Z" fill="#F2C6D0" {T}/><path d="M104 116 Q114 112 112 104" fill="none" stroke="#1B0F14" stroke-width="2"/><path d="M78 118 Q70 116 68 110" fill="none" stroke="#1B0F14" stroke-width="2"/><ellipse cx="91" cy="109" rx="8" ry="3" fill="#E58CA0" {T}/><circle cx="91" cy="105" r="2.6" fill="#F4D58A" {T}/>'
+             f'<path d="M124 131 Q116 118 124 108 Q122 102 128 100 H136 Q142 102 140 108 Q148 118 140 131Z" fill="#3B6FB5" {T}/><path d="M122 118 H142" stroke="#F4D58A" stroke-width="2"/>'
+             f'<circle cx="160" cy="114" r="9" fill="#BFE3F5" stroke="#1B0F14" stroke-width="2.4"/><path d="M166 120 L173 128" stroke="#8A5A3A" stroke-width="4" stroke-linecap="round"/>')
+    return {
+        'papeterie': cabane('pap', '#9E3346', '#6A2436', pap_m, pap_et),
+        'tapissier': cabane('tap', '#3E7C59', '#24503A', tap_m, tap_et),
+        'brocanteur': cabane('bro', '#3B4F8C', '#26335E', bro_m, bro_et),
+    }
+
+def village():
+    C = cabanes()
+    def stand(cle, nom, sous, pos):
+        return (f'<button class="stand stand-{pos}" type="button" data-ouvrir="vue-{cle}" aria-label="Entrer : {nom}, {sous}">'
+                f'{C[cle]}<span class="plaque bois">{nom}<small>{sous}</small></span></button>')
+    def env(src, nom, prix, tag=''):
+        t = f'<span class="b-tag">{tag}</span>' if tag else ''
+        return f'<a class="b-env" href="#" data-demo="Enveloppe « {nom} » : Acheter (1 objet, {prix} 🪙) ou ×5.">{t}{img(S + src, "", "")}<b>{nom}</b><span>{prix} 🪙</span></a>'
+    def tete(cle, nom, sous):
+        return (f'<div class="vue-tete"><button class="vue-retour" type="button" data-retour>‹ La place</button>'
+                f'<div class="vue-titre"><span class="vue-mini">{C[cle]}</span><span><b>{nom}</b><small>{sous}</small></span></div></div>')
+    tampons = ''.join(f'<span class="{"fait" if i < 7 else ""}"></span>' for i in range(10))
+    objets = [('pilea.svg', 'Pilea'), ('volubilis.svg', 'Volubilis'), ('lettres-plume.svg', 'Encrier'), ('boule-a-neige.svg', 'Boule à neige'), ('coupe.svg', 'Coupe'), ('cadre-piece.svg', 'Cadre')]
+    objs = ''.join(f'<a class="bro-objet" href="#" data-demo="« {n} » : le prendre contre 1 étoile ?">{img(S + f, "", "")}<span>{n}</span><b>1 ★</b></a>' for f, n in objets)
+    c = f"""<h1 class="sr">Mon village</h1>
+<section class="village vue vue-place" id="vue-place" aria-labelledby="v-t">
+  <h2 class="village-titre" id="v-t">La place du marché</h2>
+  <div class="stands">
+    {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'haut')}
+    {stand('tapissier', 'Le tapissier', 'murs et sols', 'gauche')}
+    {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'droite')}
+  </div>
+</section>
+
+<section class="vue vue-boutique" id="vue-papeterie" hidden aria-label="La papeterie">
+  {tete('papeterie', 'La papeterie', 'les enveloppes changent à minuit')}
+  <div class="b-envs vue-envs">
+    {env('enveloppe-noel.svg', 'Noël', 200, 'Nouvelle')}
+    {env('enveloppe-bleue.svg', 'Cinéma', 180, 'Thème')}
+    {env('enveloppe-rose.svg', 'Plantes', 150)}
+    {env('enveloppe-verte.svg', 'Potager', 150)}
+  </div>
+  <p class="vue-note">Touche une enveloppe : Acheter (1 objet au hasard) ou ×5.</p>
+  <div class="carte b-bloc"><div class="m-tete"><h3 class="e-titre">Carte de tampons</h3><span class="b-note">7 / 10</span></div>
+    <div class="b-tampons vue-tampons" role="img" aria-label="7 tampons sur 10">{tampons}</div>
+    <p class="vue-note" style="margin:6px 0 0">Chaque enveloppe achetée donne un tampon. 10 tampons = 1 ★.</p></div>
+</section>
+
+<section class="vue vue-boutique" id="vue-tapissier" hidden aria-label="Le tapissier">
+  {tete('tapissier', 'Le tapissier', 'papiers peints et sols')}
+  <div class="b-tuiles vue-tuiles">
+    <a class="b-tuile" href="#" data-demo="Ouvre les 42 papiers peints."><span class="b-ico">{ICO['papier-peint']}</span><b>Papiers peints</b><span>42 motifs</span></a>
+    <a class="b-tuile" href="#" data-demo="Ouvre les 18 sols."><span class="b-ico">{ICO['sol']}</span><b>Sols</b><span>18 sols</span></a>
+    <a class="b-tuile" href="#" data-demo="Crée un papier peint ou un sol sur mesure."><span class="b-ico">{ICO['sur-mesure']}</span><b>Sur mesure</b><span>ton motif</span></a>
+  </div>
+  <h3 class="titre-section">Nouveautés</h3>
+  <div class="motifs">
+    <a href="#" data-demo="Papier peint « Fleurs roses » · 300 🪙" style="background:repeating-linear-gradient(45deg,#F2C6D0 0 8px,#E58CA0 8px 10px)"></a>
+    <a href="#" data-demo="Papier peint « Rayures bleues » · 300 🪙" style="background:repeating-linear-gradient(90deg,#BFE3F5 0 9px,#7FB0E0 9px 14px)"></a>
+    <a href="#" data-demo="Sol « Damier » · 250 🪙" style="background:conic-gradient(#E9D3B0 25%,#8A5A3A 0 50%,#E9D3B0 0 75%,#8A5A3A 0) 0 0/20px 20px"></a>
+    <a href="#" data-demo="Papier peint « Étoiles » · 300 🪙" style="background:radial-gradient(#F4D58A 2px,transparent 3px) 0 0/14px 14px,#2A1840"></a>
+  </div>
+</section>
+
+<section class="vue vue-boutique" id="vue-brocanteur" hidden aria-label="Le brocanteur">
+  {tete('brocanteur', 'Le brocanteur', 'n’importe quel objet contre 1 ★')}
+  <label class="bro-recherche"><span class="sr">Chercher un objet</span>{ICO['loupe']}<input type="search" id="bro-q" placeholder="Chercher un objet…"></label>
+  <div class="bro-objets">{objs}</div>
+  <p class="vue-note">Tu as 9 ★. Une étoile s’achète aussi 1 000 🪙.</p>
+</section>"""
+    page('p2-village.html', 'Mon village', 'boutique', c)
+    h = (ICI / 'p2-village.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique page-village">')
+    (ICI / 'p2-village.html').write_text(h, encoding='utf-8')
+
+def proposition_2():
+    """Même contenu que la version 1, avec les onglets Mon atelier · Mon manoir · Mon village."""
+    global PROPOSITION_2
+    PROPOSITION_2 = True
+    nav = onglets_2
+    for src, dest, actif in (('aujourdhui-ecran.html', 'p2-atelier.html', 'aujourdhui'), ('manoir-maison.html', 'p2-manoir.html', 'manoir')):
+        h = (ICI / src).read_text(encoding='utf-8')
+        i = h.index('<nav class="onglets"'); j = h.index('</nav>', i) + len('</nav>')
+        h = h[:i] + nav(actif) + h[j:]
+        h = h.replace('(Boutique).', '(Mon village · le brocanteur).').replace('href="boutique.html"', 'href="p2-village.html"')
+        h = h.replace('Aujourd’hui · sur un écran', 'Mon atelier')
+        (ICI / dest).write_text(h, encoding='utf-8')
+    village()
+    v = ICI / 'p2-village.html'
+    v.write_text(v.read_text(encoding='utf-8').replace('href="boutique.html"', 'href="p2-village.html"'), encoding='utf-8')
+    PROPOSITION_2 = False
+
 # ---------------------------------------------------------------- Palmarès
 def palmares():
     hist = [('piece-chateau-1.svg', 'Château', 'jeu. 17 déc. · gagné par Rose', '7e / 31'),
@@ -634,6 +793,8 @@ ECRANS = [
     ('manoir-scene.html', '6C · Mon manoir · la scène', 'Une pièce illustrée, objets posés avec plaques en bois.'),
     ('boutique-ecran.html', '7bis · Boutique sur un seul écran', 'Version compacte : tampons, recherche, enveloppes, Décor, aménagement, Créer pour le jeu.'),
     ('boutique.html', '7 · Boutique', 'Tampons, recherche, enveloppes, Décor, aménagement, Créer pour le jeu.'),
+    ('p2-atelier.html', 'Proposition 2 · Mon atelier', 'Les mêmes pages, avec les onglets Mon atelier · Mon manoir · Mon village.'),
+    ('p2-village.html', 'Proposition 2 · Mon village', 'La place du marché : 3 cabanes, on entre dans chacune.'),
     ('palmares.html', '8 · Palmarès', 'Podium d’hier, tes chiffres, historique.'),
 ]
 
@@ -670,4 +831,5 @@ if __name__ == '__main__':
     aujourdhui_ecran(); manoir_ecran(); manoir_maison(); boutique_ecran()
     manoir_cases(); manoir_etageres(); manoir_scene()
     boutique(); palmares(); index()
+    proposition_2()
     print('pages générées dans', ICI)

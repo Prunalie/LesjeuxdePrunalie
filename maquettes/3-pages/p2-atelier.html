@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon atelier · Mon manoir enchanté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ecran-unique">
+<div class="appli">
+<header class="haut">
+  <a class="haut-solde" href="p2-village.html" aria-label="9 650 pièces et 9 étoiles">9 650 <span class="piece" aria-hidden="true"></span><span class="sep" aria-hidden="true">|</span>9 <span class="etoile" aria-hidden="true">★</span></a>
+  <div class="haut-boutons">
+    <button class="haut-btn" type="button" aria-label="Boîte aux lettres, 2 nouveaux messages" data-demo="Ouvre la boîte aux lettres (messages et pièces offertes)."><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="18" rx="2.5" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 9.5 L16 18.5 L28 9.5" fill="none" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18.5" r="3.6" fill="#9E3346"/></svg><span class="pastille">2</span></button>
+    <button class="haut-btn" type="button" aria-label="Nouveautés" data-demo="Ouvre la page des nouveautés du jeu."><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 3 Q15 12 26 14 Q15 16 14 25 Q13 16 2 14 Q13 12 14 3Z" fill="#FFE08A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"/><path d="M25 20 Q25.6 24 29 24.5 Q25.6 25 25 29 Q24.4 25 21 24.5 Q24.4 24 25 20Z" fill="#FFE08A"/></svg></button>
+    <button class="haut-btn" type="button" id="btnParametres" aria-label="Paramètres" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L19 6 L23 5 L24 9 L28 11 L26 15 L28 19 L24 21 L23 25 L19 24 L16 28 L13 24 L9 25 L8 21 L4 19 L6 15 L4 11 L8 9 L9 5 L13 6Z" fill="#9C84D6" stroke="#1B0F14" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="4.5" fill="#2A1840" stroke="#1B0F14" stroke-width="1.6"/></svg></button>
+    <a class="haut-btn fee-btn" href="aujourdhui-nouvelle-joueuse.html" aria-label="Visite guidée avec la fée"><img src="svg/fee.svg" alt="" loading="lazy"><span class="q" aria-hidden="true">?</span></a>
+  </div>
+</header>
+<main class="contenu">
+<h1 class="sr">Aujourd’hui</h1>
+<div class="e-rang">
+  <section class="carte e-mini e-chouette attend" aria-label="Bourse du matin">
+    <div class="e-mini-tete"><span class="e-hibou"><img class="chouette-oiseau" src="../../stickers-iso/manoir/accueil/chouette.svg" alt="La chouette" loading="lazy"></span>
+      <div class="etat-attend"><b>Ta bourse</b><span>300 🪙</span></div>
+      <div class="etat-fait" hidden><b>Récoltée ✓</b><span>À demain matin</span></div></div>
+    <div class="etat-attend"><button class="btn-or e-petit" type="button" data-ouvrir-bourse>Ouvrir</button></div>
+    <div class="etat-fait" hidden><span class="puce fait e-plein">+300 🪙</span></div>
+  </section>
+  <a class="carte e-mini potion" href="#" data-demo="Ouvre la potion du jour et l’étagère des potions (3/7).">
+    <div class="e-mini-tete"><img class="potion-flacon e-flacon" src="svg/potion-0.svg" alt="" loading="lazy"><div><b>Potion du jour</b><span><span class="potion-compte">0 / 4</span> ingrédients</span></div></div>
+    <ul class="e-ingredients"><li class="ingredient" data-ingredient="bourse"><img src="svg/ingredient-bourse-vide.svg" alt="Bourse : à faire"></li><li class="ingredient" data-ingredient="conseil"><img src="svg/ingredient-conseil-vide.svg" alt="Conseil : à faire"></li><li class="ingredient" data-ingredient="idee"><img src="svg/ingredient-idee-vide.svg" alt="Idée : à faire"></li><li class="ingredient" data-ingredient="duels"><img src="svg/ingredient-duels-vide.svg" alt="Duels : à faire"></li></ul>
+  </a>
+</div>
+
+<section class="carte e-atelier" aria-labelledby="e-t-atelier">
+  <div class="e-atelier-corps">
+    <div class="e-atelier-texte">
+      <div class="carte-moment">Aujourd’hui · L’atelier</div>
+      <h2 class="e-theme" id="e-t-atelier"><small>Thème du jour</small>Soirée cinéma</h2>
+      <div class="e-puces"><span class="puce">⏳ 15 h</span><span class="puce">+50 🪙</span></div>
+    </div>
+    <img class="e-vignette" src="svg/piece-cinema.svg" alt="Exemple de pièce sur le thème" loading="lazy">
+  </div>
+  <a class="btn-or" href="#" data-demo="Ouvre une pièce vide sur le thème « Soirée cinéma », avec tous tes objets.">Décorer ma pièce</a>
+</section>
+
+<div class="e-rang">
+  <section class="carte e-demi" aria-labelledby="e-t-hier">
+    <div class="carte-moment">Hier · Galerie</div>
+    <h2 class="e-titre" id="e-t-hier">Vote : Château</h2>
+    <div class="e-duel"><img src="svg/piece-chateau-2.svg" alt="" loading="lazy"><span>ou</span><img src="svg/piece-chateau-3.svg" alt="" loading="lazy"></div>
+    <div class="e-ligne"><span class="duels-points" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span><span>0/5 · 20 h</span></div>
+    <a class="btn-or e-petit" href="#" data-demo="Ouvre les duels : touche ta pièce préférée, jamais la tienne.">Faire mes duels</a>
+  </section>
+  <section class="carte e-demi" aria-labelledby="e-t-demain">
+    <div class="carte-moment">Demain · Conseil</div>
+    <h2 class="e-titre" id="e-t-demain">Choisis le thème</h2>
+    <div class="e-conseil"><img src="../../stickers-iso/manoir/conseil/enveloppe-a-remplir.svg" alt="" loading="lazy"><span><b>8 idées</b><br>à classer</span></div>
+    <div class="e-ligne"><span>3, 2, 1 ♥ · 20 h</span></div>
+    <a class="btn-or e-petit" href="#" data-demo="Ouvre le classement des 8 propositions.">Classer mes 3</a>
+  </section>
+</div>
+
+<nav class="e-raccourcis" aria-label="Raccourcis">
+  <a class="e-raccourci" href="#" data-demo="Ouvre le formulaire « Proposer une idée » de thème."><span class="e-raccourci-ico"><img src="svg/ingredient-idee.svg" alt="" loading="lazy"></span>Une idée</a>
+  <a class="e-raccourci" href="#" data-demo="Ouvre l’étagère des potions et le chaudron : 3 sur 7."><span class="e-raccourci-ico"><img src="svg/chaudron.svg" alt="" loading="lazy"></span>Potions</a>
+  <a class="e-raccourci" href="#" data-demo="Ouvre les récompenses de collection (thèmes complétés)."><span class="e-raccourci-ico"><img src="svg/coupe.svg" alt="" loading="lazy"></span>Récompenses</a>
+  <a class="e-raccourci" href="#" data-demo="Ouvre le palmarès : podiums, tes victoires et l’historique des concours."><span class="e-raccourci-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4 L20 16 L27 4" fill="none" stroke="#9E3346" stroke-width="5"/><circle cx="20" cy="25" r="11" fill="#F2B84B" stroke="#1B0F14" stroke-width="2"/><circle cx="20" cy="25" r="6.5" fill="none" stroke="#C98B1B" stroke-width="2"/><path d="M20 20 L21.6 23.4 L25 23.8 L22.4 26 L23.2 29.4 L20 27.6 L16.8 29.4 L17.6 26 L15 23.8 L18.4 23.4Z" fill="#FFF1B8"/></svg></span>Victoires</a>
+  <a class="e-raccourci" href="#" data-demo="Ouvre le cabinet de l’Avent : le tiroir du 19 t’attend."><span class="e-raccourci-ico"><img src="../../stickers-iso/manoir/evenements/tiroir-du-jour.svg" alt="" loading="lazy"></span>Avent<span class="pastille">1</span></a>
+  <a class="e-raccourci" href="#" data-demo="Proposer un sticker : envoie ton propre dessin ; s’il est accepté, il entre dans une enveloppe."><span class="e-raccourci-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M10 42 L14 30 L36 8 L44 16 L22 38Z" fill="#F2B84B" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 42 L14 30 L22 38Z" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 8 L44 16 L40 20 L32 12Z" fill="#E58CA0" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Sticker<span class="pastille">2</span></a>
+  <a class="e-raccourci" href="#" data-demo="Objets à retoucher : retouche un objet du jeu signalé par l’administratrice."><span class="e-raccourci-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M8 40 L30 18" stroke="#8A5A3A" stroke-width="6" stroke-linecap="round"/><path d="M30 18 L40 8 L44 12 L34 22Z" fill="#B58AD6" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 30 Q39 36 45 37 Q39 38 38 44 Q37 38 31 37 Q37 36 38 30Z" fill="#F4D58A"/><path d="M14 10 Q14.6 13 18 13.5 Q14.6 14 14 17 Q13.4 14 10 13.5 Q13.4 13 14 10Z" fill="#F4D58A"/></svg></span>Retouches<span class="pastille">3</span></a>
+  <a class="e-raccourci" href="#" data-demo="Choisis n’importe quel objet contre 1 étoile (Mon village · le brocanteur)."><span class="e-raccourci-ico"><svg viewBox="0 0 32 32" aria-hidden="true" width="26" height="26"><circle cx="13" cy="13" r="8" fill="#BFE3F5" stroke="#1B0F14" stroke-width="2.4"/><path d="M19 19 L27 27" stroke="#8A5A3A" stroke-width="4.5" stroke-linecap="round"/><path d="M9 10 Q11 8 14 8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Chercher · 1★</a>
+</nav>
+</main>
+
+</div>
+<nav class="onglets" aria-label="Pages du jeu"><div class="onglets-rang">
+  <a class="onglet" href="p2-atelier.html" aria-current="page"><span class="onglet-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 C30 5 36 11 36 18 C36 24 31 25 28 24 C25 23 23 25 24 28 C25 32 22 35 18 35 C10 35 4 28 4 20 C4 11 11 5 20 5Z" fill="#E9C48A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="17" r="3" fill="#9E3346"/><circle cx="18" cy="11" r="3" fill="#3B6FB5"/><circle cx="26" cy="12" r="3" fill="#3E7C59"/><circle cx="12" cy="26" r="3" fill="#F2B84B"/><path d="M30 34 L38 20" stroke="#8A5A3A" stroke-width="3.4" stroke-linecap="round"/><path d="M28.6 36.4 L30.4 33.2" stroke="#1B0F14" stroke-width="4" stroke-linecap="round"/></svg></span>Mon atelier</a>
+  <a class="onglet" href="p2-manoir.html"><span class="onglet-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19 H33 V35 H7Z" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 20 L20 6 L36 20Z" fill="#7A2F3F" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 12 V6 H32 V16" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 35 V27 Q17 23 20 23 Q23 23 23 27 V35Z" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="23" width="5" height="5" fill="#FFD76A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="25" y="23" width="5" height="5" fill="#FFD76A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20" cy="15" r="2.4" fill="#FFD76A" stroke="#1B0F14" stroke-width="1.5"/></svg></span>Mon manoir</a>
+  <a class="onglet" href="p2-village.html"><span class="onglet-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 18 V35 H32 V18" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 19 L20 6 L37 19Z" fill="#9E3346" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 19 Q9.5 23 13 19 Q16.5 23 20 19 Q23.5 23 27 19 Q30.5 23 34 19" fill="#F4D58A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="24" width="18" height="5" fill="#C99A64" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="13" y="20.5" width="4" height="3.5" fill="#E06A7E"/><rect x="19" y="20.5" width="4" height="3.5" fill="#7FB0E0"/><rect x="25" y="21.5" width="3" height="2.5" fill="#7FD1A3"/></svg></span>Mon village</a>
+</div></nav>
+<div class="feuille-voile" id="parametres" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="param-titre">
+    <h2 id="param-titre">Paramètres</h2>
+    <ul>
+      <li><button type="button" data-demo="Change de pseudo.">👤 Mon pseudo · Lila</button></li>
+      <li><button type="button" data-demo="Choisis l'apparence du jeu.">🎨 Apparence</button></li>
+      <li><button type="button" data-demo="Relance la visite guidée de la fée.">✨ Revoir la visite guidée</button></li>
+      <li><button type="button" data-demo="Règle les animations.">🌙 Animations douces</button></li>
+    </ul>
+    <button type="button" class="btn-bord admin" style="width:100%" data-demo="Réservé à l'administratrice : ouvre le Menu admin (atelier, coffre, joueuses, concours…).">🔑 Menu admin</button>
+    <button type="button" class="btn-bord" style="width:100%;margin-top:10px" data-fermer>Fermer</button>
+  </div>
+</div>
+<p class="message" id="message" role="status" hidden></p>
+<script src="app.js"></script>
+</body>
+</html>

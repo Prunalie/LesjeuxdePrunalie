@@ -674,3 +674,77 @@ a { text-decoration: none; }
 @media (max-height: 760px) { .gm-menu { gap: 8px; top: 8px; } }
 .gm-btn .gm-avenir { top: 2px; left: 34px; transform: none; }
 @media (max-height: 760px) { .gm-btn .gm-avenir { left: 28px; } }
+
+/* ================================================================
+   Proposition 2 · Mon village (p2-village.html)
+   Une place de marché la nuit, 3 cabanes en bois ; on touche une cabane pour y entrer.
+   ================================================================ */
+.page-village .contenu { padding: 0; gap: 0; }
+.village { position: relative; display: flex; flex-direction: column; align-items: center;
+  height: calc(100dvh - 64px - var(--onglets-h) - env(safe-area-inset-bottom)); min-height: 480px; overflow: hidden;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 8%, #F7E9C4 60%, transparent), radial-gradient(1px 1px at 34% 4%, #F7E9C4 60%, transparent),
+    radial-gradient(1.5px 1.5px at 70% 7%, #F4D58A 60%, transparent), radial-gradient(1px 1px at 88% 12%, #F7E9C4 60%, transparent),
+    radial-gradient(ellipse 70% 30% at 50% 62%, rgba(244,213,138,.22), transparent),
+    linear-gradient(#140A26 0, #2A1840 34%, #4A3046 34.2%, #5A3C4A 60%, #4A3040 100%); }
+/* toits du village au loin, guirlande de lampions */
+.village::before { content: ""; position: absolute; left: 0; right: 0; top: calc(34% - 64px); height: 64px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64V34l22-18 22 18v-8h14l20-20 20 20v30h10V22l26-14 26 14v14h14l18-16 18 16v-6h12l22-20 22 20v14h14l20-18 20 18V28l22-14 22 14v36Z' fill='%231E1236'/%3E%3Cg fill='%23F4D58A' opacity='.75'%3E%3Crect x='20' y='38' width='5' height='6'/%3E%3Crect x='72' y='30' width='5' height='6'/%3E%3Crect x='130' y='26' width='5' height='6'/%3E%3Crect x='212' y='40' width='5' height='6'/%3E%3Crect x='262' y='34' width='5' height='6'/%3E%3Crect x='330' y='30' width='5' height='6'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.village::after { content: ""; position: absolute; left: -2%; right: -2%; top: 4px; height: 46px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 6 Q100 40 200 10 Q300 40 400 6' fill='none' stroke='%231B0F14' stroke-width='1.5'/%3E%3Cg fill='%23FFD76A' stroke='%231B0F14' stroke-width='1'%3E%3Ccircle cx='30' cy='17' r='4'/%3E%3Ccircle cx='70' cy='26' r='4'/%3E%3Ccircle cx='110' cy='27' r='4'/%3E%3Ccircle cx='150' cy='21' r='4'/%3E%3Ccircle cx='250' cy='21' r='4'/%3E%3Ccircle cx='290' cy='27' r='4'/%3E%3Ccircle cx='330' cy='26' r='4'/%3E%3Ccircle cx='370' cy='17' r='4'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.village-titre { position: relative; z-index: 1; margin: 34px 0 0; font: 700 20px/1.1 var(--titre); color: var(--or-clair); text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.stands { position: relative; z-index: 1; flex: 1; width: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  align-items: end; justify-items: center; padding: 0 6px 14px; gap: 0 4px; }
+.stand { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; position: relative; }
+.stand:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 4px; border-radius: 12px; }
+.stand-haut { grid-column: 1 / -1; }
+.cabane-dessin { display: block; height: min(24dvh, 196px); width: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); transition: transform .15s; }
+.stand:hover .cabane-dessin, .stand:active .cabane-dessin { transform: translateY(-3px); }
+.stand .plaque { margin-top: -10px; position: relative; z-index: 1; font-size: 13px; padding: 3px 10px 4px; white-space: nowrap; }
+.stand .plaque small { font-size: 11px; }
+
+/* Dans une cabane */
+.vue-boutique { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+.vue-boutique[hidden], .vue[hidden] { display: none; }
+.vue-tete { display: flex; flex-direction: column; gap: 8px; }
+.vue-retour { all: unset; cursor: pointer; align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px 0 8px;
+  border-radius: 22px; border: 1.5px solid rgba(230,184,92,.55); background: var(--panneau); font: 700 14px var(--chiffres); color: var(--or-clair); }
+.vue-titre { display: flex; align-items: center; gap: 12px; }
+.vue-mini .cabane-dessin { height: 78px; filter: none; }
+.vue-titre b { display: block; font: 700 22px/1.1 var(--titre); color: var(--or-clair); }
+.vue-titre small { font: 700 13px var(--chiffres); color: var(--texte-2); }
+.vue-note { margin: 0; font: 700 13px/1.35 var(--chiffres); color: var(--texte-2); }
+.vue-envs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vue-envs .b-env { padding: 16px 6px 10px; }
+.vue-envs .b-env img { max-width: 92px; }
+.vue-envs .b-env b { font-size: 16px; }
+.vue-tampons { grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.vue-tuiles .b-tuile { padding: 12px 4px; }
+.vue-tuiles .b-ico svg { width: 52px; height: 52px; }
+.motifs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.motifs a { aspect-ratio: 1; border-radius: 10px; border: 2px solid #1B0F14; box-shadow: 0 0 0 1.5px rgba(230,184,92,.5); }
+.bro-recherche { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 24px; background: #FBEFD2; border: 2px solid #1B0F14; }
+.bro-recherche svg { width: 24px; height: 24px; flex: none; }
+.bro-recherche input { all: unset; flex: 1; font: 700 16px var(--chiffres); color: #2A1840; min-width: 0; }
+.bro-recherche input::placeholder { color: #8A6A5A; }
+.bro-objets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bro-objet { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; text-decoration: none; color: var(--texte);
+  background: var(--panneau); border: 1.5px solid rgba(230,184,92,.45); font: 700 12px var(--chiffres); text-align: center; }
+.bro-objet img { width: 54px; height: 54px; object-fit: contain; }
+.bro-objet b { font: 800 12px var(--chiffres); color: #1B1030; background: var(--or-clair); border-radius: 8px; padding: 0 8px; }
+@media (max-height: 760px) {
+  .village-titre { margin-top: 30px; font-size: 17px; }
+  .cabane-dessin { height: min(23dvh, 170px); }
+  .vue-envs .b-env img { max-width: 64px; }
+}
+
+/* La grande maison comme dans le jeu : ciel clair et herbe ; le dessin déborde pour remplir la page */
+.page-maison .gm-maison { background: linear-gradient(#CFE6EE 0 45%, #A8CE8A 45%); overflow: hidden; }
+.page-maison .gm-scene { position: relative; }
+.page-maison .gm-dessin { overflow: visible; }
+.gm-btn-nom { color: #FBEFD2; background: rgba(27,16,48,.82); border-radius: 8px; padding: 1px 6px 2px; text-shadow: none; }
+.gm-btn .gm-avenir { box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+/* Mon village : les deux rangées de cabanes réparties dans la hauteur */
+.stands { grid-template-rows: auto auto; align-content: space-evenly; }
+.page-maison .gm-scene { display: flex; align-items: center; }
+.page-maison .gm-dessin { height: auto; max-height: 100%; }

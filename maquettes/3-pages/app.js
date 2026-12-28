@@ -60,3 +60,21 @@
     if (cible) cible.scrollIntoView({ block: 'center' });
   }
 })();
+
+/* Mon village : toucher une cabane fait entrer dans la boutique ; « ‹ La place » fait ressortir. */
+(function () {
+  var place = document.getElementById('vue-place');
+  if (!place) return;
+  function montrer(id) {
+    document.querySelectorAll('.vue').forEach(function (v) { v.hidden = v.id !== id; });
+    window.scrollTo(0, 0);
+    var t = document.getElementById(id);
+    var f = t && t.querySelector('[data-retour]');
+    if (f) f.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-ouvrir]');
+    if (o) { montrer(o.getAttribute('data-ouvrir')); return; }
+    if (e.target.closest('[data-retour]')) montrer('vue-place');
+  });
+})();
