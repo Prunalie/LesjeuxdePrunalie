@@ -74,7 +74,7 @@
   }
   document.addEventListener('click', function (e) {
     var o = e.target.closest('[data-ouvrir]');
-    if (o) { montrer(o.getAttribute('data-ouvrir')); return; }
+    if (o) { e.preventDefault(); montrer(o.getAttribute('data-ouvrir')); return; }
     if (e.target.closest('[data-retour]')) montrer('vue-place');
   });
 })();

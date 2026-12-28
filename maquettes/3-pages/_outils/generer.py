@@ -668,6 +668,71 @@ def cabanes():
         'brocanteur': cabane('bro', '#3B4F8C', '#26335E', bro_m, bro_et),
     }
 
+def place_svg(C):
+    """La place du marché vue de face : une cabane en face, une à gauche, une à droite,
+    un petit puits au milieu, et derrière le village et la forêt."""
+    dedans = lambda k: C[k].split('>', 1)[1].rsplit('</svg>', 1)[0]
+    T = 'stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"'
+    def sapin(x, y, h, coul):
+        w = h * .42
+        return (f'<path d="M{x} {y-h} L{x+w*.7} {y-h*.55} L{x+w*.45} {y-h*.55} L{x+w} {y-h*.12} L{x+w*.25} {y-h*.12} V{y} H{x-w*.25} V{y-h*.12} '
+                f'L{x-w} {y-h*.12} L{x-w*.45} {y-h*.55} L{x-w*.7} {y-h*.55}Z" fill="{coul}"/>')
+    foret = ''.join(sapin(x, 236 + (x * 7) % 11, 70 + (x * 13) % 30, '#1A2E2A') for x in range(-10, 410, 26))
+    foret += ''.join(sapin(x, 250 + (x * 5) % 9, 52 + (x * 11) % 22, '#22403A') for x in range(3, 400, 22))
+    def maison(x, y, w, h, toit, fen):
+        f = ''.join(f'<rect x="{x + fx}" y="{y - h + 10}" width="7" height="9" fill="#FFD76A" opacity=".9"/>' for fx in fen)
+        return (f'<rect x="{x}" y="{y-h}" width="{w}" height="{h}" fill="#3A2C4A" stroke="#120A1E" stroke-width="1.5"/>'
+                f'<path d="M{x-4} {y-h} L{x + w/2} {y-h-w*.55} L{x+w+4} {y-h}Z" fill="{toit}" stroke="#120A1E" stroke-width="1.5"/>{f}')
+    village = (maison(14, 262, 40, 32, '#4A2436', (8, 25)) + maison(58, 258, 34, 28, '#2E3A5A', (13,))
+               + maison(300, 260, 36, 30, '#2E3A5A', (6, 22)) + maison(340, 264, 44, 34, '#4A2436', (10, 28))
+               + '<rect x="186" y="120" width="18" height="70" fill="#3A2C4A" stroke="#120A1E" stroke-width="1.5"/>'
+               + '<path d="M182 122 L195 86 L208 122Z" fill="#2E3A5A" stroke="#120A1E" stroke-width="1.5"/><circle cx="195" cy="138" r="5" fill="#FFD76A"/>')
+    # pavés de la place
+    paves = ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{9 + (x+y) % 4}" ry="{4 + (x*y) % 2}" fill="#8A6E66" opacity=".55"/>'
+                    for y in range(318, 600, 14) for x in range(-10 + (y % 28), 410, 26))
+    def plaque(cx, y, nom, sous, w=128):
+        return (f'<g class="place-plaque"><rect x="{cx - w/2}" y="{y}" width="{w}" height="34" rx="4" fill="#A86E44" {T}/>'
+                f'<rect x="{cx - w/2 + 3}" y="{y + 3}" width="{w - 6}" height="28" rx="2" fill="none" stroke="#F4D58A" stroke-width=".8" opacity=".6"/>'
+                f'<text x="{cx}" y="{y + 15}" text-anchor="middle">{nom}</text><text class="sous" x="{cx}" y="{y + 27}" text-anchor="middle">{sous}</text></g>')
+    def stand(cle, nom, sous, transfo, pcx, py):
+        return (f'<a class="place-stand" href="#vue-{cle}" data-ouvrir="vue-{cle}" role="button" aria-label="Entrer : {nom}, {sous}">'
+                f'<g transform="{transfo}">{dedans(cle)}</g>{plaque(pcx, py, nom, sous)}</a>')
+    lampions = ''.join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="#FFD76A" stroke="#1B0F14" stroke-width="1"/>'
+                       for x, y in ((150, 258), (170, 268), (128, 252), (240, 258), (220, 268), (262, 252)))
+    return f"""<svg class="place" viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice" aria-labelledby="v-t">
+  <defs>
+    <linearGradient id="pl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A26"/><stop offset="1" stop-color="#3A2650"/></linearGradient>
+    <radialGradient id="pl-lueur" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#F4D58A" stop-opacity=".28"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="-200" y="-400" width="790" height="1200" fill="url(#pl-ciel)"/>
+  <g transform="translate(0 100)">
+  <g fill="#F7E9C4">{''.join(f'<circle cx="{(i*73) % 390}" cy="{20 + (i*37) % 150}" r="{1 + i % 2 * .6}"/>' for i in range(22))}</g>
+  <circle cx="350" cy="86" r="16" fill="#F7E9C4"/><circle cx="357" cy="80" r="14" fill="#1E1236"/>
+  {foret}
+  {village}
+  <path d="M-200 262 Q195 246 590 262 V700 H-200Z" fill="#2E4A36"/>
+  <ellipse cx="195" cy="450" rx="250" ry="170" fill="#6B4F4A" stroke="#3A2620" stroke-width="3"/>
+  {paves}
+  <ellipse cx="195" cy="440" rx="230" ry="160" fill="url(#pl-lueur)"/>
+  <path d="M100 236 Q150 276 195 262 Q240 276 290 236" fill="none" stroke="#1B0F14" stroke-width="1.2"/>
+  {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 140) scale(.8)', 195, 296)}
+  {lampions}
+  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-4 302) matrix(.78 -.17 0 1 0 0) scale(.95)', 72, 488)}
+  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(394 302) matrix(-.78 -.17 0 1 0 0) scale(.95)', 318, 488)}
+  <g class="puits" aria-hidden="true">
+    <ellipse cx="195" cy="508" rx="50" ry="12" fill="#000" opacity=".3"/>
+    <path d="M155 452 V498 Q195 512 235 498 V452Z" fill="#9A8A8A" {T}/>
+    <path d="M155 466 Q195 478 235 466 M155 482 Q195 494 235 482 M175 456 v14 M205 458 v14 M190 472 v14 M220 470 v14 M165 486 v12 M200 488 v12" stroke="#6E5E5E" stroke-width="1.6" fill="none"/>
+    <ellipse cx="195" cy="452" rx="40" ry="11" fill="#B8A8A8" {T}/><ellipse cx="195" cy="453" rx="31" ry="7" fill="#1A2E4A"/>
+    <path d="M162 452 V398 M228 452 V398" stroke="#6E4428" stroke-width="6"/><path d="M162 452 V398 M228 452 V398" stroke="#1B0F14" stroke-width="1" opacity=".6"/>
+    <path d="M148 404 L195 374 L242 404Z" fill="#9E3346" {T}/><path d="M160 398 L195 378 L230 398" stroke="#6A2436" stroke-width="1.5" fill="none"/>
+    <path d="M162 412 H228" stroke="#8A5A3A" stroke-width="4"/><path d="M195 412 V432" stroke="#E9D3B0" stroke-width="1.6"/>
+    <path d="M187 432 H203 L201 446 H189Z" fill="#8A5A3A" {T}/>
+    <path d="M228 412 h10 v8" stroke="#1B0F14" stroke-width="2" fill="none"/>
+  </g>
+  </g>
+</svg>"""
+
 def village():
     C = cabanes()
     def stand(cle, nom, sous, pos):
@@ -685,11 +750,7 @@ def village():
     c = f"""<h1 class="sr">Mon village</h1>
 <section class="village vue vue-place" id="vue-place" aria-labelledby="v-t">
   <h2 class="village-titre" id="v-t">La place du marché</h2>
-  <div class="stands">
-    {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'haut')}
-    {stand('tapissier', 'Le tapissier', 'murs et sols', 'gauche')}
-    {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'droite')}
-  </div>
+  {place_svg(C)}
 </section>
 
 <section class="vue vue-boutique" id="vue-papeterie" hidden aria-label="La papeterie">

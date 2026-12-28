@@ -748,3 +748,15 @@ a { text-decoration: none; }
 .stands { grid-template-rows: auto auto; align-content: space-evenly; }
 .page-maison .gm-scene { display: flex; align-items: center; }
 .page-maison .gm-dessin { height: auto; max-height: 100%; }
+
+/* Mon village : la place ronde en un seul dessin */
+.village::before, .village::after { content: none; }
+.village { background: #2E4A36; }
+.village .place { position: absolute; inset: 0; width: 100%; height: 100%; }
+.village-titre { position: absolute; top: 12px; left: 0; right: 0; text-align: center; margin: 0; z-index: 2; }
+.place-stand { cursor: pointer; }
+.place-stand:focus { outline: none; }
+.place-stand:focus-visible .place-plaque rect:first-child { stroke: #F4D58A; stroke-width: 3; }
+.place-stand:hover > g, .place-stand:active > g { filter: brightness(1.12); }
+.place-plaque text { font: 700 13px Cinzel, serif; fill: #FBEFD2; }
+.place-plaque text.sous { font: 700 9.5px var(--chiffres); fill: #F4D58A; }
