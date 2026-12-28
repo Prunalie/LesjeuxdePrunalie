@@ -304,64 +304,184 @@ def bric_a_brac():
     )
 
 
+# ------------------------------------------------------------------ la place, inspirée d'un vieux village de pierre
+PIERRE, PIERRE_OMBRE, JOINT = '#B9A383', '#9C8668', '#8A7458'
+VOLET = '#8FAE8B'
+
+def pierres(m, rangs=10, decal=0):
+    """Murs en pierre de taille : assises horizontales et joints décalés."""
+    s = []
+    for r in range(1, rangs):
+        v = r / rangs
+        s.append(m.ligne(0, v, 1, v, f'stroke="{JOINT}" stroke-width="1" opacity=".7"'))
+    for r in range(rangs):
+        v0, v1 = r / rangs, (r + 1) / rangs
+        n = 5
+        for k in range(n):
+            u = (k + (.5 if (r + decal) % 2 else 0) + .2) / n
+            if 0 < u < 1:
+                s.append(m.ligne(u, v0, u, v1, f'stroke="{JOINT}" stroke-width="1" opacity=".55"'))
+    return ''.join(s)
+
+
+def fenetre(m, u0, v0, u1, v1, balcon=False, fleurs=False):
+    """Fenêtre à volets verts, encadrement de pierre claire, vitres allumées ; balcon en fer forgé ou jardinière."""
+    du = (u1 - u0)
+    s = [m.rect(u0 - du * .12, v0 - .03, u1 + du * .12, v1 + .03, 'fill="#D8C8A8" stroke="#6E5A44" stroke-width="1"')]
+    s.append(m.rect(u0, v0, u1, v1, f'fill="#FFD98A" {T}'))
+    s.append(m.rect(u0, v0, u1, v0 + (v1 - v0) * .35, 'fill="#FFF1C4" opacity=".6"'))
+    s.append(m.ligne((u0 + u1) / 2, v0, (u0 + u1) / 2, v1, f'stroke="{ENCRE}" stroke-width="1.2"'))
+    for f in (.33, .66):
+        s.append(m.ligne(u0, v0 + (v1 - v0) * f, u1, v0 + (v1 - v0) * f, f'stroke="{ENCRE}" stroke-width=".9"'))
+    for (a, b) in ((u0 - du * .55, u0 - du * .1), (u1 + du * .1, u1 + du * .55)):
+        s.append(m.rect(a, v0, b, v1, f'fill="{VOLET}" {T}'))
+        for k in range(1, 7):
+            vv = v0 + (v1 - v0) * k / 7
+            s.append(m.ligne(a, vv, b, vv, 'stroke="#6E8E6A" stroke-width=".9"'))
+    if balcon:
+        s.append(m.rect(u0 - du * .15, v1 - (v1 - v0) * .32, u1 + du * .15, v1 + .02, 'fill="none" stroke="#2A2A3A" stroke-width="1.6"'))
+        for k in range(1, 9):
+            uu = u0 - du * .15 + (du * 1.3) * k / 9
+            s.append(m.ligne(uu, v1 - (v1 - v0) * .32, uu, v1 + .02, 'stroke="#2A2A3A" stroke-width="1"'))
+        s.append(m.rect(u0 - du * .2, v1 + .02, u1 + du * .2, v1 + .045, f'fill="#D8C8A8" {T}'))
+    else:
+        s.append(m.rect(u0 - du * .15, v1 + .02, u1 + du * .15, v1 + .05, f'fill="#D8C8A8" {T}'))
+    if fleurs:
+        s.append(m.rect(u0, v1 - .01, u1, v1 + .04, f'fill="#8A5A3A" {T}'))
+        for k in range(5):
+            s.append(m.rond(u0 + du * (k + .5) / 5, v1 - .02, du * .09, f'fill="{("#E58CA0", "#FFFFFF", "#F7A8B8", "#F4D58A", "#E58CA0")[k]}" stroke="{ENCRE}" stroke-width=".5"'))
+    return ''.join(s)
+
+
+def arbre_fleuri(x0, y0, branches, k=1):
+    """Un arbre en fleurs roses : branches sombres et grappes de fleurs."""
+    s = [f'<path d="{branches}" fill="none" stroke="#4A3430" stroke-width="{4*k}" stroke-linecap="round" stroke-linejoin="round"/>']
+    import random
+    rnd = random.Random(int(x0 * 7 + y0))
+    for _ in range(int(90 * k)):
+        x = x0 + rnd.uniform(-1, 1) * 80 * k; y = y0 + rnd.uniform(-1, 1) * 70 * k
+        c = rnd.choice(('#F7A8B8', '#F2C6D0', '#E58CA0', '#FFD6E0', '#D98AA8'))
+        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(3, 7) * k:.1f}" fill="{c}" opacity="{rnd.uniform(.75, 1):.2f}"/>')
+    return ''.join(s)
+
+
+def buis(x, y, k=1):
+    """Pot de terre avec un buis taillé en boule."""
+    return (f'<ellipse cx="{x}" cy="{y + 1}" rx="{14*k:.1f}" ry="{4*k:.1f}" fill="#000" opacity=".3"/>'
+            f'<path d="M{x - 13*k:.1f} {y - 24*k:.1f} H{x + 13*k:.1f} L{x + 10*k:.1f} {y} H{x - 10*k:.1f}Z" fill="#C8693E" {T}/>'
+            f'<rect x="{x - 15*k:.1f}" y="{y - 28*k:.1f}" width="{30*k:.1f}" height="{6*k:.1f}" rx="2" fill="#D9804E" {T}/>'
+            f'<circle cx="{x}" cy="{y - 44*k:.1f}" r="{17*k:.1f}" fill="#4E7A48" {T}/>'
+            f'<circle cx="{x - 5*k:.1f}" cy="{y - 50*k:.1f}" r="{7*k:.1f}" fill="#6E9A62" opacity=".7"/>')
+
+
+def bandeau(m, nom, sous, fond, bord, pastille=''):
+    """Enseigne peinte en bandeau sur le haut de la devanture, à plat sur le mur (suit son angle)."""
+    W, H = 200, 40
+    (x0, y0), (x1, y1), (x2, y2) = m.p(0, 0), m.p(1, 0), m.p(0, 1)
+    mat = f'matrix({(x1-x0)/W:.4f} {(y1-y0)/W:.4f} {(x2-x0)/H:.4f} {(y2-y0)/H:.4f} {x0:.1f} {y0:.1f})'
+    p = ''
+    if pastille:
+        p = (f'<circle cx="192" cy="4" r="11" fill="#C0394F" {T}/><text x="192" y="8.5" text-anchor="middle" class="ens-pastille" style="font-size:12px">{pastille}</text>')
+    return (f'<g transform="{mat}"><rect x="0" y="0" width="{W}" height="{H}" rx="3" fill="{fond}" {T2}/>'
+            f'<rect x="3" y="3" width="{W-6}" height="{H-6}" rx="2" fill="none" stroke="{bord}" stroke-width="1.4"/>'
+            f'<text x="{W/2}" y="19" text-anchor="middle" class="ens-nom" style="font-size:16px">{nom}</text>'
+            f'<text x="{W/2}" y="33" text-anchor="middle" class="ens-sous" style="font-size:12px">{sous}</text>{p}</g>')
+
+
 def ruelle_svg():
-    """La ruelle vue de face : la Boutique de Célestine tout au fond (la plus grande),
-    le Tapissier sur le mur de gauche, le Brocanteur sur le mur de droite."""
-    G = Mur((-44, 20), (86, 196), (-44, 704), (86, 446))            # mur de gauche (u du proche vers le fond)
-    D = Mur((304, 196), (434, 20), (304, 446), (434, 704))          # mur de droite (u du fond vers le proche)
-    F = Mur((86, 196), (304, 196), (86, 446), (304, 446))           # maison du fond
-    G_bout, G_etage = G.sous(0, .54, 1, 1), G.sous(0, .0, 1, .54)
-    D_bout, D_etage = D.sous(0, .54, 1, 1), D.sous(0, .0, 1, .54)
-    F_bout, F_etage = F.sous(0, .36, 1, 1), F.sous(0, 0, 1, .36)
-    tap = G_bout.sous(.12, .02, .96, 1)
-    bro = D_bout.sous(.04, .02, .88, 1)
-    cel = F_bout.sous(.03, .04, .97, 1)
-    F_et = F_etage.sous(0, .02, 1, 1)
-    etages = (maison(G_etage.sous(0, .16, 1, 1), ((.12, .28), (.5, .64), (.8, .9)))
-              + maison(D_etage.sous(0, .16, 1, 1), ((.1, .2), (.36, .5), (.72, .88)))
-              + maison(F_et, ((.12, .3), (.41, .59), (.7, .88))))
-    toits = (f'<polygon points="-44,20 86,196 86,178 -44,-16" fill="#2A1830" {T2}/>'
-             f'<polygon points="434,20 304,196 304,178 434,-16" fill="#2A1830" {T2}/>'
-             f'<polygon points="74,200 195,118 316,200" fill="#3A2040" {T2}/>'
-             f'<path d="M98 192 L195 126 L292 192 M130 192 L195 148 L260 192" fill="none" stroke="#5A3050" stroke-width="1.4"/>'
-             f'<rect x="250" y="122" width="14" height="34" fill="#3A2A30" {T}/><circle cx="195" cy="168" r="9" fill="#FFD76A" {T}/>'
-             f'<path d="M195 159 V177 M186 168 H204" stroke="{ENCRE}" stroke-width="1.2"/>')
-    rue = (f'<polygon points="-44,704 86,446 304,446 434,704" fill="url(#ru-pave)"/>'
-           + pavés((-44, 86), (434, 304), 446, 704)
-           + '<polygon points="-44,704 86,446 94,446 -14,704" fill="#3A2A30" opacity=".55"/>'
-           + '<polygon points="434,704 304,446 296,446 404,704" fill="#3A2A30" opacity=".55"/>'
-           + '<ellipse cx="195" cy="486" rx="110" ry="30" fill="url(#ru-halo-sol)"/>')
+    """Une petite place de village en pierre : la Boutique de Célestine dans la maison d'angle au fond,
+    le Tapissier à gauche, le Brocanteur à droite, une ruelle à marches entre deux maisons."""
+    G = Mur((-40, -10), (74, 92), (-40, 704), (74, 488))            # maison de gauche
+    D = Mur((316, 98), (430, -16), (316, 484), (430, 704))          # maison de droite
+    F = Mur((112, 128), (290, 128), (112, 472), (290, 472))         # maison d'angle du fond
+    G_rdc, G_haut = G.sous(0, .63, 1, 1), G.sous(0, 0, 1, .63)
+    D_rdc, D_haut = D.sous(0, .63, 1, 1), D.sous(0, 0, 1, .63)
+    F_rdc, F_haut = F.sous(0, .56, 1, 1), F.sous(0, 0, 1, .56)
+    tap = G_rdc.sous(.06, .06, .9, 1)
+    bro = D_rdc.sous(.1, .06, .94, 1)
+    cel = F_rdc.sous(.04, .14, .96, 1)
+    # ruelle à marches entre la maison de gauche et la maison d'angle
+    marches = (f'<polygon points="74,92 112,128 112,472 74,488" fill="#6E5E4E"/>'
+               f'<rect x="80" y="300" width="30" height="80" fill="#8A7A64" {T}/><rect x="86" y="312" width="18" height="30" rx="9" fill="#FFD98A" {T}/>'
+               + ''.join(f'<path d="M{74 + k*1.5:.1f} {470 - k*12} H{112} " stroke="#C9B48E" stroke-width="5"/><path d="M{74 + k*1.5:.1f} {474 - k*12} H112" stroke="#6E5E4E" stroke-width="1.4"/>' for k in range(8))
+               + buis(98, 384, .45))
+    # petite venelle à droite, avec du lierre
+    venelle = (f'<polygon points="290,128 316,98 316,484 290,472" fill="#5A4C40"/>'
+               + ''.join(f'<ellipse cx="{292 + (k * 7) % 12}" cy="{240 + k * 18}" rx="7" ry="5" fill="{("#3E7C59", "#4E9A6C", "#2E6A48")[k % 3]}" stroke="{ENCRE}" stroke-width=".6"/>' for k in range(13)))
+    murs = (G.rect(0, 0, 1, 1, f'fill="{PIERRE_OMBRE}" {T2}') + pierres(G_haut, 14)
+            + D.rect(0, 0, 1, 1, f'fill="{PIERRE_OMBRE}" {T2}') + pierres(D_haut, 14, 1)
+            + F.rect(0, 0, 1, 1, f'fill="{PIERRE}" {T2}') + pierres(F_haut, 12))
+    # corniches entre les étages
+    murs += ''.join(m.rect(0, v, 1, v + .012, 'fill="#D8C8A8" stroke="#6E5A44" stroke-width=".8"') for m in (G, D) for v in (.3, .62))
+    murs += ''.join(F.rect(-.02, v, 1.02, v + .014, 'fill="#D8C8A8" stroke="#6E5A44" stroke-width=".8"') for v in (.27, .55))
+    fen = (fenetre(G_haut.sous(0, .06, 1, .46), .28, .2, .42, .86, balcon=True) + fenetre(G_haut.sous(0, .06, 1, .46), .7, .2, .8, .86)
+           + fenetre(G_haut.sous(0, .52, 1, .94), .28, .16, .42, .84, fleurs=True) + fenetre(G_haut.sous(0, .52, 1, .94), .7, .16, .8, .84)
+           + fenetre(D_haut.sous(0, .06, 1, .46), .2, .2, .3, .86) + fenetre(D_haut.sous(0, .06, 1, .46), .58, .2, .72, .86, balcon=True)
+           + fenetre(D_haut.sous(0, .52, 1, .94), .2, .16, .3, .84) + fenetre(D_haut.sous(0, .52, 1, .94), .58, .16, .72, .84, fleurs=True)
+           + fenetre(F_haut.sous(0, .03, 1, .46), .43, .16, .57, .88)
+           + fenetre(F_haut.sous(0, .52, 1, .97), .43, .14, .57, .82, balcon=True))
+    toit = (f'<polygon points="98,132 126,70 276,70 304,132" fill="#8A4A3A" {T2}/>'
+            + ''.join(f'<path d="M{98 + k*3.5:.1f} {132 - k*7.75:.1f} H{304 - k*3.5:.1f}" stroke="#6E3A2E" stroke-width="1.2"/>' for k in range(1, 8))
+            + f'<rect x="248" y="30" width="18" height="52" fill="#B9A383" {T}/><rect x="245" y="26" width="24" height="7" fill="#9C8668" {T}/>'
+            + f'<polygon points="176,96 176,62 195,44 214,62 214,96" fill="#D8C8A8" {T}/>'
+            + f'<polygon points="171,64 195,40 219,64 214,66 195,47 176,66" fill="#8A4A3A" {T}/>'
+            + f'<rect x="184" y="64" width="22" height="28" fill="#FFD98A" {T}/><path d="M195 64 V92 M184 78 H206" stroke="{ENCRE}" stroke-width="1"/>'
+            + f'<path d="M195 40 V30" stroke="{ENCRE}" stroke-width="2"/><circle cx="195" cy="28" r="3" fill="#E6B85C"/>'
+            + f'<polygon points="-40,-10 74,92 80,80 -40,-30" fill="#6E3A2E" {T}/><polygon points="430,-16 316,98 310,86 430,-36" fill="#6E3A2E" {T}/>')
+    # la rue : trottoirs, bordures, pavés
+    rue_pts = '-40,704 74,488 112,472 290,472 316,484 430,704'
+    rue = (f'<polygon points="{rue_pts}" fill="url(#ru-pave)"/>'
+           + f'<clipPath id="ru-rue"><polygon points="{rue_pts}"/></clipPath>'
+           + f'<g clip-path="url(#ru-rue)">{pavés((100, 40), (300, 350), 472, 704)}</g>'
+           + f'<polygon points="-40,704 74,488 92,490 10,704" fill="#A8977E" {T}/><path d="M10 704 L92 490" stroke="#D8C8A8" stroke-width="2"/>'
+           + f'<polygon points="430,704 316,484 298,486 372,704" fill="#A8977E" {T}/><path d="M372 704 L298 486" stroke="#D8C8A8" stroke-width="2"/>'
+           + '<polygon points="92,490 112,472 290,472 298,486" fill="#A8977E" opacity=".8"/>'
+           + '<rect x="186" y="610" width="22" height="8" rx="1" fill="#3A2A2E" opacity=".7"/>'
+           + '<ellipse cx="200" cy="520" rx="120" ry="34" fill="url(#ru-halo-sol)"/>')
+    # la nuit : voile violet, plus doux près des lanternes
+    nuit = '<rect x="-60" y="-60" width="520" height="800" fill="url(#ru-nuit)" style="mix-blend-mode:multiply"/>'
     ciel = ('<rect x="-300" y="-400" width="1000" height="900" fill="url(#ru-ciel)"/>'
-            + ''.join(f'<circle cx="{(i * 73) % 390}" cy="{-30 + (i * 37) % 170}" r="{1 + i % 2 * .6}" fill="#FFF8EF"/>' for i in range(26))
-            + '<circle cx="292" cy="62" r="16" fill="#FFF8EF"/><circle cx="299" cy="56" r="14" fill="#20142E"/>')
-    rebord = F_et.p(.79, .88)
-    deco = (guirlande(G.p(.7, .14), (195, 210), D.p(.3, .14), 10)
-            + guirlande(G.p(.35, .1), (195, 176), D.p(.65, .1), 12)
-            + lanterne(*G.p(.55, .3), .9) + lanterne(*D.p(.45, .3), .9)
-            + chat(*[a + b for a, b in zip(G_etage.sous(0, .16, 1, 1).p(.57, .86), (0, -8))], .9)
-            + pot(20, 692, 1.4) + pot(370, 692, 1.4, ('#B58AD6', '#FFFFFF', '#E58CA0'))
-            + pot(80, 462, 1, ('#F4D58A', '#E58CA0', '#FFFFFF')) + pot(310, 462, 1))
+            + ''.join(f'<circle cx="{(i * 73) % 390}" cy="{-30 + (i * 37) % 120}" r="{1 + i % 2 * .6}" fill="#FFF8EF"/>' for i in range(22))
+            + '<circle cx="330" cy="40" r="15" fill="#FFF8EF"/><circle cx="337" cy="34" r="13" fill="#20142E"/>')
+    arbres = (arbre_fleuri(30, 220, 'M-14 440 Q6 360 16 310 Q26 262 56 222 M16 310 Q-12 270 -22 232 M36 250 Q76 240 104 192 M26 282 Q56 292 86 272', 1.0)
+              + arbre_fleuri(366, 236, 'M410 460 Q392 360 382 300 Q372 262 342 232 M384 320 Q410 280 420 240 M368 270 Q330 270 300 240', .95))
+    lumieres = (lanterne(*F.p(-.04, .5), 1) + lanterne(*F.p(1.06, .5), 1).replace(f'M{F.p(1.06, .5)[0] - 16}', f'M{F.p(1.06, .5)[0] + 16}')
+                + lanterne(*G.p(.62, .45), .85) + lanterne(*D.p(.38, .45), .85))
+    deco = (buis(126, 486, .62) + buis(276, 486, .62) + pot(22, 694, 1.5) + pot(368, 694, 1.5, ('#B58AD6', '#FFFFFF', '#E58CA0'))
+            + chat(*[a + b for a, b in zip(F_haut.sous(0, .52, 1, .97).p(.62, .86), (0, -2))], .8)
+            + f'<path d="M330 640 h46 M334 640 v18 M372 640 v18 M330 628 h46" stroke="#2A2A3A" stroke-width="3"/><rect x="328" y="630" width="50" height="8" fill="#8A5A3A" {T}/>')
+    enseigne_cel = (f'<rect x="116" y="318" width="170" height="36" rx="3" fill="#1B2548" {T2}/>'
+                    f'<rect x="119" y="321" width="164" height="30" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.4"/>'
+                    f'<text x="201" y="335" text-anchor="middle" class="ens-nom">Boutique de Célestine</text>'
+                    f'<text x="201" y="347" text-anchor="middle" class="ens-sous">livres du jour</text>'
+                    f'<g transform="translate(262 314) rotate(10)"><rect x="-26" y="-9" width="52" height="17" rx="4" fill="#C0394F" {T}/>'
+                    f'<text x="0" y="3.5" text-anchor="middle" class="ens-pastille">Nouveau</text></g>')
     def boutique(cle, nom, sous, dessin, ens):
         return (f'<a class="place-stand" href="#vue-{cle}" data-ouvrir="vue-{cle}" role="button" aria-label="Entrer : {nom}, {sous}">'
                 f'{dessin}{ens}</a>')
     return f"""<svg class="place ruelle-dessin" viewBox="0 0 390 704" preserveAspectRatio="xMidYMax slice" aria-labelledby="v-t">
   <defs>
     <linearGradient id="ru-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A26"/><stop offset="1" stop-color="#2A1B3D"/></linearGradient>
-    <linearGradient id="ru-pave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E3E48"/><stop offset="1" stop-color="#7A6460"/></linearGradient>
+    <linearGradient id="ru-pave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A7A68"/><stop offset="1" stop-color="#A8957E"/></linearGradient>
+    <radialGradient id="ru-nuit" cx=".5" cy=".62" r=".75"><stop offset="0" stop-color="#E8D8E8"/><stop offset=".55" stop-color="#9A86B0"/><stop offset="1" stop-color="#4A3A6A"/></radialGradient>
     <radialGradient id="ru-halo"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".6"/><stop offset="1" stop-color="#FFE3A3" stop-opacity="0"/></radialGradient>
-    <radialGradient id="ru-halo-sol"><stop offset="0" stop-color="#FFD76A" stop-opacity=".3"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ru-halo-sol"><stop offset="0" stop-color="#FFD76A" stop-opacity=".35"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>
   </defs>
   {ciel}
-  {etages}
-  {toits}
+  {marches}{venelle}
+  {murs}
+  {fen}
+  {toit}
   {rue}
-  {boutique('celestine', 'La Boutique de Célestine', 'livres du jour', devanture_celestine(cel),
-            enseigne(195, 246, 176, 'Boutique de Célestine', 'livres du jour', (130, 260), 'Nouveau'))}
+  {nuit}
+  {boutique('celestine', 'La Boutique de Célestine', 'livres du jour', devanture_celestine(cel), enseigne_cel)}
   {boutique('tapissier', 'Le Tapissier', 'motifs pour murs et sols', devanture_tapissier(tap),
-            enseigne(70, 330, 128, 'Le Tapissier', 'motifs murs et sols', (0, 112), '2'))}
-  {boutique('brocanteur', 'Le Brocanteur', 'dénicher un objet', devanture_brocanteur(bro) + bric_a_brac(),
-            enseigne(320, 330, 128, 'Le Brocanteur', 'dénicher un objet', (278, 390)))}
+            enseigne(64, 336, 118, 'Le Tapissier', 'motifs murs et sols', (0, 110), '2'))}
+  {boutique('brocanteur', 'Le Brocanteur', 'dénicher un objet', devanture_brocanteur(bro),
+            enseigne(326, 336, 118, 'Le Brocanteur', 'dénicher un objet', (390, 280)))}
   {deco}
+  {arbres}
+  {lumieres}
 </svg>"""
 
 
