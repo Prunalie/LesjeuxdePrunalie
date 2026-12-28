@@ -713,7 +713,7 @@ def place_svg(C):
                + '<path d="M182 122 L195 86 L208 122Z" fill="#2E3A5A" stroke="#120A1E" stroke-width="1.5"/><circle cx="195" cy="138" r="5" fill="#FFD76A"/>')
     # pavés de la place : anneaux concentriques de pavés, sans rien qui dépasse du rond
     import math
-    cx, cy, RX, RY = 195, 450, 250, 170
+    cx, cy, RX, RY = 195, 425, 250, 170
     anneaux = [i / 9 for i in range(1, 10)]
     joints = ''
     for i, k0 in enumerate(anneaux[:-1]):
@@ -743,7 +743,7 @@ def place_svg(C):
     return f"""<svg class="place" viewBox="0 0 390 660" preserveAspectRatio="xMidYMax meet" aria-labelledby="v-t">
   <defs>
     <linearGradient id="pl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A26"/><stop offset="1" stop-color="#3A2650"/></linearGradient>
-    <clipPath id="pl-rond"><ellipse cx="195" cy="450" rx="250" ry="170"/></clipPath>
+    <clipPath id="pl-rond"><ellipse cx="195" cy="425" rx="250" ry="170"/></clipPath>
     <radialGradient id="pl-pierre" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#8E7068"/><stop offset="1" stop-color="#6B4F4A"/></radialGradient>
     <radialGradient id="pl-lueur" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#F4D58A" stop-opacity=".28"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
   </defs>
@@ -753,13 +753,13 @@ def place_svg(C):
   <circle cx="350" cy="86" r="16" fill="#F7E9C4"/><circle cx="357" cy="80" r="14" fill="#1E1236"/>
   {foret}
   <path d="M-200 262 Q195 246 590 262 V700 H-200Z" fill="#2E4A36"/>
-  <ellipse cx="195" cy="450" rx="250" ry="170" fill="url(#pl-pierre)"/>
+  <ellipse cx="195" cy="425" rx="250" ry="170" fill="url(#pl-pierre)"/>
   {paves}
-  <ellipse cx="195" cy="440" rx="230" ry="160" fill="url(#pl-lueur)" clip-path="url(#pl-rond)"/>
-  {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 140) scale(.8)', 195, 296)}
-  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 160) matrix(.78 -.17 0 1 0 0) scale(.84)', 66, 330)}
-  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 160) matrix(-.78 -.17 0 1 0 0) scale(.84)', 324, 330)}
-  <g class="puits" aria-hidden="true" transform="translate(0 -44)">
+  <ellipse cx="195" cy="415" rx="230" ry="160" fill="url(#pl-lueur)" clip-path="url(#pl-rond)"/>
+  {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 150) scale(.8)', 195, 266)}
+  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 172) matrix(.78 -.17 0 1 0 0) scale(.84)', 66, 334)}
+  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 172) matrix(-.78 -.17 0 1 0 0) scale(.84)', 324, 334)}
+  <g class="puits" aria-hidden="true" transform="translate(195 445) scale(.88) translate(-195 -505)">
     <ellipse cx="195" cy="508" rx="50" ry="12" fill="#000" opacity=".3"/>
     <path d="M155 452 V498 Q195 512 235 498 V452Z" fill="#9A8A8A" {T}/>
     <path d="M155 466 Q195 478 235 466 M155 482 Q195 494 235 482 M175 456 v14 M205 458 v14 M190 472 v14 M220 470 v14 M165 486 v12 M200 488 v12" stroke="#6E5E5E" stroke-width="1.6" fill="none"/>
