@@ -624,6 +624,85 @@ def passage(L, R, yT, yG, marches=True, lierre=False):
     return ''.join(s)
 
 
+def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
+    """Une ruelle qui monte puis tourne à droite derrière la maison d'angle : on ne voit pas le bout,
+    mais d'autres maisons plus loin. Les murs des maisons de devant (dessinés après) cachent ce qui dépasse."""
+    uid = f't{int(L)}'
+    s = [f'<defs><linearGradient id="{uid}-o" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1B1030" stop-opacity="0"/><stop offset="1" stop-color="#1B1030" stop-opacity=".45"/></linearGradient>'
+         f'<radialGradient id="{uid}-l"><stop offset="0" stop-color="#FFD98A" stop-opacity=".6"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>']
+    yP = yG - (78 if marches else 30)          # niveau du palier / du tournant
+    # ciel au-dessus
+    s.append(f'<rect x="{L - 20}" y="{yT - 20}" width="{R - L + 40}" height="160" fill="#20142E"/>')
+    s.append(f'<circle cx="{L + 9}" cy="{yT + 14}" r=".9" fill="#FFF8EF"/>')
+    # au loin : une maison plus haute avec son toit, une autre devant, de face
+    s.append(f'<polygon points="{L - 30},{yT + 36} {L - 10},{yT + 8} {R + 50},{yT + 8} {R + 60},{yT + 36}" fill="#6E3A2E" stroke="{ENCRE}" stroke-width="1"/>')
+    s.append(f'<rect x="{L - 30}" y="{yT + 36}" width="{R - L + 90}" height="{yP - yT - 36}" fill="#A08A6E" stroke="{ENCRE}" stroke-width="1"/>')
+    for k in range(1, 12):
+        y = yT + 36 + k * 12
+        if y < yP:
+            s.append(f'<path d="M{L - 30} {y} H{R + 60}" stroke="#7E6A52" stroke-width=".7" opacity=".7"/>')
+    # fenêtres à volets de la maison du fond
+    def fen(x, y, w=9, h=15):
+        return (f'<rect x="{x - w*.55:.1f}" y="{y}" width="{w*.5:.1f}" height="{h}" fill="{VOLET}" stroke="{ENCRE}" stroke-width=".6"/>'
+                f'<rect x="{x + w + w*.05:.1f}" y="{y}" width="{w*.5:.1f}" height="{h}" fill="{VOLET}" stroke="{ENCRE}" stroke-width=".6"/>'
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".7"/>'
+                f'<path d="M{x + w/2:.1f} {y} V{y + h} M{x} {y + h/2:.1f} H{x + w}" stroke="{ENCRE}" stroke-width=".5"/>'
+                f'<rect x="{x - 1.5:.1f}" y="{y + h}" width="{w + 3}" height="2" fill="#D8C8A8"/>')
+    s.append(fen(L + 6, yT + 52) + fen(R + 14, yT + 52) + fen(L + 6, yT + 92) + fen(R + 14, yT + 92))
+    # l'angle d'une autre maison, un peu plus près, sur la droite (le tournant passe devant elle)
+    s.append(f'<polygon points="{R - 6},{yT + 60} {R + 40},{yT + 50} {R + 40},{yP + 6} {R - 6},{yP + 2}" fill="#8E7A62" stroke="{ENCRE}" stroke-width="1"/>')
+    s.append(f'<polygon points="{R - 10},{yT + 62} {R + 44},{yT + 48} {R + 44},{yT + 42} {R - 10},{yT + 56}" fill="#6E3A2E" stroke="{ENCRE}" stroke-width=".8"/>')
+    s.append(f'<rect x="{R - 2}" y="{yT + 82}" width="7" height="12" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".6"/>')
+    # lanterne sur la maison du fond, qui éclaire le tournant
+    lx, ly = L + 14, yP - 44
+    s.append(f'<ellipse cx="{lx + 6}" cy="{yP - 6}" rx="34" ry="26" fill="url(#{uid}-l)"/>')
+    s.append(f'<path d="M{lx - 6} {ly - 4} H{lx} V{ly}" fill="none" stroke="#2A2A3A" stroke-width="1.2"/>'
+             f'<path d="M{lx - 3.5} {ly + 1} H{lx + 3.5} L{lx + 2.5} {ly + 10} H{lx - 2.5}Z" fill="#FFE3A3" stroke="{ENCRE}" stroke-width=".7"/>')
+    if marches:
+        # palier puis volée qui part vers la droite, derrière la maison d'angle
+        s.append(f'<polygon points="{L - 10},{yP} {R + 60},{yP} {R + 60},{yP + 6} {L - 10},{yP + 6}" fill="#C9B48E" stroke="#5E4E40" stroke-width=".7"/>')
+        for k in range(5):
+            x0 = L + 8 + k * 9; y0 = yP - k * 6
+            s.append(f'<polygon points="{x0},{y0} {x0 + 9},{y0 - 6} {R + 60},{y0 - 6} {R + 60},{y0}" fill="#D8C8A8" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<polygon points="{x0},{y0} {R + 60},{y0} {R + 60},{y0 + 5} {x0},{y0 + 5}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
+        s.append(f'<path d="M{L + 6} {yP - 14} L{R + 40} {yP - 46}" stroke="#2A2A3A" stroke-width="1.4"/>')
+        # volée du bas, de face, qui monte vers nous jusqu'au palier
+        n = 8
+        for k in range(n):
+            ya = yG - k * (yG - yP) / n; yb = yG - (k + 1) * (yG - yP) / n
+            ins = k * .9
+            s.append(f'<polygon points="{L + ins:.1f},{ya:.1f} {R - ins:.1f},{ya:.1f} {R - ins:.1f},{ya - (ya - yb) * .7:.1f} {L + ins:.1f},{ya - (ya - yb) * .7:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".7"/>')
+            s.append(f'<polygon points="{L + ins:.1f},{ya - (ya - yb) * .7:.1f} {R - ins:.1f},{ya - (ya - yb) * .7:.1f} {R - ins - .9:.1f},{yb:.1f} {L + ins + .9:.1f},{yb:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".7"/>')
+        # rampe en fer forgé à gauche
+        s.append(f'<path d="M{L + 4} {yG - 24} L{L + 9} {yP - 18}" stroke="#2A2A3A" stroke-width="1.8"/>')
+        for f in (.15, .5, .85):
+            x = L + 4 + 5 * f; y = yG - 24 + (yP - 18 - yG + 24) * f
+            s.append(f'<path d="M{x:.1f} {y:.1f} V{y + 22:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
+        s.append(buis(L + 8, yP - 2, .28))
+    else:
+        # rue pavée qui s'éloigne puis tourne à droite derrière la maison de droite
+        s.append(f'<polygon points="{L},{yG} {R},{yG} {R + 70},{yP} {R + 70},{yP - 8} {L + 10},{yP - 8} {L + 6},{yP}" fill="#9C8C7A"/>')
+        for k in range(8):
+            ya = yG - k * (yG - yP) / 8
+            s.append(f'<path d="M{L + k*.8:.1f} {ya:.1f} H{R + 70}" stroke="#5E5046" stroke-width=".7"/>')
+            off = 5 if k % 2 else 0
+            for q in range(6):
+                x = L + 3 + off + q * 9
+                s.append(f'<path d="M{x:.1f} {ya:.1f} V{ya - (yG - yP) / 8:.1f}" stroke="#5E5046" stroke-width=".6"/>')
+        s.append(f'<path d="M{L + 6} {yP} Q{L + 10} {yP - 8} {R + 70} {yP - 8}" fill="none" stroke="#D8C8A8" stroke-width="1.6"/>')
+        s.append(buis(L + 26, yP - 4, .3))
+    if lierre:
+        import random
+        rnd = random.Random(3)
+        s.append(f'<path d="M{L + 2} {yG} Q{L + 7} {yG - 120} {L + 3} {yT + 40}" fill="none" stroke="#2E5A3A" stroke-width="1.4"/>')
+        for k in range(24):
+            x = L + 1 + rnd.uniform(-1, 7); y = yT + 40 + (yG - yT - 50) * rnd.random()
+            s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="5" ry="3.5" fill="{rnd.choice(("#3E7C59", "#4E9A6C", "#2E6A48"))}" stroke="{ENCRE}" stroke-width=".5"/>')
+    # un peu plus sombre vers le haut et le fond
+    s.append(f'<rect x="{L - 30}" y="{yT}" width="{R - L + 90}" height="{yG - yT}" fill="url(#{uid}-o)"/>')
+    return ''.join(s)
+
+
 def ruelle_svg():
     """Une petite place de village en pierre : la librairie de Célestine dans la maison d'angle au fond,
     la brocante à gauche, le magasin de tissus du Tapissier à droite."""
@@ -637,8 +716,8 @@ def ruelle_svg():
     tap = D_rdc.sous(.05, .05, .95, 1)
     cel = F_rdc.sous(.03, .06, .97, 1)
 
-    ruelle_g = passage(94, 132, 118, 472, marches=True)
-    ruelle_d = passage(258, 296, 118, 472, marches=False, lierre=True)
+    ruelle_g = passage_tournant(94, 132, 118, 472, marches=True)
+    ruelle_d = passage_tournant(258, 296, 118, 472, marches=False, lierre=True)
     murs = (G.rect(0, 0, 1, 1, f'fill="{PIERRE_OMBRE}" {T2}') + pierres(G, 22)
             + D.rect(0, 0, 1, 1, f'fill="{PIERRE_OMBRE}" {T2}') + pierres(D, 22, 1)
             + F.rect(0, 0, 1, 1, f'fill="{PIERRE}" {T2}') + pierres(F, 20))
