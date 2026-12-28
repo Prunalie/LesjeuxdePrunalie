@@ -689,7 +689,7 @@ def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
                 f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".7"/>'
                 f'<path d="M{x + w/2:.1f} {y} V{y + h} M{x} {y + h/2:.1f} H{x + w}" stroke="{ENCRE}" stroke-width=".5"/>'
                 f'<rect x="{x - 1.5:.1f}" y="{y + h}" width="{w + 3}" height="2" fill="#D8C8A8"/>')
-    s.append(fen(L + 6, yT + 52) + fen(R + 14, yT + 52) + fen(L + 6, yT + 92) + fen(R + 14, yT + 92) + (fen(L + 22, yT + 128, 8, 13) if not marches else ''))
+    s.append(fen(L + 6, yT + 52) + fen(R + 14, yT + 52) + fen(L + 6, yT + 92) + fen(R + 14, yT + 92))
     # l'angle d'une autre maison, un peu plus près, sur la droite (le tournant passe devant elle)
     s.append(f'<polygon points="{R - 6},{yT + 60} {R + 40},{yT + 50} {R + 40},{yP + 6} {R - 6},{yP + 2}" fill="#8E7A62" stroke="{ENCRE}" stroke-width="1"/>')
     s.append(f'<polygon points="{R - 10},{yT + 62} {R + 44},{yT + 48} {R + 44},{yT + 42} {R - 10},{yT + 56}" fill="#6E3A2E" stroke="{ENCRE}" stroke-width=".8"/>')
@@ -736,20 +736,16 @@ def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
         s.append(f'<clipPath id="{uid}-sol"><polygon points="{sol}"/></clipPath>')
         s.append(f'<g clip-path="url(#{uid}-sol)">{paves_realistes(yP - 12, yG + 4, lambda y: L - 4, lambda y: R + 80, 11)}</g>')
         s.append(f'<path d="M{L + 4} {yP + 2} Q{L + 8} {yP - 9} {L + 26} {yP - 10} H{R + 80}" fill="none" stroke="#D8C8A8" stroke-width="1.6"/>')
-        # décor : une porte en arc avec sa marche, une petite fenêtre à barreaux, une jardinière, une plaque de rue
-        dx, dy = L + 13, yP - 10
-        s.append(f'<rect x="{dx - 2}" y="{dy - 2}" width="17" height="3" fill="#C9B48E" stroke="#5E4E40" stroke-width=".5"/>')
-        s.append(f'<path d="M{dx} {dy - 2} V{dy - 22} Q{dx + 6.5} {dy - 31} {dx + 13} {dy - 22} V{dy - 2}Z" fill="#D8C8A8" stroke="{ENCRE}" stroke-width=".7"/>')
-        s.append(f'<path d="M{dx + 1.5} {dy - 2} V{dy - 21} Q{dx + 6.5} {dy - 28} {dx + 11.5} {dy - 21} V{dy - 2}Z" fill="#3B6FB5" stroke="{ENCRE}" stroke-width=".6"/>')
-        s.append(f'<path d="M{dx + 6.5} {dy - 26} V{dy - 2} M{dx + 1.5} {dy - 12} H{dx + 11.5}" stroke="#2A4A80" stroke-width=".6"/><circle cx="{dx + 9.5}" cy="{dy - 11}" r=".9" fill="#E6B85C"/>')
-        s.append(f'<rect x="{dx + 2}" y="{dy - 27}" width="9" height="3.5" rx="1.5" fill="#FFD98A"/>')
-        s.append(f'<rect x="{L + 2}" y="{yP - 48}" width="8" height="10" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".6"/><path d="M{L + 4.7} {yP - 48} V{yP - 38} M{L + 7.3} {yP - 48} V{yP - 38}" stroke="#2A2A3A" stroke-width=".8"/>')
-        s.append(f'<rect x="{R - 10}" y="{yP - 62}" width="12" height="14" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".6"/>'
-                 f'<rect x="{R - 16}" y="{yP - 62}" width="5" height="14" fill="{VOLET}" stroke="{ENCRE}" stroke-width=".5"/>'
-                 f'<rect x="{R - 11}" y="{yP - 48}" width="14" height="4" fill="#8A5A3A" stroke="{ENCRE}" stroke-width=".5"/>'
-                 + ''.join(f'<circle cx="{R - 9 + i * 3}" cy="{yP - 49}" r="1.6" fill="{c}"/>' for i, c in enumerate(("#E58CA0", "#FFFFFF", "#F4D58A", "#E58CA0"))))
-        s.append(f'<rect x="{R - 30}" y="{yP - 34}" width="14" height="6" rx="1" fill="#26335E" stroke="#FFF8EF" stroke-width=".6"/>')
-        s.append(buis(R - 2, yP - 8, .28))
+        # décor, sobre : une porte en arc posée sur le pavé, encastrée dans le mur du fond, et une fenêtre en hauteur
+        dx, dy, dw, dh = L + 15, yP - 10, 14, 26
+        s.append(f'<path d="M{dx - 2} {dy} V{dy - dh + 5} Q{dx + dw / 2} {dy - dh - 5} {dx + dw + 2} {dy - dh + 5} V{dy}Z" fill="#C9B48E" stroke="#5E4E40" stroke-width=".6"/>')
+        s.append(f'<path d="M{dx} {dy} V{dy - dh + 6} Q{dx + dw / 2} {dy - dh - 2} {dx + dw} {dy - dh + 6} V{dy}Z" fill="#2F5A7A" stroke="{ENCRE}" stroke-width=".6"/>')
+        s.append(f'<path d="M{dx} {dy} V{dy - dh + 6} Q{dx + dw / 2} {dy - dh - 2} {dx + dw} {dy - dh + 6} V{dy}Z" fill="#000" opacity=".25" transform="translate(1.5 0)"/>')
+        s.append(f'<circle cx="{dx + dw - 3.5}" cy="{dy - 11}" r=".9" fill="#E6B85C"/>')
+        s.append(f'<rect x="{R - 12}" y="{yP - 92}" width="11" height="15" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".6"/>'
+                 f'<rect x="{R - 18}" y="{yP - 92}" width="5" height="15" fill="{VOLET}" stroke="{ENCRE}" stroke-width=".5"/>'
+                 f'<path d="M{R - 6.5} {yP - 92} V{yP - 77}" stroke="{ENCRE}" stroke-width=".5"/>'
+                 f'<rect x="{R - 14}" y="{yP - 77}" width="14" height="2.5" fill="#D8C8A8"/>')
     if lierre:
         import random
         rnd = random.Random(3)
