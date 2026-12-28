@@ -700,39 +700,35 @@ def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
     s.append(f'<path d="M{lx - 6} {ly - 4} H{lx} V{ly}" fill="none" stroke="#2A2A3A" stroke-width="1.2"/>'
              f'<path d="M{lx - 3.5} {ly + 1} H{lx + 3.5} L{lx + 2.5} {ly + 10} H{lx - 2.5}Z" fill="#FFE3A3" stroke="{ENCRE}" stroke-width=".7"/>')
     if marches:
-        # Un escalier qui monte en occupant toute la largeur de la ruelle, puis tourne peu à peu vers la droite :
-        # le bout gauche de chaque marche continue de monter, le bout droit (côté intérieur du tournant) monte
-        # de moins en moins ; les dernières marches filent derrière la maison d'angle.
-        N, yHaut = 16, yG - 132
-        def bords(k):
-            t = k / N
-            yl = yG - (yG - yHaut) * (1 - (1 - t) ** 1.35)
-            t0 = .38                           # début du tournant
-            if t <= t0:
-                yr = yl
-            else:
-                yl0 = yG - (yG - yHaut) * (1 - (1 - t0) ** 1.35)
-                f = (t - t0) / (1 - t0)
-                yr = yl0 + (yl - yl0) * (.55 - .4 * f)
-            ins = 2.2 * t
-            return (L + ins, yl), (R + 2, yr)
-        lignes = [bords(k) for k in range(N + 1)]
+        # Un escalier aux marches bien droites, sur toute la largeur de la ruelle. En haut, il tourne peu à peu
+        # vers la droite : chaque marche reste horizontale mais commence un peu plus à droite que la précédente,
+        # le long d'un muret de pierre qui suit la courbe ; les dernières marches passent derrière la librairie.
+        N, yHaut, k0 = 15, yG - 128, 6
+        ys = [yG - (yG - yHaut) * (1 - (1 - k / N) ** 1.4) for k in range(N + 1)]
+        def gauche(k):
+            if k <= k0:
+                return L + 1.5 * k / N
+            f = (k - k0) / (N - k0)
+            return L + (R - L) * .78 * f ** 1.25
+        # muret qui suit le tournant (à gauche des marches du haut)
+        courbe = [(gauche(k), ys[k]) for k in range(k0, N + 1)]
+        s.append(f'<polygon points="{L - 4},{ys[k0]} ' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in courbe) + f' {courbe[-1][0]:.1f},{ys[N] - 16:.1f} {L - 4},{ys[N] - 16:.1f}" fill="#8E7A62" stroke="{ENCRE}" stroke-width=".8"/>')
+        s.append('<path d="M' + ' L'.join(f'{x:.1f} {y - 5:.1f}' for x, y in courbe) + '" fill="none" stroke="#D8C8A8" stroke-width="3"/>')
         for k in range(N):
-            (xa, ya), (xb, yb) = lignes[k]
-            (xc, yc), (xd_, yd) = lignes[k + 1]
-            hm = max((ya - yc) * .62, 1.2)
-            # contremarche (face, plus sombre) puis giron (dessus clair)
-            s.append(f'<polygon points="{xa:.1f},{ya:.1f} {xb:.1f},{yb:.1f} {xb:.1f},{yb - hm * (yb - yd) / max(ya - yc, .1):.1f} {xa:.1f},{ya - hm:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
-            s.append(f'<polygon points="{xa:.1f},{ya - hm:.1f} {xb:.1f},{yb - hm * (yb - yd) / max(ya - yc, .1):.1f} {xd_:.1f},{yd:.1f} {xc:.1f},{yc:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".6"/>')
-            s.append(f'<path d="M{xa:.1f} {ya - hm:.1f} L{xb:.1f} {yb - hm * (yb - yd) / max(ya - yc, .1):.1f}" stroke="#F4EAD4" stroke-width=".8" opacity=".8"/>')
-        # ombre du mur de droite sur les marches du tournant
-        s.append(f'<polygon points="{R - 6},{yG - 40} {R + 2},{yG - 40} {R + 2},{yHaut + 20} {R - 14},{yHaut + 10}" fill="#1B1030" opacity=".25"/>')
-        # rampe en fer forgé qui suit le mur de gauche
-        pts = [(x + 4, y - 22) for (x, y), _ in lignes[::3]]
+            xa, ya, yb = gauche(k), ys[k], ys[k + 1]
+            xa2 = gauche(k + 1)
+            hm = (ya - yb) * .66
+            s.append(f'<polygon points="{xa:.1f},{ya:.1f} {R + 60},{ya:.1f} {R + 60},{ya - hm:.1f} {xa:.1f},{ya - hm:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<polygon points="{xa:.1f},{ya - hm:.1f} {R + 60},{ya - hm:.1f} {R + 60},{yb:.1f} {xa2:.1f},{yb:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<path d="M{xa:.1f} {ya - hm:.1f} H{R + 60}" stroke="#F4EAD4" stroke-width=".8" opacity=".8"/>')
+        # ombre portée de la maison d'angle sur les marches du haut
+        s.append(f'<polygon points="{R - 8},{ys[k0]} {R + 2},{ys[k0]} {R + 2},{ys[N]} {R - 16},{ys[N]}" fill="#1B1030" opacity=".22"/>')
+        # rampe en fer forgé : le long du mur, puis sur le muret
+        pts = [(gauche(k) + 4, ys[k] - 20) for k in range(0, N + 1, 2)]
         s.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + '" fill="none" stroke="#2A2A3A" stroke-width="1.8"/>')
-        for (x, y), _ in lignes[1::3]:
-            s.append(f'<path d="M{x + 4:.1f} {y - 22:.1f} V{y - 1:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
-        s.append(buis(L + 7, lignes[9][0][1] - 1, .26))
+        for x, y in pts[1::2]:
+            s.append(f'<path d="M{x:.1f} {y:.1f} V{y + 19:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
+        s.append(buis(L + 7, ys[k0] - 2, .26))
     else:
         # la rue continue (mêmes pavés) puis tourne à droite derrière la maison de droite
         sol = f'{L},{yG + 2} {R + 80},{yG + 2} {R + 80},{yP - 10} {L + 12},{yP - 10} {L + 4},{yP + 2}'
