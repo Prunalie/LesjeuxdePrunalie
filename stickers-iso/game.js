@@ -14132,6 +14132,44 @@
   const msCells = (keys) => keys.map((k) => k.split(',').map(Number));
   // Maison de départ des joueuses (validée par l'administratrice) : un rez-de-chaussée de 5 × 5 au ras du sol, sans étage,
   // murs roses, parquet, gazon et ciel clair.
+  // Réinitialiser (à la place de « Tout vider » dans la grande maison) : on choisit ce qu'on remet à zéro.
+  const MS_RESET_KEYS = ['#msResetItems', '#msResetPaint', '#msResetBuild'];
+  function msOpenReset() {
+    for (const k of [...MS_RESET_KEYS, '#msResetAll']) $(k).checked = false;
+    $('#msResetOk').disabled = true;
+    $('#msResetDialog').hidden = false;
+  }
+  function msResetSync(fromAll = false) {
+    if (fromAll) for (const k of MS_RESET_KEYS) $(k).checked = $('#msResetAll').checked;
+    else $('#msResetAll').checked = MS_RESET_KEYS.every((k) => $(k).checked);
+    $('#msResetOk').disabled = !MS_RESET_KEYS.some((k) => $(k).checked);
+  }
+  $('#msResetAll').addEventListener('change', () => msResetSync(true));
+  for (const k of MS_RESET_KEYS) $(k).addEventListener('change', () => msResetSync());
+  $('#msResetCancel').addEventListener('click', () => { $('#msResetDialog').hidden = true; });
+  $('#msResetDialog').addEventListener('click', (e) => { if (e.target.id === 'msResetDialog') $('#msResetDialog').hidden = true; });
+  $('#msResetOk').addEventListener('click', async () => {
+    const items = $('#msResetItems').checked, paint = $('#msResetPaint').checked, build = $('#msResetBuild').checked;
+    const what = [items && 'les meubles', paint && 'la peinture', build && 'les carreaux en plus'].filter(Boolean);
+    $('#msResetDialog').hidden = true;
+    if (!(await askConfirm(`Réinitialiser ${what.join(', ').replace(/, ([^,]*)$/, ' et $1')} ?`, 'Réinitialiser'))) return;
+    const before = snapshot();
+    const m = getMaison();
+    if (items) { state.stickers = []; state.selectedId = null; }
+    if (paint) m.paint = {};
+    if (build) {
+      const d = msDefault();
+      Object.assign(m, { platform: d.platform, wallH: d.wallH, floors: d.floors, stairs: null, steps: [] });
+      msFloor = 0;
+    }
+    if (build) msRefit();
+    commit(before);
+    msSave();
+    renderStickers();
+    renderMaisonUi();
+    drawRoom();
+    toast(`↺ C'est fait : ${what.join(', ').replace(/, ([^,]*)$/, ' et $1')}, remis à zéro.`);
+  });
   function msDefault() {
     const f0 = [];
     for (let u = 0; u < 5; u++) for (let v = 0; v < 5; v++) f0.push(msKey(u, v));
@@ -14428,6 +14466,9 @@
     $('#stage').classList.toggle('ms-hide-items', on && msMode !== 'deco' && msHideItems);
     stageArea.classList.toggle('ms-editing-area', on && msMode !== 'deco');
     for (const id of ['#btnShape', '#btnColors']) $(id).hidden = on;
+    // Grande maison : le balai « Tout vider » devient « Réinitialiser » (on choisit ce qu'on remet à zéro).
+    $('#btnClear').innerHTML = on ? '↺<span class="label-long">&nbsp;Réinitialiser</span>' : '🧹<span class="label-long">&nbsp;Tout vider</span>';
+    $('#btnClear').title = on ? 'Réinitialiser la maison : meubles, peinture, carreaux…' : 'Retirer tous les stickers de la pièce';
     if (!on) return;
     // L'historique de la maison vaut pour Construction et Peinture ; en Décoration, c'est l'historique habituel des objets.
     if (!editing) msLastRoom = null; else msHistStart();
