@@ -417,19 +417,20 @@ def maison_svg():
 </svg>"""
 
 def manoir_maison():
-    """Mon manoir : on arrive directement devant sa maison ; les menus sont des médaillons autour."""
-    def medaillon(pos, src, nom, sous, demo, avenir=False):
-        r = '<span class="b-tag gm-avenir">À venir</span>' if avenir else ''
-        return (f'<a class="gm-med gm-{pos}" href="#" data-demo="{demo}"><span class="gm-med-rond">{src}{r}</span>'
-                f'<span class="plaque bois">{nom}<small>{sous}</small></span></a>')
+    """Mon manoir : on arrive directement devant sa maison ; les menus sont de petits boutons en haut."""
+    def bouton(src, nom, demo, avenir=False):
+        r = '<span class="b-tag gm-avenir">Bientôt</span>' if avenir else ''
+        return f'<a class="gm-btn" href="#" data-demo="{demo}"><span class="gm-btn-rond">{src}{r}</span><span class="gm-btn-nom">{nom}</span></a>'
     c = f"""<h1 class="sr">Mon manoir</h1>
 <section class="gm-maison" aria-labelledby="gm-t">
-  <div class="gm-tete"><h2 class="gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
+  <h2 class="sr" id="gm-t">Ma grande maison</h2>
+  <nav class="gm-menu" aria-label="Menus de la maison">
+    {bouton(img(S + 'cadre-piece.svg'), 'Pièces', 'Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image.')}
+    {bouton(img(S + 'grimoire-objets.svg'), 'Grimoire', 'Ouvre le grimoire des objets : collection, récompenses et doublons.')}
+    {bouton(img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'Le grimoire des sortilèges arrive bientôt.', True)}
+    {bouton('<span class="gm-amen-ico">' + ICO['sur-mesure'] + '</span>', 'Agrandir', 'Aménagement en étoiles : Étages, Jardin, Taille sur mesure, Décor libre.')}
+  </nav>
   <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une.">{maison_svg()}</a>
-  {medaillon('hg', img(S + 'cadre-piece.svg'), 'Mes pièces', '7 pièces', 'Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image.')}
-  {medaillon('hd', img(S + 'grimoire-objets.svg'), 'Grimoire', 'des objets', 'Ouvre le grimoire des objets : collection 304/957, récompenses et 12 doublons.')}
-  {medaillon('bd', img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'grimoire', 'Le grimoire des sortilèges arrive bientôt.', True)}
-  {medaillon('bg', '<span class="gm-amen-ico">' + ICO['sur-mesure'] + '</span>', 'Aménagement', 'en étoiles', 'Ouvre l’aménagement (en étoiles) : Étages, Jardin, Taille sur mesure, Décor libre.')}
   <a class="btn-or gm-amenager" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
 </section>"""
     page('manoir-maison.html', 'Mon manoir · la grande maison', 'manoir', c)

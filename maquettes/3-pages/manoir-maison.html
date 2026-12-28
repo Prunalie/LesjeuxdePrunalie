@@ -22,7 +22,13 @@
 <main class="contenu">
 <h1 class="sr">Mon manoir</h1>
 <section class="gm-maison" aria-labelledby="gm-t">
-  <div class="gm-tete"><h2 class="gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
+  <h2 class="sr" id="gm-t">Ma grande maison</h2>
+  <nav class="gm-menu" aria-label="Menus de la maison">
+    <a class="gm-btn" href="#" data-demo="Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image."><span class="gm-btn-rond"><img src="svg/cadre-piece.svg" alt="" loading="lazy"></span><span class="gm-btn-nom">Pièces</span></a>
+    <a class="gm-btn" href="#" data-demo="Ouvre le grimoire des objets : collection, récompenses et doublons."><span class="gm-btn-rond"><img src="svg/grimoire-objets.svg" alt="" loading="lazy"></span><span class="gm-btn-nom">Grimoire</span></a>
+    <a class="gm-btn" href="#" data-demo="Le grimoire des sortilèges arrive bientôt."><span class="gm-btn-rond"><img src="svg/grimoire-sortileges.svg" alt="" loading="lazy"><span class="b-tag gm-avenir">Bientôt</span></span><span class="gm-btn-nom">Sortilèges</span></a>
+    <a class="gm-btn" href="#" data-demo="Aménagement en étoiles : Étages, Jardin, Taille sur mesure, Décor libre."><span class="gm-btn-rond"><span class="gm-amen-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="10" width="28" height="34" rx="2" fill="#BFE3CF" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 16 h20 M10 24 h20 M10 32 h14" stroke="#3E7C59" stroke-width="2"/><path d="M30 44 L46 12" stroke="#E6B85C" stroke-width="7" stroke-linecap="round"/><path d="M30 44 L46 12" stroke="#1B0F14" stroke-width="1.4" stroke-dasharray="2 4"/></svg></span></span><span class="gm-btn-nom">Agrandir</span></a>
+  </nav>
   <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une."><svg class="gm-dessin" viewBox="0 0 390 440" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées, une place libre">
   <defs>
     <linearGradient id="gm-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E9C4"/><stop offset="1" stop-color="#E2C99A"/></linearGradient>
@@ -50,10 +56,6 @@
   <circle cx="316" cy="362" r="18" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="334" cy="372" r="13" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
   <path d="M146 392 v-26 M244 392 v-26" stroke="#1B0F14" stroke-width="3"/><circle cx="146" cy="362" r="6" fill="#FFD76A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="244" cy="362" r="6" fill="#FFD76A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
 </svg></a>
-  <a class="gm-med gm-hg" href="#" data-demo="Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image."><span class="gm-med-rond"><img src="svg/cadre-piece.svg" alt="" loading="lazy"></span><span class="plaque bois">Mes pièces<small>7 pièces</small></span></a>
-  <a class="gm-med gm-hd" href="#" data-demo="Ouvre le grimoire des objets : collection 304/957, récompenses et 12 doublons."><span class="gm-med-rond"><img src="svg/grimoire-objets.svg" alt="" loading="lazy"></span><span class="plaque bois">Grimoire<small>des objets</small></span></a>
-  <a class="gm-med gm-bd" href="#" data-demo="Le grimoire des sortilèges arrive bientôt."><span class="gm-med-rond"><img src="svg/grimoire-sortileges.svg" alt="" loading="lazy"><span class="b-tag gm-avenir">À venir</span></span><span class="plaque bois">Sortilèges<small>grimoire</small></span></a>
-  <a class="gm-med gm-bg" href="#" data-demo="Ouvre l’aménagement (en étoiles) : Étages, Jardin, Taille sur mesure, Décor libre."><span class="gm-med-rond"><span class="gm-amen-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="10" width="28" height="34" rx="2" fill="#BFE3CF" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 16 h20 M10 24 h20 M10 32 h14" stroke="#3E7C59" stroke-width="2"/><path d="M30 44 L46 12" stroke="#E6B85C" stroke-width="7" stroke-linecap="round"/><path d="M30 44 L46 12" stroke="#1B0F14" stroke-width="1.4" stroke-dasharray="2 4"/></svg></span></span><span class="plaque bois">Aménagement<small>en étoiles</small></span></a>
   <a class="btn-or gm-amenager" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
 </section>
 </main>

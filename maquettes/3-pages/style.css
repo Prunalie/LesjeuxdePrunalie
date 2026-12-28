@@ -655,3 +655,16 @@ a { text-decoration: none; }
 }
 @media (max-height: 760px) { .b-porcelaine { height: 128px; } }
 @media (max-height: 700px) { .b-porcelaine { height: 104px; } }
+
+/* Mon manoir : les menus en une rangée de petits boutons, en haut */
+.gm-menu { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 12px 0; }
+.gm-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; text-decoration: none; color: var(--texte); }
+.gm-btn-rond { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #4A3478, #2A1840 75%); border: 2px solid var(--or);
+  box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 12px rgba(230,184,92,.25); }
+.gm-btn-rond img { width: 30px; height: 30px; object-fit: contain; }
+.gm-btn-rond .gm-amen-ico svg { width: 28px; height: 28px; }
+.gm-btn-nom { font: 700 12px/1.1 var(--chiffres); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.gm-btn .gm-avenir { top: -8px; font-size: 9px; line-height: 14px; padding: 0 5px; }
+.gm-btn:nth-child(3) .gm-btn-rond img { filter: saturate(.7); }
+@media (max-height: 760px) { .gm-btn-rond { width: 40px; height: 40px; } .gm-btn-rond img { width: 26px; height: 26px; } .gm-menu { padding-top: 8px; } }
