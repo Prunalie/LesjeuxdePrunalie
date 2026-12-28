@@ -420,6 +420,8 @@ def devanture_ancienne(m, bois, fonce, clair, nom, sous, vitrine, porte='droite'
     pu0, pu1 = (.68, .9) if porte == 'droite' else ((.1, .32) if porte == 'gauche' else (.39, .61))
     vu0, vu1 = (.1, .64) if porte == 'droite' else ((.36, .9) if porte == 'gauche' else (.1, .9))
     s.append(m.rect(pu0, .25, pu1, 1, f'fill="{fonce}" {T}'))
+    s.append(m.poly([(pu0, .25), (pu0 + .018, .27), (pu0 + .018, 1), (pu0, 1)], 'fill="#000" opacity=".35"'))
+    s.append(m.poly([(pu1, .25), (pu1 - .018, .27), (pu1 - .018, 1), (pu1, 1)], 'fill="#fff" opacity=".12"'))
     s.append(m.rect(pu0 + .02, .27, pu1 - .02, .35, f'fill="#FFE3A3" {T}'))
     s.append(m.ligne((pu0 + pu1) / 2, .27, (pu0 + pu1) / 2, .35, f'stroke="{ENCRE}" stroke-width=".8"'))
     s.append(m.rect(pu0 + .03, .39, pu1 - .03, .66, f'fill="#FFD98A" {T}'))
@@ -434,15 +436,50 @@ def devanture_ancienne(m, bois, fonce, clair, nom, sous, vitrine, porte='droite'
             uu = vu0 + .015 + (vu1 - vu0 - .03) * k / 6
             s.append(m.ligne(uu, .27, uu, .35, f'stroke="{fonce}" stroke-width="1.6"'))
         g = m.sous(vu0 + .02, .37, vu1 - .02, .73)
-        s.append(g.rect(0, 0, 1, 1, 'fill="url(#ru-vitrine)"'))
-        s.append(vitrine(g))
-        s.append(g.rect(0, 0, 1, 1, f'fill="none" {T}'))
-        s.append(g.poly([(.06, 0), (.2, 0), (.04, 1), (-.0, 1)], 'fill="#fff" opacity=".12"'))
+        s.append(vitrine_profonde(g, vitrine, fonce))
         s.append(texte_sur(g.sous(.1, .02, .9, .22), sous, 'ens-vitre', 15, 26))
         s.append(m.rect(vu0 - .01, .76, vu1 + .01, .79, f'fill="{clair}" {T}'))
         for (a, b2) in ((vu0, (vu0 + vu1) / 2 - .01), ((vu0 + vu1) / 2 + .01, vu1)):
             s.append(m.rect(a + .01, .81, b2 - .01, .95, f'fill="none" stroke="{clair}" stroke-width="1.2"'))
             s.append(m.rect(a + .03, .835, b2 - .03, .925, f'fill="none" stroke="{fonce}" stroke-width="1"'))
+    return ''.join(s)
+
+
+def vitrine_profonde(g, contenu, fonce):
+    """Une vitrine qui a de l'épaisseur : on voit le plafond, les côtés et le plancher de l'étalage,
+    le fond éclairé avec les étagères, des objets posés devant avec leur ombre, et le reflet de la vitre."""
+    s = []
+    i_u, i_v = .13, .14                      # renfoncement vers le fond
+    s.append(g.poly([(0, 0), (1, 0), (1 - i_u, i_v), (i_u, i_v)], 'fill="#5A3A28"'))                      # plafond
+    s.append(g.poly([(0, 0), (i_u, i_v), (i_u, 1 - i_v * .9), (0, 1)], 'fill="#C9935A"'))                  # côté gauche (éclairé)
+    s.append(g.poly([(1, 0), (1 - i_u, i_v), (1 - i_u, 1 - i_v * .9), (1, 1)], 'fill="#9A6A40"'))           # côté droit (ombre)
+    s.append(g.poly([(0, 1), (i_u, 1 - i_v * .9), (1 - i_u, 1 - i_v * .9), (1, 1)], 'fill="#B07A48"'))      # plancher
+    for k in range(1, 5):                                                                                # lames du plancher
+        f = k / 5
+        s.append(g.ligne(f, 1, i_u + (1 - 2 * i_u) * f, 1 - i_v * .9, 'stroke="#8A5A34" stroke-width=".7"'))
+    fond = g.sous(i_u, i_v, 1 - i_u, 1 - i_v * .9)
+    s.append(fond.rect(0, 0, 1, 1, 'fill="url(#ru-vitrine)"'))
+    s.append(contenu(fond))
+    s.append(fond.rect(0, 0, 1, .22, 'fill="#000" opacity=".12"'))                                        # ombre du plafond
+    # petite lampe au plafond et sa lumière
+    s.append(g.ligne(.5, 0, .5, .08, f'stroke="{ENCRE}" stroke-width=".8"'))
+    s.append(g.rond(.5, .1, .03, 'fill="#FFF1C4" stroke="#3A2620" stroke-width=".6"'))
+    s.append(g.poly([(.44, .12), (.56, .12), (.8, 1), (.2, 1)], 'fill="#FFF1C4" opacity=".14"'))
+    # objets posés devant sur le plancher, avec leur ombre
+    s.append(g.rond(.24, .97, .09, 'fill="#000" opacity=".22"'))
+    s.append(g.rect(.16, .84, .32, .96, f'fill="#7A4E9A" stroke="{ENCRE}" stroke-width=".7"'))
+    s.append(g.rect(.17, .76, .31, .84, f'fill="#3E7C59" stroke="{ENCRE}" stroke-width=".7"'))
+    s.append(g.rect(.18, .7, .3, .76, f'fill="#C9A04A" stroke="{ENCRE}" stroke-width=".7"'))
+    s.append(g.rond(.78, .97, .08, 'fill="#000" opacity=".22"'))
+    s.append(g.poly([(.72, .96), (.74, .82), (.78, .78), (.82, .82), (.84, .96)], f'fill="#E58CA0" stroke="{ENCRE}" stroke-width=".7"'))
+    # menuiserie : épaisseur du cadre (côté clair en haut à gauche, sombre en bas à droite), petit bois central
+    s.append(g.rect(0, 0, 1, 1, f'fill="none" stroke="{fonce}" stroke-width="3"'))
+    s.append(g.ligne(0, 0, 1, 0, 'stroke="#000" stroke-width="2" opacity=".35"'))
+    s.append(g.ligne(.5, 0, .5, 1, f'stroke="{fonce}" stroke-width="2.4"'))
+    s.append(g.ligne(.5, 0, .5, 1, 'stroke="#fff" stroke-width=".6" opacity=".3"'))
+    # reflets sur la vitre
+    s.append(g.poly([(.05, 0), (.17, 0), (.03, .7), (0, .7), (0, .3)], 'fill="#fff" opacity=".13"'))
+    s.append(g.poly([(.6, 0), (.66, 0), (.56, .5), (.52, .5)], 'fill="#fff" opacity=".1"'))
     return ''.join(s)
 
 
@@ -515,17 +552,21 @@ def vitrine_tissus(g):
     return ''.join(s)
 
 
-def paves_realistes(y_haut, y_bas, x_g, x_d):
+def taille_pave(y):
+    """Hauteur d'un pavé à la hauteur y (la même partout, pour que la rue et la venelle se raccordent)."""
+    return max(2.4, 3.2 + 17 * (y - 470) / 250)
+
+
+def paves_realistes(y_haut, y_bas, x_g, x_d, graine=7):
     """Des pavés un par un, qui rapetissent vers le fond, en rangées décalées, avec des teintes variées.
     x_g(y), x_d(y) : bords de la rue à la hauteur y."""
     import random
-    rnd = random.Random(7)
+    rnd = random.Random(graine)
     tons = ('#9C8C7A', '#A89684', '#8E7E6E', '#B3A290', '#968676', '#AC9A86', '#8A7A6A')
     s = []
     y, rang = y_bas, 0
     while y > y_haut + 1:
-        t = (y - y_haut) / (y_bas - y_haut)
-        h = 3.2 + 17 * t
+        h = taille_pave(y)
         w = h * 1.55
         xa, xb = x_g(y), x_d(y)
         x = xa - (w / 2 if rang % 2 else 0) - rnd.uniform(0, w * .3)
@@ -659,38 +700,46 @@ def passage_tournant(L, R, yT, yG, marches=True, lierre=False):
     s.append(f'<path d="M{lx - 6} {ly - 4} H{lx} V{ly}" fill="none" stroke="#2A2A3A" stroke-width="1.2"/>'
              f'<path d="M{lx - 3.5} {ly + 1} H{lx + 3.5} L{lx + 2.5} {ly + 10} H{lx - 2.5}Z" fill="#FFE3A3" stroke="{ENCRE}" stroke-width=".7"/>')
     if marches:
-        # palier puis volée qui part vers la droite, derrière la maison d'angle
-        s.append(f'<polygon points="{L - 10},{yP} {R + 60},{yP} {R + 60},{yP + 6} {L - 10},{yP + 6}" fill="#C9B48E" stroke="#5E4E40" stroke-width=".7"/>')
-        for k in range(5):
-            x0 = L + 8 + k * 9; y0 = yP - k * 6
-            s.append(f'<polygon points="{x0},{y0} {x0 + 9},{y0 - 6} {R + 60},{y0 - 6} {R + 60},{y0}" fill="#D8C8A8" stroke="#5E4E40" stroke-width=".6"/>')
-            s.append(f'<polygon points="{x0},{y0} {R + 60},{y0} {R + 60},{y0 + 5} {x0},{y0 + 5}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
-        s.append(f'<path d="M{L + 6} {yP - 14} L{R + 40} {yP - 46}" stroke="#2A2A3A" stroke-width="1.4"/>')
-        # volée du bas, de face, qui monte vers nous jusqu'au palier
-        n = 8
-        for k in range(n):
-            ya = yG - k * (yG - yP) / n; yb = yG - (k + 1) * (yG - yP) / n
-            ins = k * .9
-            s.append(f'<polygon points="{L + ins:.1f},{ya:.1f} {R - ins:.1f},{ya:.1f} {R - ins:.1f},{ya - (ya - yb) * .7:.1f} {L + ins:.1f},{ya - (ya - yb) * .7:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".7"/>')
-            s.append(f'<polygon points="{L + ins:.1f},{ya - (ya - yb) * .7:.1f} {R - ins:.1f},{ya - (ya - yb) * .7:.1f} {R - ins - .9:.1f},{yb:.1f} {L + ins + .9:.1f},{yb:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".7"/>')
-        # rampe en fer forgé à gauche
-        s.append(f'<path d="M{L + 4} {yG - 24} L{L + 9} {yP - 18}" stroke="#2A2A3A" stroke-width="1.8"/>')
-        for f in (.15, .5, .85):
-            x = L + 4 + 5 * f; y = yG - 24 + (yP - 18 - yG + 24) * f
-            s.append(f'<path d="M{x:.1f} {y:.1f} V{y + 22:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
-        s.append(buis(L + 8, yP - 2, .28))
+        # Un escalier qui monte en occupant toute la largeur de la ruelle, puis tourne peu à peu vers la droite :
+        # le bout gauche de chaque marche continue de monter, le bout droit (côté intérieur du tournant) monte
+        # de moins en moins ; les dernières marches filent derrière la maison d'angle.
+        N, yHaut = 16, yG - 132
+        def bords(k):
+            t = k / N
+            yl = yG - (yG - yHaut) * (1 - (1 - t) ** 1.35)
+            t0 = .38                           # début du tournant
+            if t <= t0:
+                yr = yl
+            else:
+                yl0 = yG - (yG - yHaut) * (1 - (1 - t0) ** 1.35)
+                f = (t - t0) / (1 - t0)
+                yr = yl0 + (yl - yl0) * (.55 - .4 * f)
+            ins = 2.2 * t
+            return (L + ins, yl), (R + 2, yr)
+        lignes = [bords(k) for k in range(N + 1)]
+        for k in range(N):
+            (xa, ya), (xb, yb) = lignes[k]
+            (xc, yc), (xd_, yd) = lignes[k + 1]
+            hm = max((ya - yc) * .62, 1.2)
+            # contremarche (face, plus sombre) puis giron (dessus clair)
+            s.append(f'<polygon points="{xa:.1f},{ya:.1f} {xb:.1f},{yb:.1f} {xb:.1f},{yb - hm * (yb - yd) / max(ya - yc, .1):.1f} {xa:.1f},{ya - hm:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<polygon points="{xa:.1f},{ya - hm:.1f} {xb:.1f},{yb - hm * (yb - yd) / max(ya - yc, .1):.1f} {xd_:.1f},{yd:.1f} {xc:.1f},{yc:.1f}" fill="#E0D0B0" stroke="#5E4E40" stroke-width=".6"/>')
+            s.append(f'<path d="M{xa:.1f} {ya - hm:.1f} L{xb:.1f} {yb - hm * (yb - yd) / max(ya - yc, .1):.1f}" stroke="#F4EAD4" stroke-width=".8" opacity=".8"/>')
+        # ombre du mur de droite sur les marches du tournant
+        s.append(f'<polygon points="{R - 6},{yG - 40} {R + 2},{yG - 40} {R + 2},{yHaut + 20} {R - 14},{yHaut + 10}" fill="#1B1030" opacity=".25"/>')
+        # rampe en fer forgé qui suit le mur de gauche
+        pts = [(x + 4, y - 22) for (x, y), _ in lignes[::3]]
+        s.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + '" fill="none" stroke="#2A2A3A" stroke-width="1.8"/>')
+        for (x, y), _ in lignes[1::3]:
+            s.append(f'<path d="M{x + 4:.1f} {y - 22:.1f} V{y - 1:.1f}" stroke="#2A2A3A" stroke-width="1.1"/>')
+        s.append(buis(L + 7, lignes[9][0][1] - 1, .26))
     else:
-        # rue pavée qui s'éloigne puis tourne à droite derrière la maison de droite
-        s.append(f'<polygon points="{L},{yG} {R},{yG} {R + 70},{yP} {R + 70},{yP - 8} {L + 10},{yP - 8} {L + 6},{yP}" fill="#9C8C7A"/>')
-        for k in range(8):
-            ya = yG - k * (yG - yP) / 8
-            s.append(f'<path d="M{L + k*.8:.1f} {ya:.1f} H{R + 70}" stroke="#5E5046" stroke-width=".7"/>')
-            off = 5 if k % 2 else 0
-            for q in range(6):
-                x = L + 3 + off + q * 9
-                s.append(f'<path d="M{x:.1f} {ya:.1f} V{ya - (yG - yP) / 8:.1f}" stroke="#5E5046" stroke-width=".6"/>')
-        s.append(f'<path d="M{L + 6} {yP} Q{L + 10} {yP - 8} {R + 70} {yP - 8}" fill="none" stroke="#D8C8A8" stroke-width="1.6"/>')
-        s.append(buis(L + 26, yP - 4, .3))
+        # la rue continue (mêmes pavés) puis tourne à droite derrière la maison de droite
+        sol = f'{L},{yG + 2} {R + 80},{yG + 2} {R + 80},{yP - 10} {L + 12},{yP - 10} {L + 4},{yP + 2}'
+        s.append(f'<clipPath id="{uid}-sol"><polygon points="{sol}"/></clipPath>')
+        s.append(f'<g clip-path="url(#{uid}-sol)">{paves_realistes(yP - 12, yG + 4, lambda y: L - 4, lambda y: R + 80, 11)}</g>')
+        s.append(f'<path d="M{L + 4} {yP + 2} Q{L + 8} {yP - 9} {L + 26} {yP - 10} H{R + 80}" fill="none" stroke="#D8C8A8" stroke-width="1.6"/>')
+        s.append(buis(L + 22, yP - 8, .28))
     if lierre:
         import random
         rnd = random.Random(3)
@@ -758,8 +807,10 @@ def ruelle_svg():
     rue = (f'<polygon points="{rue_pts}" fill="#A8977E"/>'
            + f'<clipPath id="ru-rue"><polygon points="{chaussee}"/></clipPath>'
            + f'<g clip-path="url(#ru-rue)">{paves_realistes(470, 720, xg, xd)}</g>'
-           + f'<path d="M{xg(720):.1f} 720 L{xg(470):.1f} 470 M{xd(720):.1f} 720 L{xd(470):.1f} 470" stroke="#D8C8A8" stroke-width="3"/>'
-           + f'<path d="M{xg(720)+3:.1f} 720 L{xg(470)+1:.1f} 470 M{xd(720)-3:.1f} 720 L{xd(470)-1:.1f} 470" stroke="#5E5046" stroke-width="1.6"/>'
+           + f'<clipPath id="ru-entree"><polygon points="256,470 298,470 {xd(500):.1f},500 {xd(500) - 34:.1f},500"/></clipPath>'
+           + f'<g clip-path="url(#ru-entree)">{paves_realistes(468, 504, lambda y: 240, lambda y: 320, 11)}</g>'
+           + f'<path d="M{xg(720):.1f} 720 L{xg(470):.1f} 470 M{xd(720):.1f} 720 L{xd(500):.1f} 500 Q{xd(486) + 6:.1f} 484 298 472" fill="none" stroke="#D8C8A8" stroke-width="3"/>'
+           + f'<path d="M{xg(720)+3:.1f} 720 L{xg(470)+1:.1f} 470 M{xd(720)-3:.1f} 720 L{xd(500)-2:.1f} 500" stroke="#5E5046" stroke-width="1.6"/>'
            + ''.join(f'<path d="M{-30 + 130 * t:.1f} {676 - 206 * t:.1f} L{xg(676 - 206 * t):.1f} {676 - 206 * t:.1f}" stroke="#8A7A66" stroke-width="1"/>' for t in (.15, .32, .48, .62, .74, .84, .92))
            + ''.join(f'<path d="M{420 - 130 * t:.1f} {676 - 206 * t:.1f} L{xd(676 - 206 * t):.1f} {676 - 206 * t:.1f}" stroke="#8A7A66" stroke-width="1"/>' for t in (.15, .32, .48, .62, .74, .84, .92))
            + '<rect x="186" y="640" width="24" height="9" rx="1" fill="#3A2A2E" opacity=".8"/><path d="M190 641 V648 M195 641 V648 M200 641 V648 M205 641 V648" stroke="#6E6070" stroke-width="1"/>'
