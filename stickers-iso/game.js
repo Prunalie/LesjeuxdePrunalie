@@ -13824,12 +13824,28 @@
   // Témoin « vivant » : posé au démarrage, retiré quand la page passe en arrière-plan ou se ferme. S'il est encore là au démarrage suivant,
   // la page s'est arrêtée alors qu'elle était affichée (plantage).
   const ALIVE_KEY = 'ma-petite-piece:vivant';
-  const diedVisible = !!read(ALIVE_KEY);
+  // Battement (toutes les 20 s tant que la page tourne) et dernier geste de la joueuse : si la page s'est arrêtée alors que
+  // personne n'y touchait depuis plus de 10 minutes (jeu laissé ouvert la nuit, téléphone en veille, iPhone qui libère
+  // la mémoire), ce n'est pas un plantage : on ne propose pas de prévenir l'administratrice.
+  const BEAT_KEY = 'ma-petite-piece:battement';
+  const TOUCH_KEY = 'ma-petite-piece:dernier-geste';
+  const IDLE_NOT_CRASH = 10 * 60 * 1000;
+  const lastBeat = Number(read(BEAT_KEY)) || 0;
+  const lastTouch = Number(read(TOUCH_KEY)) || 0;
+  const diedIdle = !!lastBeat && (!lastTouch || lastBeat - lastTouch > IDLE_NOT_CRASH);
+  const diedVisible = !!read(ALIVE_KEY) && !diedIdle;
   const diedSince = Number(read(ALIVE_KEY)) || 0; // quand la page arrêtée avait été ouverte (ou réaffichée)
   const markAlive = () => store(ALIVE_KEY, String(Date.now()));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store(ALIVE_KEY, null); else markAlive(); });
+  const beat = () => { if (document.visibilityState !== 'hidden') store(BEAT_KEY, String(Date.now())); };
+  let touchStored = 0;
+  const touched = () => { const t = Date.now(); if (t - touchStored > 5000) { touchStored = t; store(TOUCH_KEY, String(t)); } };
+  for (const ev of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, touched, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') store(ALIVE_KEY, null); else { markAlive(); touched(); } });
   window.addEventListener('pagehide', () => store(ALIVE_KEY, null));
   markAlive();
+  touched();
+  beat();
+  setInterval(beat, 20000);
 
   async function offerCrashReport() {
     if (!state.player || state.isAdmin) return;
