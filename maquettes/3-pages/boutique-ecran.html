@@ -21,6 +21,19 @@
 </header>
 <main class="contenu">
 <h1 class="sr">Boutique</h1>
+<section class="carte b-jour" aria-labelledby="b-t-jour">
+  <div class="b-jour-tete"><h2 class="e-titre m-grand" id="b-t-jour">La boutique du jour</h2><span class="puce">⏳ minuit</span></div>
+  <div class="b-vitrine"><img class="b-porcelaine" src="svg/boutique-porcelaine.svg" alt="La petite boutique en porcelaine" loading="lazy"></div>
+  <div class="b-etal">
+    <div class="b-envs">
+      <a class="b-env" href="#" data-demo="Enveloppe « Noël » : Acheter (1 objet, 200 🪙) ou ×5."><span class="b-tag">Nouvelle</span><img src="svg/enveloppe-noel.svg" alt="" loading="lazy"><b>Noël</b><span>200 🪙</span></a>
+      <a class="b-env" href="#" data-demo="Enveloppe « Cinéma » : Acheter (1 objet, 180 🪙) ou ×5."><span class="b-tag">Thème</span><img src="svg/enveloppe-bleue.svg" alt="" loading="lazy"><b>Cinéma</b><span>180 🪙</span></a>
+      <a class="b-env" href="#" data-demo="Enveloppe « Plantes » : Acheter (1 objet, 150 🪙) ou ×5."><img src="svg/enveloppe-rose.svg" alt="" loading="lazy"><b>Plantes</b><span>150 🪙</span></a>
+      <a class="b-env" href="#" data-demo="Enveloppe « Potager » : Acheter (1 objet, 150 🪙) ou ×5."><img src="svg/enveloppe-verte.svg" alt="" loading="lazy"><b>Potager</b><span>150 🪙</span></a>
+    </div>
+  </div>
+</section>
+
 <div class="e-rang">
   <a class="carte e-demi m-carte" href="#" data-demo="Carte de tampons : chaque achat d’enveloppe donne un tampon, 10 tampons = 1 étoile. Une étoile s’achète aussi 1 000 🪙.">
     <h2 class="e-titre">Tampons</h2>
@@ -34,16 +47,6 @@
   </a>
 </div>
 
-<section class="carte b-bloc" aria-labelledby="b-t-env">
-  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-env">Enveloppes du jour</h2><span class="b-note">⏳ minuit</span></div>
-  <div class="b-envs">
-    <a class="b-env" href="#" data-demo="Enveloppe « Noël » : Acheter (1 objet, 200 🪙) ou ×5."><span class="b-tag">Nouvelle</span><img src="svg/enveloppe-noel.svg" alt="" loading="lazy"><b>Noël</b><span>200 🪙</span></a>
-    <a class="b-env" href="#" data-demo="Enveloppe « Cinéma » : Acheter (1 objet, 180 🪙) ou ×5."><span class="b-tag">Thème</span><img src="svg/enveloppe-bleue.svg" alt="" loading="lazy"><b>Cinéma</b><span>180 🪙</span></a>
-    <a class="b-env" href="#" data-demo="Enveloppe « Plantes » : Acheter (1 objet, 150 🪙) ou ×5."><img src="svg/enveloppe-rose.svg" alt="" loading="lazy"><b>Plantes</b><span>150 🪙</span></a>
-    <a class="b-env" href="#" data-demo="Enveloppe « Potager » : Acheter (1 objet, 150 🪙) ou ×5."><img src="svg/enveloppe-verte.svg" alt="" loading="lazy"><b>Potager</b><span>150 🪙</span></a>
-  </div>
-</section>
-
 <section class="carte b-bloc" aria-labelledby="b-t-decor">
   <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-decor">Décor</h2><span class="b-note">murs et sols</span></div>
   <div class="b-tuiles">
@@ -52,21 +55,6 @@
     <a class="b-tuile" href="#" data-demo="Crée un papier peint ou un sol sur mesure."><span class="b-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="10" width="28" height="34" rx="2" fill="#BFE3CF" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 16 h20 M10 24 h20 M10 32 h14" stroke="#3E7C59" stroke-width="2"/><path d="M30 44 L46 12" stroke="#E6B85C" stroke-width="7" stroke-linecap="round"/><path d="M30 44 L46 12" stroke="#1B0F14" stroke-width="1.4" stroke-dasharray="2 4"/></svg></span><b>Sur mesure</b><span>ton motif</span></a>
   </div>
 </section>
-
-<section class="carte b-bloc" aria-labelledby="b-t-amen">
-  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-amen">Aménagement</h2><span class="b-note">en étoiles</span></div>
-  <div class="b-amens">
-    <a class="b-amen" href="#" data-demo="Décor libre : déjà débloqué."><span class="b-emoji" aria-hidden="true">🎨</span><b>Décor libre</b><span class="b-ok">✓</span></a>
-    <a class="b-amen" href="#" data-demo="Débloque le jardin (une pièce dehors) pour 4 étoiles."><span class="b-emoji" aria-hidden="true">🌳</span><b>Jardin</b><span class="b-prix">4 ★</span></a>
-    <a class="b-amen" href="#" data-demo="Débloque les étages (superpose tes pièces) pour 4 étoiles."><span class="b-emoji" aria-hidden="true">🏢</span><b>Étages</b><span class="b-prix">4 ★</span></a>
-    <a class="b-amen" href="#" data-demo="Débloque la taille sur mesure (agrandis ta pièce) pour 4 étoiles."><span class="b-emoji" aria-hidden="true">📐</span><b>Taille</b><span class="b-prix">4 ★</span></a>
-  </div>
-</section>
-
-<nav class="b-creer" aria-label="Créer pour le jeu">
-  <a class="e-raccourci b-large" href="#" data-demo="Envoie ton propre dessin : s’il est accepté, il entre dans une enveloppe."><span class="e-raccourci-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M10 42 L14 30 L36 8 L44 16 L22 38Z" fill="#F2B84B" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 42 L14 30 L22 38Z" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 8 L44 16 L40 20 L32 12Z" fill="#E58CA0" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Proposer un sticker<span class="pastille">2</span></a>
-  <a class="e-raccourci b-large" href="#" data-demo="Retouche un objet du jeu signalé par l’administratrice."><span class="e-raccourci-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M8 40 L30 18" stroke="#8A5A3A" stroke-width="6" stroke-linecap="round"/><path d="M30 18 L40 8 L44 12 L34 22Z" fill="#B58AD6" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 30 Q39 36 45 37 Q39 38 38 44 Q37 38 31 37 Q37 36 38 30Z" fill="#F4D58A"/><path d="M14 10 Q14.6 13 18 13.5 Q14.6 14 14 17 Q13.4 14 10 13.5 Q13.4 13 14 10Z" fill="#F4D58A"/></svg></span>Objets à retoucher<span class="pastille">3</span></a>
-</nav>
 </main>
 
 </div>

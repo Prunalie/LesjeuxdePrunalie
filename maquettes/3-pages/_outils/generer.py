@@ -308,12 +308,12 @@ def aujourdhui_ecran():
 
 <nav class="e-raccourcis" aria-label="Raccourcis">
   {raccourci(img(S + 'ingredient-idee.svg'), 'Une idée', 'Ouvre le formulaire « Proposer une idée » de thème.')}
-  {raccourci(ICO['palmares'], 'Palmarès', '', '', 'palmares.html')}
+  {raccourci(img(S + 'chaudron.svg'), 'Potions', 'Ouvre l’étagère des potions et le chaudron : 3 sur 7.')}
+  {raccourci(img(S + 'coupe.svg'), 'Récompenses', 'Ouvre les récompenses de collection (thèmes complétés).')}
+  {raccourci(ICO['palmares'], 'Victoires', 'Ouvre le palmarès : podiums, tes victoires et l’historique des concours.')}
   {raccourci(img(M + 'evenements/tiroir-du-jour.svg'), 'Avent', 'Ouvre le cabinet de l’Avent : le tiroir du 19 t’attend.', '1')}
-  {raccourci(img(S + 'cadre-piece.svg'), 'Mes pièces', 'Ouvre « Mes pièces » (dans Mon manoir).')}
-  {raccourci(img(S + 'grimoire-objets.svg'), 'Grimoire', 'Ouvre le grimoire des objets (dans Mon manoir).', '', 'manoir-cases.html')}
-  {raccourci(img(S + 'chaudron.svg'), 'Potions', 'Ouvre l’étagère des potions : 3 sur 7.')}
-  {raccourci(img(S + 'enveloppe-noel.svg'), 'Enveloppes', '', '', 'boutique.html')}
+  {raccourci(ICO['crayon'], 'Sticker', 'Proposer un sticker : envoie ton propre dessin ; s’il est accepté, il entre dans une enveloppe.', '2')}
+  {raccourci(ICO['retouche'], 'Retouches', 'Objets à retoucher : retouche un objet du jeu signalé par l’administratrice.', '3')}
   {raccourci(ICO['loupe'], 'Chercher · 1★', 'Choisis n’importe quel objet contre 1 étoile (Boutique).')}
 </nav>'''
     page('aujourdhui-ecran.html', 'Aujourd’hui · sur un écran', 'aujourdhui', c)
@@ -375,93 +375,65 @@ def manoir_ecran():
 
 # ---------------------------------------------------------------- Mon manoir · la grande maison au centre
 def maison_svg():
-    """La grande maison, dessinée en coupe : chaque alcôve montre une pièce de la joueuse."""
-    def alcove(x, y, w, h, piece=None, nom=''):
+    """La grande maison en coupe, dans son jardin de nuit : chaque alcôve montre une pièce de la joueuse."""
+    def alcove(x, y, w, h, piece=None):
         fond = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="#2A1840"/>'
         if piece:
-            dedans = f'<image href="{S}{piece}" x="{x+3}" y="{y+2}" width="{w-6}" height="{h-4}" preserveAspectRatio="xMidYMid meet"/>'
+            dedans = f'<image href="{S}{piece}" x="{x+3}" y="{y+3}" width="{w-6}" height="{h-6}" preserveAspectRatio="xMidYMid meet"/>'
         else:
             cx, cy = x + w / 2, y + h / 2
-            dedans = (f'<circle cx="{cx}" cy="{cy}" r="11" fill="none" stroke="#E6B85C" stroke-width="2" stroke-dasharray="4 3"/>'
+            dedans = (f'<circle cx="{cx}" cy="{cy}" r="12" fill="none" stroke="#E6B85C" stroke-width="2" stroke-dasharray="4 3"/>'
                       f'<path d="M{cx-5} {cy} H{cx+5} M{cx} {cy-5} V{cy+5}" stroke="#F4D58A" stroke-width="2.4" stroke-linecap="round"/>')
-        cadre = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>'
-        return fond + dedans + cadre
+        cadre = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/>'
+                 f'<rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>')
+        return f'<g class="gm-alcove">{fond}{dedans}{cadre}</g>'
     T = 'stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"'
-    return f"""<svg class="gm-dessin" viewBox="0 0 320 236" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées">
+    return f"""<svg class="gm-dessin" viewBox="0 0 390 440" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées, une place libre">
   <defs>
     <linearGradient id="gm-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E9C4"/><stop offset="1" stop-color="#E2C99A"/></linearGradient>
     <linearGradient id="gm-toit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E3A4C"/><stop offset="1" stop-color="#6A2436"/></linearGradient>
-    <radialGradient id="gm-halo"><stop offset="0" stop-color="#F4D58A" stop-opacity=".35"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gm-halo"><stop offset="0" stop-color="#F4D58A" stop-opacity=".32"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gm-herbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E7C59"/><stop offset="1" stop-color="#24503A"/></linearGradient>
   </defs>
-  <ellipse cx="160" cy="130" rx="170" ry="120" fill="url(#gm-halo)"/>
-  <path d="M8 224 Q160 212 312 224 L312 236 L8 236Z" fill="#3E7C59" {T}/>
-  <path d="M232 26 V8 H250 V44" fill="#8A5A3A" {T}/>
-  <path d="M22 84 L160 14 L298 84Z" fill="url(#gm-toit)" {T}/>
-  <path d="M34 80 L160 22 L286 80" fill="none" stroke="#E6B85C" stroke-width="2"/>
-  <rect x="36" y="82" width="248" height="142" fill="url(#gm-mur)" {T}/>
-  {alcove(130, 38, 60, 38, None)}
-  <path d="M36 152 H284" stroke="#8A5A3A" stroke-width="6"/><path d="M36 152 H284" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
-  {alcove(48, 92, 70, 54, 'piece-cinema.svg')}
-  {alcove(125, 92, 70, 54, 'piece-chateau-4.svg')}
-  {alcove(202, 92, 70, 54, 'piece-chateau-1.svg')}
-  {alcove(48, 160, 70, 56, 'piece-chateau-2.svg')}
-  <path d="M140 224 V186 Q140 164 160 164 Q180 164 180 186 V224Z" fill="#8A5A3A" {T}/><circle cx="173" cy="196" r="2.6" fill="#F4D58A"/>
-  <path d="M128 224 H192" stroke="#1B0F14" stroke-width="2.5"/>
-  {alcove(202, 160, 70, 56, 'piece-chateau-3.svg')}
-  <circle cx="22" cy="214" r="12" fill="#4E9A6C" {T}/><circle cx="298" cy="214" r="12" fill="#4E9A6C" {T}/>
+  <ellipse cx="195" cy="230" rx="200" ry="190" fill="url(#gm-halo)"/>
+  <path d="M0 372 Q195 350 390 372 V440 H0Z" fill="url(#gm-herbe)" {T}/>
+  <path d="M178 372 L164 440 H226 L212 372Z" fill="#C9A36A" opacity=".8"/>
+  <path d="M262 50 V24 H284 V86" fill="#8A5A3A" {T}/>
+  <path d="M74 140 L195 40 L316 140Z" fill="url(#gm-toit)" {T}/>
+  <path d="M88 136 L195 50 L302 136" fill="none" stroke="#E6B85C" stroke-width="2"/>
+  <rect x="88" y="138" width="214" height="234" fill="url(#gm-mur)" {T}/>
+  {alcove(163, 82, 64, 48)}
+  {alcove(98, 150, 62, 80, 'piece-cinema.svg')}
+  {alcove(164, 150, 62, 80, 'piece-chateau-4.svg')}
+  {alcove(230, 150, 62, 80, 'piece-chateau-1.svg')}
+  <path d="M88 242 H302" stroke="#8A5A3A" stroke-width="7"/><path d="M88 242 H302" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
+  {alcove(98, 254, 62, 80, 'piece-chateau-2.svg')}
+  <path d="M176 372 V304 Q176 278 195 278 Q214 278 214 304 V372Z" fill="#8A5A3A" {T}/><circle cx="207" cy="326" r="3" fill="#F4D58A"/>
+  {alcove(230, 254, 62, 80, 'piece-chateau-3.svg')}
+  <path d="M158 372 H232" stroke="#1B0F14" stroke-width="2.5"/>
+  <circle cx="74" cy="362" r="18" fill="#4E9A6C" {T}/><circle cx="56" cy="372" r="13" fill="#4E9A6C" {T}/>
+  <circle cx="316" cy="362" r="18" fill="#4E9A6C" {T}/><circle cx="334" cy="372" r="13" fill="#4E9A6C" {T}/>
+  <path d="M146 392 v-26 M244 392 v-26" stroke="#1B0F14" stroke-width="3"/><circle cx="146" cy="362" r="6" fill="#FFD76A" {T}/><circle cx="244" cy="362" r="6" fill="#FFD76A" {T}/>
 </svg>"""
 
 def manoir_maison():
-    def vignette(src, nom):
-        return f'<a class="m-vignette" href="#" data-demo="Ouvre la pièce « {nom} » pour la décorer.">{img(S + src, "", "")}<span>{nom}</span></a>'
-    fioles = ''.join(img(M + f'potions/{f}.svg', 'pleine') for f in ('fiole-1-rond', 'fiole-2-haut', 'fiole-3-fiole')) + ''.join(img(M + 'potions/fiole-vide.svg') for _ in range(4))
-    def raccourci(src, nom, demo, href='#', avenir=False):
-        d = f' data-demo="{demo}"' if demo else ''
+    """Mon manoir : on arrive directement devant sa maison ; les menus sont des médaillons autour."""
+    def medaillon(pos, src, nom, sous, demo, avenir=False):
         r = '<span class="b-tag gm-avenir">À venir</span>' if avenir else ''
-        return f'<a class="e-raccourci" href="{href}"{d}>{r}<span class="e-raccourci-ico">{src}</span>{nom}</a>'
+        return (f'<a class="gm-med gm-{pos}" href="#" data-demo="{demo}"><span class="gm-med-rond">{src}{r}</span>'
+                f'<span class="plaque bois">{nom}<small>{sous}</small></span></a>')
     c = f"""<h1 class="sr">Mon manoir</h1>
-<section class="carte gm" aria-labelledby="gm-t">
-  <div class="gm-tete">
-    <div><h2 class="e-titre gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
-    <span class="b-tag gm-nouveau">Nouveau</span>
-  </div>
+<section class="gm-maison" aria-labelledby="gm-t">
+  <div class="gm-tete"><h2 class="gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
   <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une.">{maison_svg()}</a>
-  <div class="gm-boutons">
-    <a class="btn-or" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
-    <a class="btn-bord gm-etage" href="#" data-demo="Ajoute un étage à ta maison (4 étoiles, dans la Boutique · Aménagement).">+ Étage<small>4 ★</small></a>
-  </div>
-</section>
-
-<section class="carte m-pieces gm-pieces" aria-labelledby="m-t-pieces">
-  <div class="m-tete"><h2 class="e-titre m-grand" id="m-t-pieces">Mes pièces <small>7</small></h2><a class="m-lien" href="#" data-demo="Ouvre toutes tes pièces (liste complète, exporter une image).">Tout voir ›</a></div>
-  <div class="m-vignettes">
-    {vignette('piece-cinema.svg', 'Cinéma')}
-    {vignette('piece-chateau-4.svg', 'Salon rose')}
-    {vignette('piece-chateau-1.svg', 'Château')}
-    <a class="m-vignette m-nouvelle" href="#" data-demo="Crée une nouvelle pièce vide."><span class="m-plus" aria-hidden="true">+</span><span>Nouvelle</span></a>
-  </div>
-</section>
-
-<div class="e-rang">
-  <a class="carte e-demi m-carte gm-demi" href="#" data-demo="Ouvre le grimoire des objets : collection par thèmes, récompenses et doublons.">
-    <div class="gm-ligne">{img(S + 'grimoire-objets.svg', 'gm-mini', '')}<h2 class="e-titre">Grimoire des objets</h2></div>
-    <div class="m-barre" role="img" aria-label="304 objets sur 957"><span style="width:32%"></span></div>
-    <div class="e-ligne"><span>304 / 957</span><span>12 doublons</span></div>
-  </a>
-  <a class="carte e-demi m-carte gm-demi" id="potions" href="#" data-demo="Ouvre l’étagère des potions et le chaudron : à 7 potions, un objet rare.">
-    <div class="gm-ligne">{img(M + 'potions/chaudron.svg', 'gm-mini', '')}<h2 class="e-titre">Étagère des potions</h2></div>
-    <div class="m-barre" role="img" aria-label="3 potions sur 7"><span style="width:43%"></span></div>
-    <div class="e-ligne"><span>3 / 7</span><span>objet à 7</span></div>
-  </a>
-</div>
-
-<nav class="e-raccourcis gm-raccourcis" aria-label="Raccourcis">
-  {raccourci(img(S + 'coupe.svg'), 'Récompenses', 'Ouvre les récompenses de collection (thèmes complétés).')}
-  {raccourci(img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'Le grimoire des sortilèges arrive bientôt.', avenir=True)}
-  {raccourci(ICO['palmares'], 'Mes victoires', '', 'palmares.html')}
-</nav>"""
+  {medaillon('hg', img(S + 'cadre-piece.svg'), 'Mes pièces', '7 pièces', 'Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image.')}
+  {medaillon('hd', img(S + 'grimoire-objets.svg'), 'Grimoire', 'des objets', 'Ouvre le grimoire des objets : collection 304/957, récompenses et 12 doublons.')}
+  {medaillon('bd', img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'grimoire', 'Le grimoire des sortilèges arrive bientôt.', True)}
+  {medaillon('bg', '<span class="gm-amen-ico">' + ICO['sur-mesure'] + '</span>', 'Aménagement', 'en étoiles', 'Ouvre l’aménagement (en étoiles) : Étages, Jardin, Taille sur mesure, Décor libre.')}
+  <a class="btn-or gm-amenager" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
+</section>"""
     page('manoir-maison.html', 'Mon manoir · la grande maison', 'manoir', c)
-    h = (ICI / 'manoir-maison.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
+    h = (ICI / 'manoir-maison.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique page-maison">')
     (ICI / 'manoir-maison.html').write_text(h, encoding='utf-8')
 
 # ---------------------------------------------------------------- Mon manoir
@@ -578,14 +550,21 @@ def boutique_ecran():
         return f'<a class="b-env" href="#" data-demo="Enveloppe « {nom} » : Acheter (1 objet, {prix} 🪙) ou ×5.">{t}{img(S + src, "", "")}<b>{nom}</b><span>{prix} 🪙</span></a>'
     def tuile(ico, nom, sous, demo):
         return f'<a class="b-tuile" href="#" data-demo="{demo}"><span class="b-ico">{ico}</span><b>{nom}</b><span>{sous}</span></a>'
-    def amen(ico, nom, etat, demo):
-        e = '<span class="b-ok">✓</span>' if etat == 'ok' else '<span class="b-prix">4 ★</span>'
-        return f'<a class="b-amen" href="#" data-demo="{demo}"><span class="b-emoji" aria-hidden="true">{ico}</span><b>{nom}</b>{e}</a>'
-    def raccourci(src, nom, demo, pastille=''):
-        p = f'<span class="pastille">{pastille}</span>' if pastille else ''
-        return f'<a class="e-raccourci b-large" href="#" data-demo="{demo}"><span class="e-raccourci-ico">{src}</span>{nom}{p}</a>'
     tampons = ''.join(f'<span class="{"fait" if i < 7 else ""}"></span>' for i in range(10))
     c = f"""<h1 class="sr">Boutique</h1>
+<section class="carte b-jour" aria-labelledby="b-t-jour">
+  <div class="b-jour-tete"><h2 class="e-titre m-grand" id="b-t-jour">La boutique du jour</h2><span class="puce">⏳ minuit</span></div>
+  <div class="b-vitrine">{img(S + 'boutique-porcelaine.svg', 'b-porcelaine', 'La petite boutique en porcelaine')}</div>
+  <div class="b-etal">
+    <div class="b-envs">
+      {env('enveloppe-noel.svg', 'Noël', 200, 'Nouvelle')}
+      {env('enveloppe-bleue.svg', 'Cinéma', 180, 'Thème')}
+      {env('enveloppe-rose.svg', 'Plantes', 150)}
+      {env('enveloppe-verte.svg', 'Potager', 150)}
+    </div>
+  </div>
+</section>
+
 <div class="e-rang">
   <a class="carte e-demi m-carte" href="#" data-demo="Carte de tampons : chaque achat d’enveloppe donne un tampon, 10 tampons = 1 étoile. Une étoile s’achète aussi 1 000 🪙.">
     <h2 class="e-titre">Tampons</h2>
@@ -599,16 +578,6 @@ def boutique_ecran():
   </a>
 </div>
 
-<section class="carte b-bloc" aria-labelledby="b-t-env">
-  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-env">Enveloppes du jour</h2><span class="b-note">⏳ minuit</span></div>
-  <div class="b-envs">
-    {env('enveloppe-noel.svg', 'Noël', 200, 'Nouvelle')}
-    {env('enveloppe-bleue.svg', 'Cinéma', 180, 'Thème')}
-    {env('enveloppe-rose.svg', 'Plantes', 150)}
-    {env('enveloppe-verte.svg', 'Potager', 150)}
-  </div>
-</section>
-
 <section class="carte b-bloc" aria-labelledby="b-t-decor">
   <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-decor">Décor</h2><span class="b-note">murs et sols</span></div>
   <div class="b-tuiles">
@@ -616,22 +585,7 @@ def boutique_ecran():
     {tuile(ICO['sol'], 'Sols', '18 sols', 'Ouvre les sols.')}
     {tuile(ICO['sur-mesure'], 'Sur mesure', 'ton motif', 'Crée un papier peint ou un sol sur mesure.')}
   </div>
-</section>
-
-<section class="carte b-bloc" aria-labelledby="b-t-amen">
-  <div class="m-tete"><h2 class="e-titre m-grand" id="b-t-amen">Aménagement</h2><span class="b-note">en étoiles</span></div>
-  <div class="b-amens">
-    {amen('🎨', 'Décor libre', 'ok', 'Décor libre : déjà débloqué.')}
-    {amen('🌳', 'Jardin', '', 'Débloque le jardin (une pièce dehors) pour 4 étoiles.')}
-    {amen('🏢', 'Étages', '', 'Débloque les étages (superpose tes pièces) pour 4 étoiles.')}
-    {amen('📐', 'Taille', '', 'Débloque la taille sur mesure (agrandis ta pièce) pour 4 étoiles.')}
-  </div>
-</section>
-
-<nav class="b-creer" aria-label="Créer pour le jeu">
-  {raccourci(ICO['crayon'], 'Proposer un sticker', 'Envoie ton propre dessin : s’il est accepté, il entre dans une enveloppe.', '2')}
-  {raccourci(ICO['retouche'], 'Objets à retoucher', 'Retouche un objet du jeu signalé par l’administratrice.', '3')}
-</nav>"""
+</section>"""
     page('boutique-ecran.html', 'Boutique · sur un écran', 'boutique', c)
     h = (ICI / 'boutique-ecran.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique">')
     (ICI / 'boutique-ecran.html').write_text(h, encoding='utf-8')

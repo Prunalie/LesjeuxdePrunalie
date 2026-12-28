@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="ecran-unique">
+<body class="ecran-unique page-maison">
 <div class="appli">
 <header class="haut">
   <a class="haut-solde" href="boutique.html" aria-label="9 650 pièces et 9 étoiles">9 650 <span class="piece" aria-hidden="true"></span><span class="sep" aria-hidden="true">|</span>9 <span class="etoile" aria-hidden="true">★</span></a>
@@ -21,68 +21,41 @@
 </header>
 <main class="contenu">
 <h1 class="sr">Mon manoir</h1>
-<section class="carte gm" aria-labelledby="gm-t">
-  <div class="gm-tete">
-    <div><h2 class="e-titre gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
-    <span class="b-tag gm-nouveau">Nouveau</span>
-  </div>
-  <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une."><svg class="gm-dessin" viewBox="0 0 320 236" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées">
+<section class="gm-maison" aria-labelledby="gm-t">
+  <div class="gm-tete"><h2 class="gm-titre" id="gm-t">Ma grande maison</h2><span class="gm-sous">2 étages · grenier · 5 pièces placées</span></div>
+  <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une."><svg class="gm-dessin" viewBox="0 0 390 440" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ta grande maison : 2 étages et un grenier, 5 pièces placées, une place libre">
   <defs>
     <linearGradient id="gm-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E9C4"/><stop offset="1" stop-color="#E2C99A"/></linearGradient>
     <linearGradient id="gm-toit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E3A4C"/><stop offset="1" stop-color="#6A2436"/></linearGradient>
-    <radialGradient id="gm-halo"><stop offset="0" stop-color="#F4D58A" stop-opacity=".35"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gm-halo"><stop offset="0" stop-color="#F4D58A" stop-opacity=".32"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gm-herbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E7C59"/><stop offset="1" stop-color="#24503A"/></linearGradient>
   </defs>
-  <ellipse cx="160" cy="130" rx="170" ry="120" fill="url(#gm-halo)"/>
-  <path d="M8 224 Q160 212 312 224 L312 236 L8 236Z" fill="#3E7C59" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M232 26 V8 H250 V44" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M22 84 L160 14 L298 84Z" fill="url(#gm-toit)" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M34 80 L160 22 L286 80" fill="none" stroke="#E6B85C" stroke-width="2"/>
-  <rect x="36" y="82" width="248" height="142" fill="url(#gm-mur)" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="130" y="38" width="60" height="38" rx="3" fill="#2A1840"/><circle cx="160.0" cy="57.0" r="11" fill="none" stroke="#E6B85C" stroke-width="2" stroke-dasharray="4 3"/><path d="M155.0 57.0 H165.0 M160.0 52.0 V62.0" stroke="#F4D58A" stroke-width="2.4" stroke-linecap="round"/><rect x="130" y="38" width="60" height="38" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="131.5" y="39.5" width="57" height="35" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>
-  <path d="M36 152 H284" stroke="#8A5A3A" stroke-width="6"/><path d="M36 152 H284" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
-  <rect x="48" y="92" width="70" height="54" rx="3" fill="#2A1840"/><image href="svg/piece-cinema.svg" x="51" y="94" width="64" height="50" preserveAspectRatio="xMidYMid meet"/><rect x="48" y="92" width="70" height="54" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="49.5" y="93.5" width="67" height="51" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>
-  <rect x="125" y="92" width="70" height="54" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-4.svg" x="128" y="94" width="64" height="50" preserveAspectRatio="xMidYMid meet"/><rect x="125" y="92" width="70" height="54" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="126.5" y="93.5" width="67" height="51" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>
-  <rect x="202" y="92" width="70" height="54" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-1.svg" x="205" y="94" width="64" height="50" preserveAspectRatio="xMidYMid meet"/><rect x="202" y="92" width="70" height="54" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="203.5" y="93.5" width="67" height="51" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>
-  <rect x="48" y="160" width="70" height="56" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-2.svg" x="51" y="162" width="64" height="52" preserveAspectRatio="xMidYMid meet"/><rect x="48" y="160" width="70" height="56" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="49.5" y="161.5" width="67" height="53" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>
-  <path d="M140 224 V186 Q140 164 160 164 Q180 164 180 186 V224Z" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="173" cy="196" r="2.6" fill="#F4D58A"/>
-  <path d="M128 224 H192" stroke="#1B0F14" stroke-width="2.5"/>
-  <rect x="202" y="160" width="70" height="56" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-3.svg" x="205" y="162" width="64" height="52" preserveAspectRatio="xMidYMid meet"/><rect x="202" y="160" width="70" height="56" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="203.5" y="161.5" width="67" height="53" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/>
-  <circle cx="22" cy="214" r="12" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="298" cy="214" r="12" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="195" cy="230" rx="200" ry="190" fill="url(#gm-halo)"/>
+  <path d="M0 372 Q195 350 390 372 V440 H0Z" fill="url(#gm-herbe)" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M178 372 L164 440 H226 L212 372Z" fill="#C9A36A" opacity=".8"/>
+  <path d="M262 50 V24 H284 V86" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M74 140 L195 40 L316 140Z" fill="url(#gm-toit)" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M88 136 L195 50 L302 136" fill="none" stroke="#E6B85C" stroke-width="2"/>
+  <rect x="88" y="138" width="214" height="234" fill="url(#gm-mur)" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <g class="gm-alcove"><rect x="163" y="82" width="64" height="48" rx="3" fill="#2A1840"/><circle cx="195.0" cy="106.0" r="12" fill="none" stroke="#E6B85C" stroke-width="2" stroke-dasharray="4 3"/><path d="M190.0 106.0 H200.0 M195.0 101.0 V111.0" stroke="#F4D58A" stroke-width="2.4" stroke-linecap="round"/><rect x="163" y="82" width="64" height="48" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="164.5" y="83.5" width="61" height="45" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/></g>
+  <g class="gm-alcove"><rect x="98" y="150" width="62" height="80" rx="3" fill="#2A1840"/><image href="svg/piece-cinema.svg" x="101" y="153" width="56" height="74" preserveAspectRatio="xMidYMid meet"/><rect x="98" y="150" width="62" height="80" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="99.5" y="151.5" width="59" height="77" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/></g>
+  <g class="gm-alcove"><rect x="164" y="150" width="62" height="80" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-4.svg" x="167" y="153" width="56" height="74" preserveAspectRatio="xMidYMid meet"/><rect x="164" y="150" width="62" height="80" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="165.5" y="151.5" width="59" height="77" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/></g>
+  <g class="gm-alcove"><rect x="230" y="150" width="62" height="80" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-1.svg" x="233" y="153" width="56" height="74" preserveAspectRatio="xMidYMid meet"/><rect x="230" y="150" width="62" height="80" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="231.5" y="151.5" width="59" height="77" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/></g>
+  <path d="M88 242 H302" stroke="#8A5A3A" stroke-width="7"/><path d="M88 242 H302" stroke="#1B0F14" stroke-width="1" opacity=".5"/>
+  <g class="gm-alcove"><rect x="98" y="254" width="62" height="80" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-2.svg" x="101" y="257" width="56" height="74" preserveAspectRatio="xMidYMid meet"/><rect x="98" y="254" width="62" height="80" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="99.5" y="255.5" width="59" height="77" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/></g>
+  <path d="M176 372 V304 Q176 278 195 278 Q214 278 214 304 V372Z" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="207" cy="326" r="3" fill="#F4D58A"/>
+  <g class="gm-alcove"><rect x="230" y="254" width="62" height="80" rx="3" fill="#2A1840"/><image href="svg/piece-chateau-3.svg" x="233" y="257" width="56" height="74" preserveAspectRatio="xMidYMid meet"/><rect x="230" y="254" width="62" height="80" rx="3" fill="none" stroke="#1B0F14" stroke-width="2.5"/><rect x="231.5" y="255.5" width="59" height="77" rx="2" fill="none" stroke="#E6B85C" stroke-width="1.2" opacity=".8"/></g>
+  <path d="M158 372 H232" stroke="#1B0F14" stroke-width="2.5"/>
+  <circle cx="74" cy="362" r="18" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="56" cy="372" r="13" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="316" cy="362" r="18" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="334" cy="372" r="13" fill="#4E9A6C" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M146 392 v-26 M244 392 v-26" stroke="#1B0F14" stroke-width="3"/><circle cx="146" cy="362" r="6" fill="#FFD76A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="244" cy="362" r="6" fill="#FFD76A" stroke="#1B0F14" stroke-width="2.5" stroke-linejoin="round"/>
 </svg></a>
-  <div class="gm-boutons">
-    <a class="btn-or" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
-    <a class="btn-bord gm-etage" href="#" data-demo="Ajoute un étage à ta maison (4 étoiles, dans la Boutique · Aménagement).">+ Étage<small>4 ★</small></a>
-  </div>
+  <a class="gm-med gm-hg" href="#" data-demo="Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image."><span class="gm-med-rond"><img src="svg/cadre-piece.svg" alt="" loading="lazy"></span><span class="plaque bois">Mes pièces<small>7 pièces</small></span></a>
+  <a class="gm-med gm-hd" href="#" data-demo="Ouvre le grimoire des objets : collection 304/957, récompenses et 12 doublons."><span class="gm-med-rond"><img src="svg/grimoire-objets.svg" alt="" loading="lazy"></span><span class="plaque bois">Grimoire<small>des objets</small></span></a>
+  <a class="gm-med gm-bd" href="#" data-demo="Le grimoire des sortilèges arrive bientôt."><span class="gm-med-rond"><img src="svg/grimoire-sortileges.svg" alt="" loading="lazy"><span class="b-tag gm-avenir">À venir</span></span><span class="plaque bois">Sortilèges<small>grimoire</small></span></a>
+  <a class="gm-med gm-bg" href="#" data-demo="Ouvre l’aménagement (en étoiles) : Étages, Jardin, Taille sur mesure, Décor libre."><span class="gm-med-rond"><span class="gm-amen-ico"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="10" width="28" height="34" rx="2" fill="#BFE3CF" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 16 h20 M10 24 h20 M10 32 h14" stroke="#3E7C59" stroke-width="2"/><path d="M30 44 L46 12" stroke="#E6B85C" stroke-width="7" stroke-linecap="round"/><path d="M30 44 L46 12" stroke="#1B0F14" stroke-width="1.4" stroke-dasharray="2 4"/></svg></span></span><span class="plaque bois">Aménagement<small>en étoiles</small></span></a>
+  <a class="btn-or gm-amenager" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
 </section>
-
-<section class="carte m-pieces gm-pieces" aria-labelledby="m-t-pieces">
-  <div class="m-tete"><h2 class="e-titre m-grand" id="m-t-pieces">Mes pièces <small>7</small></h2><a class="m-lien" href="#" data-demo="Ouvre toutes tes pièces (liste complète, exporter une image).">Tout voir ›</a></div>
-  <div class="m-vignettes">
-    <a class="m-vignette" href="#" data-demo="Ouvre la pièce « Cinéma » pour la décorer."><img src="svg/piece-cinema.svg" alt="" loading="lazy"><span>Cinéma</span></a>
-    <a class="m-vignette" href="#" data-demo="Ouvre la pièce « Salon rose » pour la décorer."><img src="svg/piece-chateau-4.svg" alt="" loading="lazy"><span>Salon rose</span></a>
-    <a class="m-vignette" href="#" data-demo="Ouvre la pièce « Château » pour la décorer."><img src="svg/piece-chateau-1.svg" alt="" loading="lazy"><span>Château</span></a>
-    <a class="m-vignette m-nouvelle" href="#" data-demo="Crée une nouvelle pièce vide."><span class="m-plus" aria-hidden="true">+</span><span>Nouvelle</span></a>
-  </div>
-</section>
-
-<div class="e-rang">
-  <a class="carte e-demi m-carte gm-demi" href="#" data-demo="Ouvre le grimoire des objets : collection par thèmes, récompenses et doublons.">
-    <div class="gm-ligne"><img class="gm-mini" src="svg/grimoire-objets.svg" alt="" loading="lazy"><h2 class="e-titre">Grimoire des objets</h2></div>
-    <div class="m-barre" role="img" aria-label="304 objets sur 957"><span style="width:32%"></span></div>
-    <div class="e-ligne"><span>304 / 957</span><span>12 doublons</span></div>
-  </a>
-  <a class="carte e-demi m-carte gm-demi" id="potions" href="#" data-demo="Ouvre l’étagère des potions et le chaudron : à 7 potions, un objet rare.">
-    <div class="gm-ligne"><img class="gm-mini" src="../../stickers-iso/manoir/potions/chaudron.svg" alt="" loading="lazy"><h2 class="e-titre">Étagère des potions</h2></div>
-    <div class="m-barre" role="img" aria-label="3 potions sur 7"><span style="width:43%"></span></div>
-    <div class="e-ligne"><span>3 / 7</span><span>objet à 7</span></div>
-  </a>
-</div>
-
-<nav class="e-raccourcis gm-raccourcis" aria-label="Raccourcis">
-  <a class="e-raccourci" href="#" data-demo="Ouvre les récompenses de collection (thèmes complétés)."><span class="e-raccourci-ico"><img src="svg/coupe.svg" alt="" loading="lazy"></span>Récompenses</a>
-  <a class="e-raccourci" href="#" data-demo="Le grimoire des sortilèges arrive bientôt."><span class="b-tag gm-avenir">À venir</span><span class="e-raccourci-ico"><img src="svg/grimoire-sortileges.svg" alt="" loading="lazy"></span>Sortilèges</a>
-  <a class="e-raccourci" href="palmares.html"><span class="e-raccourci-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4 L20 16 L27 4" fill="none" stroke="#9E3346" stroke-width="5"/><circle cx="20" cy="25" r="11" fill="#F2B84B" stroke="#1B0F14" stroke-width="2"/><circle cx="20" cy="25" r="6.5" fill="none" stroke="#C98B1B" stroke-width="2"/><path d="M20 20 L21.6 23.4 L25 23.8 L22.4 26 L23.2 29.4 L20 27.6 L16.8 29.4 L17.6 26 L15 23.8 L18.4 23.4Z" fill="#FFF1B8"/></svg></span>Mes victoires</a>
-</nav>
 </main>
 
 </div>
