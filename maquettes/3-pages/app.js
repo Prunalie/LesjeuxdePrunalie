@@ -78,3 +78,16 @@
     if (e.target.closest('[data-retour]')) montrer('vue-place');
   });
 })();
+
+/* Petites fenêtres ouvertes par un bouton [data-feuille] (ex. la carte de tampons du village). */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-feuille]');
+    if (b) { var f = document.getElementById(b.getAttribute('data-feuille')); if (f) { f.hidden = false; var c = f.querySelector('[data-fermer]'); if (c) c.focus(); } return; }
+    var v = e.target.closest('.feuille-voile');
+    if (v && v.id !== 'parametres' && (e.target === v || e.target.closest('[data-fermer]'))) v.hidden = true;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.feuille-voile:not(#parametres)').forEach(function (v) { v.hidden = true; });
+  });
+})();

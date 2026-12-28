@@ -761,3 +761,14 @@ a { text-decoration: none; }
 .place-plaque text { font: 700 13px Cinzel, serif; fill: #FBEFD2; }
 .place-plaque text.sous { font: 700 9.5px var(--chiffres); fill: #F4D58A; }
 .village .place { overflow: visible; }
+/* Mon village : petit bouton de la carte de tampons */
+.village-tampons { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 3; top: 8px; left: 10px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 22px;
+  background: var(--panneau); border: 1.5px solid var(--or); box-shadow: 0 4px 10px rgba(0,0,0,.4);
+  font: 800 14px var(--chiffres); color: var(--or-clair); }
+.village-tampons:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; }
+.vt-tampon { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #1B0F14;
+  background: radial-gradient(circle at 40% 35%, #E06A7E, #9E3346); box-shadow: inset 0 0 0 4px rgba(255,255,255,.18); position: relative; }
+.vt-tampon::after { content: "★"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: #FBEFD2; }
+.village-titre { left: 120px; right: 0; text-align: left; top: 20px; }
+@media (max-width: 380px) { .village-titre { font-size: 17px; left: 112px; } }

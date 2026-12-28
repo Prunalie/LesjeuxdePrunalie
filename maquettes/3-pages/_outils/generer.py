@@ -898,8 +898,20 @@ def village():
     c = f"""<h1 class="sr">Mon village</h1>
 <section class="village vue vue-place" id="vue-place" aria-labelledby="v-t">
   <h2 class="village-titre" id="v-t">La place du marché</h2>
+  <button class="village-tampons" type="button" data-feuille="feuille-tampons" aria-label="Carte de tampons : 7 sur 10">
+    <span class="vt-tampon" aria-hidden="true"></span><span class="vt-compte">7/10</span>
+  </button>
   {place_svg(C)}
 </section>
+
+<div class="feuille-voile" id="feuille-tampons" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="ft-titre">
+    <h2 id="ft-titre">Carte de tampons</h2>
+    <div class="b-tampons vue-tampons" role="img" aria-label="7 tampons sur 10">{tampons}</div>
+    <p class="vue-note" style="margin:10px 0 14px">Tu as <b style="color:#F7E9C4">7 tampons sur 10</b>. Chaque enveloppe achetée à la papeterie donne un tampon. À 10 tampons, tu gagnes 1 ★.</p>
+    <button type="button" class="btn-bord" style="width:100%" data-fermer>Fermer</button>
+  </div>
+</div>
 
 <section class="vue vue-boutique" id="vue-papeterie" hidden aria-label="La papeterie">
   {tete('papeterie', 'La papeterie', 'les enveloppes changent à minuit')}
