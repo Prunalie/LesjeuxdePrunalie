@@ -539,11 +539,96 @@ def paves_realistes(y_haut, y_bas, x_g, x_d):
     return f'<rect x="-60" y="{y_haut}" width="520" height="{y_bas - y_haut + 10}" fill="#4E4038"/>' + ''.join(s)
 
 
+def passage(L, R, yT, yG, marches=True, lierre=False):
+    """Une ruelle qui s'enfonce entre deux maisons : murs latéraux qui se rapprochent, sol (ou escalier)
+    qui monte vers le fond, arche de pierre, lanterne, porte éclairée tout au bout, et un bout de ciel."""
+    c = (L + R) / 2
+    bw = (R - L) * .34                     # largeur au fond
+    yB = yG - (92 if marches else 34)      # niveau du sol au fond
+    yBT = yT + 70                           # haut des murs au fond
+    bl, br = c - bw / 2, c + bw / 2
+    def bord(t, cote, y_front, y_back):
+        x = (L + (bl - L) * t) if cote == 'g' else (R + (br - R) * t)
+        return x, y_front + (y_back - y_front) * t
+    s = []
+    uid = f'p{int(L)}'
+    s.append(f'<defs><linearGradient id="{uid}-ombre" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1B1030" stop-opacity="0"/>'
+             f'<stop offset="1" stop-color="#1B1030" stop-opacity=".55"/></linearGradient>'
+             f'<radialGradient id="{uid}-lum" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>')
+    # un bout de ciel étoilé en haut, entre les toits
+    s.append(f'<polygon points="{L},{yT} {R},{yT} {br},{yBT} {bl},{yBT}" fill="#20142E"/>')
+    s.append(f'<circle cx="{c - 3}" cy="{yT + 20}" r="1" fill="#FFF8EF"/><circle cx="{c + 5}" cy="{yT + 40}" r=".8" fill="#FFF8EF"/>')
+    # murs latéraux de la ruelle
+    s.append(f'<polygon points="{L},{yT} {bl},{yBT} {bl},{yB} {L},{yG}" fill="#8E7A62" stroke="{ENCRE}" stroke-width="1"/>')
+    s.append(f'<polygon points="{R},{yT} {br},{yBT} {br},{yB} {R},{yG}" fill="#6E5C4A" stroke="{ENCRE}" stroke-width="1"/>')
+    for k in range(1, 12):  # assises de pierre qui fuient vers le fond
+        f = k / 12
+        s.append(f'<path d="M{L} {yT + (yG - yT) * f:.1f} L{bl} {yBT + (yB - yBT) * f:.1f}" stroke="#6E5A44" stroke-width=".8" opacity=".7"/>')
+        s.append(f'<path d="M{R} {yT + (yG - yT) * f:.1f} L{br} {yBT + (yB - yBT) * f:.1f}" stroke="#4E3E32" stroke-width=".8" opacity=".7"/>')
+    # petite fenêtre allumée sur le mur de gauche
+    x0, y0 = bord(.3, 'g', yT, yBT); x1, y1 = bord(.45, 'g', yT, yBT)
+    s.append(f'<polygon points="{x0:.1f},{y0 + 70:.1f} {x1:.1f},{y1 + 62:.1f} {x1:.1f},{y1 + 84:.1f} {x0:.1f},{y0 + 96:.1f}" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".8"/>')
+    # le fond : une maison avec une porte en arc éclairée
+    s.append(f'<rect x="{bl:.1f}" y="{yBT}" width="{bw:.1f}" height="{yB - yBT:.1f}" fill="#A8957A" stroke="{ENCRE}" stroke-width=".8"/>')
+    dw = bw * .55
+    s.append(f'<path d="M{c - dw/2:.1f} {yB} V{yB - 18:.1f} Q{c:.1f} {yB - 28:.1f} {c + dw/2:.1f} {yB - 18:.1f} V{yB}Z" fill="#FFD98A" stroke="{ENCRE}" stroke-width=".8"/>')
+    s.append(f'<ellipse cx="{c:.1f}" cy="{yB - 10:.1f}" rx="{bw:.1f}" ry="22" fill="url(#{uid}-lum)"/>')
+    s.append(f'<rect x="{bl + 2:.1f}" y="{yBT + 10}" width="{bw * .3:.1f}" height="8" fill="#FFD98A" opacity=".85"/>')
+    # le sol : escalier qui monte, ou pavés qui fuient
+    n = 11 if marches else 9
+    ts = [(1 - .84 ** k) / (1 - .84 ** n) for k in range(n + 1)]
+    for k in range(n):
+        t0, t1 = ts[k], ts[k + 1]
+        (xa0, ya0), (xb0, _) = bord(t0, 'g', yG, yB), bord(t0, 'd', yG, yB)
+        (xa1, ya1), (xb1, _) = bord(t1, 'g', yG, yB), bord(t1, 'd', yG, yB)
+        if marches:
+            hm = (ya0 - ya1)
+            # contremarche (face éclairée) puis giron (dessus clair et étroit)
+            s.append(f'<polygon points="{xa0:.1f},{ya0:.1f} {xb0:.1f},{ya0:.1f} {xb0:.1f},{ya0 - hm*.72:.1f} {xa0:.1f},{ya0 - hm*.72:.1f}" fill="#9C8A72" stroke="#5E4E40" stroke-width=".7"/>')
+            s.append(f'<polygon points="{xa0:.1f},{ya0 - hm*.72:.1f} {xb0:.1f},{ya0 - hm*.72:.1f} {xb1:.1f},{ya1:.1f} {xa1:.1f},{ya1:.1f}" fill="#D8C8A8" stroke="#5E4E40" stroke-width=".7"/>')
+            s.append(f'<path d="M{xa0:.1f} {ya0 - hm*.72:.1f} H{xb0:.1f}" stroke="#F0E4CC" stroke-width="1" opacity=".8"/>')
+        else:
+            s.append(f'<polygon points="{xa0:.1f},{ya0:.1f} {xb0:.1f},{ya0:.1f} {xb1:.1f},{ya1:.1f} {xa1:.1f},{ya1:.1f}" fill="{("#9C8C7A", "#A89684")[k % 2]}" stroke="#5E5046" stroke-width=".7"/>')
+            for q in (1, 2):
+                xm0 = xa0 + (xb0 - xa0) * (q / 3 + (.15 if k % 2 else 0)); xm1 = xa1 + (xb1 - xa1) * (q / 3 + (.15 if k % 2 else 0))
+                s.append(f'<path d="M{xm0:.1f} {ya0:.1f} L{xm1:.1f} {ya1:.1f}" stroke="#5E5046" stroke-width=".6"/>')
+    if marches:  # rampe en fer forgé le long du mur de gauche
+        (xr0, yr0), (xr1, yr1) = bord(0, 'g', yG, yB), bord(.85, 'g', yG, yB)
+        s.append(f'<path d="M{xr0 + 4:.1f} {yr0 - 26:.1f} L{xr1 + 2:.1f} {yr1 - 16:.1f}" stroke="#2A2A3A" stroke-width="1.8"/>')
+        for t in (.1, .35, .6, .85):
+            (xq, yq) = bord(t, 'g', yG, yB)
+            s.append(f'<path d="M{xq + 3:.1f} {yq - 2:.1f} V{yq - 26 + 10 * t:.1f}" stroke="#2A2A3A" stroke-width="1.2"/>')
+    # arche de pierre qui enjambe la ruelle, à mi-profondeur
+    t = .42
+    (xg_, yg_), (xd_, _) = bord(t, 'g', yT, yBT), bord(t, 'd', yT, yBT)
+    ya = yg_ + 46
+    s.append(f'<path d="M{xg_:.1f} {ya + 30:.1f} Q{(xg_ + xd_) / 2:.1f} {ya - 8:.1f} {xd_:.1f} {ya + 30:.1f} V{ya - 14:.1f} H{xg_:.1f}Z" fill="#B9A383" stroke="{ENCRE}" stroke-width="1"/>')
+    s.append(f'<path d="M{xg_:.1f} {ya + 30:.1f} Q{(xg_ + xd_) / 2:.1f} {ya - 8:.1f} {xd_:.1f} {ya + 30:.1f}" fill="none" stroke="#D8C8A8" stroke-width="2"/>')
+    # lanterne suspendue sous l'arche, qui éclaire le sol
+    lx, ly = (xg_ + xd_) / 2, ya + 10
+    s.append(f'<ellipse cx="{lx:.1f}" cy="{ly + 30:.1f}" rx="{(R - L) * .5:.1f}" ry="40" fill="url(#{uid}-lum)"/>')
+    s.append(f'<path d="M{lx:.1f} {ya + 6:.1f} V{ly + 4:.1f}" stroke="#2A2A3A" stroke-width="1"/>')
+    s.append(f'<path d="M{lx - 4:.1f} {ly + 4:.1f} H{lx + 4:.1f} L{lx + 3:.1f} {ly + 14:.1f} H{lx - 3:.1f}Z" fill="#FFE3A3" stroke="{ENCRE}" stroke-width=".8"/>')
+    if lierre:
+        import random
+        rnd = random.Random(3)
+        s.append(f'<path d="M{L + 2} {yG} Q{L + 8} {yG - 120} {L + 4} {yT + 60}" fill="none" stroke="#2E5A3A" stroke-width="1.4"/>')
+        for k in range(26):
+            f = rnd.random()
+            x = L + 2 + (bl - L) * f * .6 + rnd.uniform(-2, 4)
+            y = yT + 50 + (yG - yT - 60) * rnd.random() * (1 - f * .4)
+            sz = 5.5 * (1 - f * .6)
+            s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{sz:.1f}" ry="{sz*.7:.1f}" fill="{rnd.choice(("#3E7C59", "#4E9A6C", "#2E6A48"))}" stroke="{ENCRE}" stroke-width=".5"/>')
+    # la profondeur : on assombrit vers le fond
+    s.append(f'<polygon points="{L},{yT} {R},{yT} {br},{yBT} {br},{yB} {R},{yG} {L},{yG} {bl},{yB} {bl},{yBT}" fill="url(#{uid}-ombre)" opacity=".9"/>')
+    return ''.join(s)
+
+
 def ruelle_svg():
     """Une petite place de village en pierre : la librairie de Célestine dans la maison d'angle au fond,
     la brocante à gauche, le magasin de tissus du Tapissier à droite."""
-    G = Mur((-30, 30), (100, 122), (-30, 676), (100, 470))            # maison de gauche (vue moins de biais)
-    D = Mur((290, 122), (420, 30), (290, 470), (420, 676))            # maison de droite
+    G = Mur((-30, 30), (94, 118), (-30, 676), (94, 472))            # maison de gauche (vue moins de biais)
+    D = Mur((296, 118), (420, 30), (296, 472), (420, 676))            # maison de droite
     F = Mur((132, 134), (258, 134), (132, 466), (258, 466))           # maison d'angle du fond
     G_rdc, G_haut = G.sous(0, .56, 1, 1), G.sous(0, 0, 1, .56)
     D_rdc, D_haut = D.sous(0, .56, 1, 1), D.sous(0, 0, 1, .56)
@@ -552,19 +637,8 @@ def ruelle_svg():
     tap = D_rdc.sous(.05, .05, .95, 1)
     cel = F_rdc.sous(.03, .06, .97, 1)
 
-    ruelle_g = (f'<polygon points="100,122 132,134 132,466 100,470" fill="#5E5044"/>'
-                f'<polygon points="104,150 128,156 128,330 104,336" fill="#7A6A58" opacity=".7"/>'
-                f'<rect x="107" y="300" width="18" height="40" fill="#8A7A64" {T}/><path d="M107 312 Q116 296 125 312 V338 H107Z" fill="#FFD98A" {T}/>'
-                + ''.join(f'<polygon points="100,{470 - k*14} 132,{466 - k*12} 132,{470 - k*12} 100,{476 - k*14}" fill="#E0D0B0" stroke="#6E5E4E" stroke-width="1"/>'
-                          f'<polygon points="100,{470 - k*14} 132,{466 - k*12} 132,{456 - k*12} 100,{458 - k*14}" fill="#8A7A66"/>' for k in range(9))
-                + f'<path d="M100 350 L132 360" stroke="#2A2A3A" stroke-width="2"/>' + buis(118, 356, .3)
-                + lanterne(116, 230, .6))
-    ruelle_d = (f'<polygon points="258,134 290,122 290,470 258,466" fill="#56483E"/>'
-                f'<polygon points="262,150 286,146 286,420 262,424" fill="#6E5E50" opacity=".6"/>'
-                f'<rect x="266" y="360" width="16" height="56" fill="#3A2A30" {T}/><rect x="269" y="366" width="10" height="16" fill="#FFD98A"/>'
-                + ''.join(f'<ellipse cx="{258 + (k * 7) % 10:.0f}" cy="{180 + k * 17}" rx="6.5" ry="4.5" fill="{("#3E7C59", "#4E9A6C", "#2E6A48")[k % 3]}" stroke="{ENCRE}" stroke-width=".6"/>' for k in range(16))
-                + f'<path d="M258 180 Q264 260 259 330 Q262 400 258 460" fill="none" stroke="#2E5A3A" stroke-width="1.6"/>'
-                + f'<polygon points="258,466 290,470 290,476 258,470" fill="#8A7A66"/>')
+    ruelle_g = passage(94, 132, 118, 472, marches=True)
+    ruelle_d = passage(258, 296, 118, 472, marches=False, lierre=True)
     murs = (G.rect(0, 0, 1, 1, f'fill="{PIERRE_OMBRE}" {T2}') + pierres(G, 22)
             + D.rect(0, 0, 1, 1, f'fill="{PIERRE_OMBRE}" {T2}') + pierres(D, 22, 1)
             + F.rect(0, 0, 1, 1, f'fill="{PIERRE}" {T2}') + pierres(F, 20))
@@ -592,7 +666,7 @@ def ruelle_svg():
             + f'<polygon points="178,98 178,64 195,48 212,64 212,98" fill="#D8C8A8" {T}/>'
             + f'<polygon points="173,66 195,44 217,66 212,68 195,51 178,68" fill="#8A4A3A" {T}/>'
             + f'<rect x="185" y="66" width="20" height="27" fill="#FFD98A" {T}/><path d="M195 66 V93 M185 79 H205" stroke="{ENCRE}" stroke-width="1"/>'
-            + f'<polygon points="-30,30 100,122 106,110 -30,8" fill="#6E3A2E" {T}/><polygon points="420,30 290,122 284,110 420,8" fill="#6E3A2E" {T}/>'
+            + f'<polygon points="-30,30 94,118 100,106 -30,8" fill="#6E3A2E" {T}/><polygon points="420,30 296,118 290,106 420,8" fill="#6E3A2E" {T}/>'
             + ''.join(f'<path d="M{-30 + k*14.8:.1f} {30 + k*10.4 - 22:.1f} l6 13" stroke="#5A2E24" stroke-width="1"/>' for k in range(10))
             + ''.join(f'<path d="M{420 - k*14.8:.1f} {30 + k*10.4 - 22:.1f} l-6 13" stroke="#5A2E24" stroke-width="1"/>' for k in range(10)))
     # la rue : trottoirs dallés, bordures, pavés
@@ -600,7 +674,7 @@ def ruelle_svg():
         return 14 + (112 - 14) * (676 - y) / (676 - 470) if y <= 676 else 14 - (y - 676) * .48
     def xd(y):
         return 390 - xg(y)
-    rue_pts = f'-60,720 -30,676 100,470 290,470 420,676 450,720'
+    rue_pts = f'-60,720 -30,676 94,472 296,472 420,676 450,720'
     chaussee = f'{xg(720):.0f},720 {xg(470):.0f},470 {xd(470):.0f},470 {xd(720):.0f},720'
     rue = (f'<polygon points="{rue_pts}" fill="#A8977E"/>'
            + f'<clipPath id="ru-rue"><polygon points="{chaussee}"/></clipPath>'
@@ -610,7 +684,7 @@ def ruelle_svg():
            + ''.join(f'<path d="M{-30 + 130 * t:.1f} {676 - 206 * t:.1f} L{xg(676 - 206 * t):.1f} {676 - 206 * t:.1f}" stroke="#8A7A66" stroke-width="1"/>' for t in (.15, .32, .48, .62, .74, .84, .92))
            + ''.join(f'<path d="M{420 - 130 * t:.1f} {676 - 206 * t:.1f} L{xd(676 - 206 * t):.1f} {676 - 206 * t:.1f}" stroke="#8A7A66" stroke-width="1"/>' for t in (.15, .32, .48, .62, .74, .84, .92))
            + '<rect x="186" y="640" width="24" height="9" rx="1" fill="#3A2A2E" opacity=".8"/><path d="M190 641 V648 M195 641 V648 M200 641 V648 M205 641 V648" stroke="#6E6070" stroke-width="1"/>'
-           + '<polygon points="-30,676 100,470 100,476 -30,690" fill="#000" opacity=".25"/><polygon points="420,676 290,470 290,476 420,690" fill="#000" opacity=".25"/>'
+           + '<polygon points="-30,676 94,472 94,478 -30,690" fill="#000" opacity=".25"/><polygon points="420,676 296,472 296,478 420,690" fill="#000" opacity=".25"/>'
            + '<rect x="132" y="464" width="126" height="6" fill="#000" opacity=".25"/>'
            + '<ellipse cx="195" cy="520" rx="130" ry="40" fill="url(#ru-halo-sol)"/>')
     nuit = '<rect x="-60" y="-60" width="520" height="800" fill="url(#ru-nuit)" style="mix-blend-mode:multiply"/>'
