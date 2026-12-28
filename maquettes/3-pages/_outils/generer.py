@@ -455,9 +455,8 @@ def manoir_maison():
   </a>
 </div>
 
-<nav class="e-raccourcis" aria-label="Raccourcis">
+<nav class="e-raccourcis gm-raccourcis" aria-label="Raccourcis">
   {raccourci(img(S + 'coupe.svg'), 'Récompenses', 'Ouvre les récompenses de collection (thèmes complétés).')}
-  {raccourci(img(S + 'enveloppe-rose.svg'), 'Doublons', 'Ouvre tes 12 doublons : échange-les contre des pièces.')}
   {raccourci(img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'Le grimoire des sortilèges arrive bientôt.', avenir=True)}
   {raccourci(ICO['palmares'], 'Mes victoires', '', 'palmares.html')}
 </nav>"""
