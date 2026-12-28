@@ -14300,7 +14300,12 @@
           add(d, 0.5, [P(a[0], a[1], zf + h), P(b[0], b[1], zf + h), P(b[0] + o[0], b[1] + o[1], zf + h), P(a[0] + o[0], a[1] + o[1], zf + h)], shade(col.base, 0.15));
           // Bout du mur, côté avant : là où le mur s'arrête (ou devient un muret plus bas), on voit son épaisseur.
           const nh = side === 'L' ? wallHeight(u, v + 1, 'L') : wallHeight(u + 1, v, 'R');
-          if (nh < h) {
+          // Dans un angle (un mur perpendiculaire part ou arrive au même point), le bout du mur reste caché.
+          const corner = side === 'L' ? Math.max(wallHeight(u, v + 1, 'R'), wallHeight(u - 1, v + 1, 'R')) : Math.max(wallHeight(u + 1, v, 'L'), wallHeight(u + 1, v - 1, 'L'));
+          // Au bord de la maison, le socle passe aussi sous l'épaisseur du mur.
+          const edge = side === 'L' ? !has(u, v + 1) && !(fi === 1 && hasF(0, u, v + 1)) : !has(u + 1, v) && !(fi === 1 && hasF(0, u + 1, v));
+          if (edge) add(d, 2, [P(b[0], b[1], zf), P(b[0] + o[0], b[1] + o[1], zf), P(b[0] + o[0], b[1] + o[1], zb), P(b[0], b[1], zb)], side === 'L' ? col.base : shade(col.base, -0.12));
+          if (nh < h && corner < h) {
             const z0 = zf + Math.max(0, nh);
             add(d, 0.45, [P(b[0], b[1], z0), P(b[0] + o[0], b[1] + o[1], z0), P(b[0] + o[0], b[1] + o[1], zf + h), P(b[0], b[1], zf + h)], shade(col.base, side === 'L' ? -0.02 : -0.12));
           }
