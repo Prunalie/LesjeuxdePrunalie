@@ -14302,11 +14302,6 @@
           const nh = side === 'L' ? wallHeight(u, v + 1, 'L') : wallHeight(u + 1, v, 'R');
           // Dans un angle (un mur perpendiculaire part ou arrive au même point), le bout du mur reste caché.
           const corner = side === 'L' ? Math.max(wallHeight(u, v + 1, 'R'), wallHeight(u - 1, v + 1, 'R')) : Math.max(wallHeight(u + 1, v, 'L'), wallHeight(u + 1, v - 1, 'L'));
-          // La plate-forme dépasse un peu derrière les murs : le mur est posé dessus (on voit ce rebord au bout du mur).
-          const M = T * 2, om = side === 'L' ? [-M, 0] : [0, -M];
-          add(d, -0.5, [P(a[0], a[1], zf), P(b[0], b[1], zf), P(b[0] + om[0], b[1] + om[1], zf), P(a[0] + om[0], a[1] + om[1], zf)], shade(col.base, 0.15));
-          const edge = side === 'L' ? !has(u, v + 1) && !(fi === 1 && hasF(0, u, v + 1)) : !has(u + 1, v) && !(fi === 1 && hasF(0, u + 1, v));
-          if (edge) add(d, 2, [P(b[0], b[1], zf), P(b[0] + om[0], b[1] + om[1], zf), P(b[0] + om[0], b[1] + om[1], zb), P(b[0], b[1], zb)], side === 'L' ? col.base : shade(col.base, -0.12));
           if (nh < h && corner < h) {
             const z0 = zf + Math.max(0, nh);
             add(d, 0.45, [P(b[0], b[1], z0), P(b[0] + o[0], b[1] + o[1], z0), P(b[0] + o[0], b[1] + o[1], zf + h), P(b[0], b[1], zf + h)], shade(col.base, side === 'L' ? -0.02 : -0.12));
@@ -14321,8 +14316,10 @@
         if (fF === col.floor || fF.startsWith('#')) for (const t of [0.25, 0.5, 0.75]) items.push({ key: d * 10 + 1.1, line: [P(u, v + t, zf), P(u + 1, v + t, zf)], stroke: shade(col.floor, -0.12), dim });
         // Tranches du socle, devant : jusqu'au sol dehors (l'étage n'en a pas là où le rez-de-chaussée le touche).
         const other = fi === 1 ? (a, b) => hasF(0, a, b) : () => false;
-        if (!has(u + 1, v) && !other(u + 1, v)) add(d, 2, [P(u + 1, v, zf), P(u + 1, v + 1, zf), P(u + 1, v + 1, zb), P(u + 1, v, zb)], shade(col.base, -0.12));
-        if (!has(u, v + 1) && !other(u, v + 1)) add(d, 2, [P(u, v + 1, zf), P(u + 1, v + 1, zf), P(u + 1, v + 1, zb), P(u, v + 1, zb)], col.base);
+        // Au bout d'un mur, la tranche du socle s'élargit de l'épaisseur du mur : le mur est posé pile sur le bord.
+        const wR = hs.R !== undefined && hs.R > 0 ? T : 0, wL = hs.L !== undefined && hs.L > 0 ? T : 0;
+        if (!has(u + 1, v) && !other(u + 1, v)) add(d, 2, [P(u + 1, v - wR, zf), P(u + 1, v + 1, zf), P(u + 1, v + 1, zb), P(u + 1, v - wR, zb)], shade(col.base, -0.12));
+        if (!has(u, v + 1) && !other(u, v + 1)) add(d, 2, [P(u - wL, v + 1, zf), P(u + 1, v + 1, zf), P(u + 1, v + 1, zb), P(u - wL, v + 1, zb)], col.base);
       }
       const box = (u0, v0, u1, v1, za, zz, c, depth) => {
         add(depth, 3, [P(u1, v0, za), P(u1, v1, za), P(u1, v1, zz), P(u1, v0, zz)], shade(c, -0.18));
