@@ -848,9 +848,14 @@ def place_svg(C):
         return (f'<g class="place-plaque"><rect x="{cx - w/2}" y="{y}" width="{w}" height="34" rx="4" fill="#A86E44" {T}/>'
                 f'<rect x="{cx - w/2 + 3}" y="{y + 3}" width="{w - 6}" height="28" rx="2" fill="none" stroke="#F4D58A" stroke-width=".8" opacity=".6"/>'
                 f'<text x="{cx}" y="{y + 15}" text-anchor="middle">{nom}</text><text class="sous" x="{cx}" y="{y + 27}" text-anchor="middle">{sous}</text></g>')
-    def stand(cle, nom, sous, transfo, pcx, py):
+    def stand(cle, nom, sous, transfo, pcx, py, enseigne=None):
+        # enseigne : transformation qui pose la plaque à plat sur la devanture (même angle que la cabane)
+        if enseigne:
+            p = f'<g transform="{enseigne}">{plaque(100, 146, nom, sous, 124)}</g>'
+        else:
+            p = plaque(pcx, py, nom, sous)
         return (f'<a class="place-stand" href="#vue-{cle}" data-ouvrir="vue-{cle}" role="button" aria-label="Entrer : {nom}, {sous}">'
-                f'<g transform="{transfo}">{dedans(cle)}</g>{plaque(pcx, py, nom, sous)}</a>')
+                f'<g transform="{transfo}">{dedans(cle)}</g>{p}</a>')
     lampions = ''.join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="#FFD76A" stroke="#1B0F14" stroke-width="1"/>'
                        for x, y in ((150, 258), (170, 268), (128, 252), (240, 258), (220, 268), (262, 252)))
     DECO = deco_place()
@@ -873,8 +878,8 @@ def place_svg(C):
   {paves}
   <ellipse cx="195" cy="415" rx="230" ry="160" fill="url(#pl-lueur)" clip-path="url(#pl-rond)"/>
   {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 150) scale(.8)', 195, 266)}
-  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 172) matrix(.78 -.17 0 1 0 0) scale(.84)', 66, 334)}
-  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 172) matrix(-.78 -.17 0 1 0 0) scale(.84)', 324, 334)}
+  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 172) matrix(.78 -.17 0 1 0 0) scale(.84)', 0, 0, 'translate(-2 172) matrix(.78 -.17 0 1 0 0) scale(.84)')}
+  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 172) matrix(-.78 -.17 0 1 0 0) scale(.84)', 0, 0, 'translate(260.96 143.44) matrix(.6552 .1428 0 .84 0 0)')}
   {DECO[0]}
   <g class="puits" aria-hidden="true" transform="translate(195 445) scale(.88) translate(-195 -505)">{puits_svg()}</g>
   {DECO[1]}
