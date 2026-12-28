@@ -731,7 +731,7 @@ def place_svg(C):
              f'<ellipse cx="{cx}" cy="{cy}" rx="{RX}" ry="{RY}" fill="none" stroke="#3A2620" stroke-width="12"/>'
              f'<ellipse cx="{cx}" cy="{cy}" rx="{RX}" ry="{RY}" fill="none" stroke="#9A867C" stroke-width="8"/>'
              f'<ellipse cx="{cx}" cy="{cy - 2}" rx="{RX}" ry="{RY}" fill="none" stroke="#C8B8AE" stroke-width="2" opacity=".6"/>')
-    def plaque(cx, y, nom, sous, w=128):
+    def plaque(cx, y, nom, sous, w=116):
         return (f'<g class="place-plaque"><rect x="{cx - w/2}" y="{y}" width="{w}" height="34" rx="4" fill="#A86E44" {T}/>'
                 f'<rect x="{cx - w/2 + 3}" y="{y + 3}" width="{w - 6}" height="28" rx="2" fill="none" stroke="#F4D58A" stroke-width=".8" opacity=".6"/>'
                 f'<text x="{cx}" y="{y + 15}" text-anchor="middle">{nom}</text><text class="sous" x="{cx}" y="{y + 27}" text-anchor="middle">{sous}</text></g>')
@@ -740,7 +740,7 @@ def place_svg(C):
                 f'<g transform="{transfo}">{dedans(cle)}</g>{plaque(pcx, py, nom, sous)}</a>')
     lampions = ''.join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="#FFD76A" stroke="#1B0F14" stroke-width="1"/>'
                        for x, y in ((150, 258), (170, 268), (128, 252), (240, 258), (220, 268), (262, 252)))
-    return f"""<svg class="place" viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice" aria-labelledby="v-t">
+    return f"""<svg class="place" viewBox="0 0 390 660" preserveAspectRatio="xMidYMax meet" aria-labelledby="v-t">
   <defs>
     <linearGradient id="pl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A26"/><stop offset="1" stop-color="#3A2650"/></linearGradient>
     <clipPath id="pl-rond"><ellipse cx="195" cy="450" rx="250" ry="170"/></clipPath>
@@ -748,21 +748,18 @@ def place_svg(C):
     <radialGradient id="pl-lueur" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#F4D58A" stop-opacity=".28"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
   </defs>
   <rect x="-200" y="-400" width="790" height="1200" fill="url(#pl-ciel)"/>
-  <g transform="translate(0 100)">
+  <g transform="translate(0 50)">
   <g fill="#F7E9C4">{''.join(f'<circle cx="{(i*73) % 390}" cy="{20 + (i*37) % 150}" r="{1 + i % 2 * .6}"/>' for i in range(22))}</g>
   <circle cx="350" cy="86" r="16" fill="#F7E9C4"/><circle cx="357" cy="80" r="14" fill="#1E1236"/>
   {foret}
-  {village}
   <path d="M-200 262 Q195 246 590 262 V700 H-200Z" fill="#2E4A36"/>
   <ellipse cx="195" cy="450" rx="250" ry="170" fill="url(#pl-pierre)"/>
   {paves}
   <ellipse cx="195" cy="440" rx="230" ry="160" fill="url(#pl-lueur)" clip-path="url(#pl-rond)"/>
-  <path d="M100 236 Q150 276 195 262 Q240 276 290 236" fill="none" stroke="#1B0F14" stroke-width="1.2"/>
-  {lampions}
   {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 140) scale(.8)', 195, 296)}
-  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-4 302) matrix(.78 -.17 0 1 0 0) scale(.95)', 72, 468)}
-  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(394 302) matrix(-.78 -.17 0 1 0 0) scale(.95)', 318, 468)}
-  <g class="puits" aria-hidden="true">
+  {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 160) matrix(.78 -.17 0 1 0 0) scale(.84)', 66, 330)}
+  {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 160) matrix(-.78 -.17 0 1 0 0) scale(.84)', 324, 330)}
+  <g class="puits" aria-hidden="true" transform="translate(0 -44)">
     <ellipse cx="195" cy="508" rx="50" ry="12" fill="#000" opacity=".3"/>
     <path d="M155 452 V498 Q195 512 235 498 V452Z" fill="#9A8A8A" {T}/>
     <path d="M155 466 Q195 478 235 466 M155 482 Q195 494 235 482 M175 456 v14 M205 458 v14 M190 472 v14 M220 470 v14 M165 486 v12 M200 488 v12" stroke="#6E5E5E" stroke-width="1.6" fill="none"/>

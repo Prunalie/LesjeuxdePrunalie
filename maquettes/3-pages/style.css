@@ -760,3 +760,4 @@ a { text-decoration: none; }
 .place-stand:hover > g, .place-stand:active > g { filter: brightness(1.12); }
 .place-plaque text { font: 700 13px Cinzel, serif; fill: #FBEFD2; }
 .place-plaque text.sous { font: 700 9.5px var(--chiffres); fill: #F4D58A; }
+.village .place { overflow: visible; }
