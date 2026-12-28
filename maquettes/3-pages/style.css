@@ -668,3 +668,9 @@ a { text-decoration: none; }
 .gm-btn .gm-avenir { top: -8px; font-size: 9px; line-height: 14px; padding: 0 5px; }
 .gm-btn:nth-child(3) .gm-btn-rond img { filter: saturate(.7); }
 @media (max-height: 760px) { .gm-btn-rond { width: 40px; height: 40px; } .gm-btn-rond img { width: 26px; height: 26px; } .gm-menu { padding-top: 8px; } }
+/* Mon manoir : les boutons en colonne, alignés à gauche */
+.gm-menu { position: absolute; left: 6px; top: 12px; display: flex; flex-direction: column; gap: 12px; padding: 0; width: 68px; }
+.gm-btn { width: 68px; }
+@media (max-height: 760px) { .gm-menu { gap: 8px; top: 8px; } }
+.gm-btn .gm-avenir { top: 2px; left: 34px; transform: none; }
+@media (max-height: 760px) { .gm-btn .gm-avenir { left: 28px; } }
