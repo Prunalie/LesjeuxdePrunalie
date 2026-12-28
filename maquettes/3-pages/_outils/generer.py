@@ -428,10 +428,9 @@ def manoir_maison():
     {bouton(img(S + 'cadre-piece.svg'), 'Pièces', 'Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image.')}
     {bouton(img(S + 'grimoire-objets.svg'), 'Grimoire', 'Ouvre le grimoire des objets : collection, récompenses et doublons.')}
     {bouton(img(S + 'grimoire-sortileges.svg'), 'Sortilèges', 'Le grimoire des sortilèges arrive bientôt.', True)}
-    {bouton('<span class="gm-amen-ico">' + ICO['sur-mesure'] + '</span>', 'Agrandir', 'Aménagement en étoiles : Étages, Jardin, Taille sur mesure, Décor libre.')}
   </nav>
   <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une.">{maison_svg()}</a>
-  <a class="btn-or gm-amenager" href="#" data-demo="Ouvre ta maison en grand pour placer tes pièces dans les alcôves.">Aménager ma maison</a>
+  <a class="btn-or gm-amenager" href="#" data-demo="Ouvre la personnalisation de ta maison : placer tes pièces, ajouter des étages, le jardin, la taille, le décor (en étoiles).">Aménager ma maison</a>
 </section>"""
     page('manoir-maison.html', 'Mon manoir · la grande maison', 'manoir', c)
     h = (ICI / 'manoir-maison.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique page-maison">')
