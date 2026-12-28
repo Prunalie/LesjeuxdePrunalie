@@ -734,6 +734,76 @@ def deco_place():
               + pot(62, 560, 1.3, ('#B58AD6', '#FFFFFF', '#E58CA0')) + pot(328, 560, 1.3, ('#E58CA0', '#F4D58A', '#7FB0E0')))
     return g, devant
 
+def puits_svg():
+    """Un petit puits en pierre : margelle épaisse, pierres en assises décalées, eau qui brille,
+    treuil avec corde enroulée et manivelle, seau cerclé, toit de bardeaux, un peu de lierre."""
+    import math
+    T = 'stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"'
+    cx, haut, bas, R, r = 195, 448, 500, 45, 12
+    # assises de pierres
+    pierres = ''
+    rangs = [452, 464, 476, 488, 500]
+    for i in range(len(rangs) - 1):
+        y0, y1 = rangs[i], rangs[i + 1]
+        pierres += f'<path d="M{cx-R} {y1} A{R} {r} 0 0 0 {cx+R} {y1}" fill="none" stroke="#5E504C" stroke-width="1.6"/>'
+        dec = .5 if i % 2 else 0
+        for k in range(6):
+            t = math.pi * (k + dec + .5) / 6
+            x = cx + R * math.cos(t)
+            ya = y0 + r * math.sin(t); yb = y1 + r * math.sin(t)
+            pierres += f'<path d="M{x:.1f} {ya:.1f} V{yb:.1f}" stroke="#5E504C" stroke-width="1.6"/>'
+    joints_margelle = ''
+    for k in range(10):
+        t = 2 * math.pi * k / 10 + .2
+        joints_margelle += (f'<path d="M{cx + 38*math.cos(t):.1f} {446 + 9*math.sin(t):.1f} L{cx + 51*math.cos(t):.1f} {446 + 14*math.sin(t):.1f}" '
+                            f'stroke="#7E706C" stroke-width="1.3"/>')
+    bardeaux = ''.join(f'<path d="M{148 + i*4.6:.1f} {394 - i*3.4:.1f} L{242 - i*4.6:.1f} {394 - i*3.4:.1f}" stroke="#6A2436" stroke-width="1" opacity="0"/>' for i in range(0))
+    rangs_toit = ''.join(f'<path d="M{195 - (40 - j*9)} {392 - j*7.5} ' + ' '.join(f'Q{195 - (40 - j*9) + (q+.5)*w:.1f} {392 - j*7.5 + 3} {195 - (40 - j*9) + (q+1)*w:.1f} {392 - j*7.5}' for q in range(n) for w in [2*(40 - j*9)/n]) + '" fill="none" stroke="#6A2436" stroke-width="1.3"/>'
+                         for j, n in ((0, 8), (1, 6), (2, 5), (3, 3)))
+    return f"""
+    <defs>
+      <linearGradient id="pu-mur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D2C6C0"/><stop offset=".45" stop-color="#B4A6A0"/><stop offset="1" stop-color="#7E706C"/></linearGradient>
+      <linearGradient id="pu-bois" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A8794C"/><stop offset=".5" stop-color="#8A5A3A"/><stop offset="1" stop-color="#5A3520"/></linearGradient>
+      <radialGradient id="pu-eau" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#3E6A9A"/><stop offset="1" stop-color="#0E1A30"/></radialGradient>
+      <linearGradient id="pu-toit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C0475B"/><stop offset=".55" stop-color="#9E3346"/><stop offset="1" stop-color="#6A2436"/></linearGradient>
+    </defs>
+    <ellipse cx="{cx+6}" cy="508" rx="66" ry="15" fill="#000" opacity=".38"/>
+    <ellipse cx="{cx-40}" cy="506" rx="6" ry="3.5" fill="#9A8A84" {T}/><ellipse cx="{cx+48}" cy="507" rx="5" ry="3" fill="#8E807C" {T}/>
+    <path d="M{cx-R} {haut} V{bas} A{R} {r} 0 0 0 {cx+R} {bas} V{haut}Z" fill="url(#pu-mur)" {T}/>
+    {pierres}
+    <path d="M{cx-R+3} {bas-2} A{R} {r} 0 0 0 {cx+R-3} {bas-2}" fill="none" stroke="#000" stroke-width="5" opacity=".18"/>
+    <path d="M{cx-51} 446 V452 A51 14 0 0 0 {cx+51} 452 V446" fill="#A89A94" {T}/>
+    <ellipse cx="{cx}" cy="446" rx="51" ry="14" fill="#DCD0CA" {T}/>
+    {joints_margelle}
+    <ellipse cx="{cx}" cy="446" rx="38" ry="9" fill="#2A2224" stroke="#1B0F14" stroke-width="1.6"/>
+    <ellipse cx="{cx}" cy="448" rx="35" ry="7" fill="url(#pu-eau)"/>
+    <path d="M{cx-22} 446 Q{cx-10} 443 {cx+4} 445" stroke="#BFE3F5" stroke-width="1.6" fill="none" opacity=".7"/>
+    <circle cx="{cx+14}" cy="449" r="1.6" fill="#F7E9C4"/>
+    <path d="M{cx-44} 470 q-6 6 -2 14 q-6 4 -2 12" stroke="#3E7C59" stroke-width="2" fill="none"/>
+    <g fill="#4E9A6C" stroke="#1B0F14" stroke-width="1"><ellipse cx="{cx-48}" cy="474" rx="4.5" ry="3" transform="rotate(-30 {cx-48} 474)"/><ellipse cx="{cx-46}" cy="486" rx="4.5" ry="3" transform="rotate(20 {cx-46} 486)"/><ellipse cx="{cx-47}" cy="497" rx="4.5" ry="3" transform="rotate(-20 {cx-47} 497)"/><ellipse cx="{cx-40}" cy="462" rx="4" ry="2.6" transform="rotate(10 {cx-40} 462)"/></g>
+    <g stroke="#1B0F14" stroke-width=".8"><ellipse cx="{cx+38}" cy="504" rx="7" ry="4" fill="#3E7C59"/><circle cx="{cx+34}" cy="500" r="2.6" fill="#F4D58A"/><circle cx="{cx+40}" cy="498" r="2.6" fill="#E58CA0"/><circle cx="{cx+44}" cy="502" r="2.2" fill="#FFFFFF"/></g>
+    <rect x="{cx-47}" y="384" width="9" height="66" rx="2" fill="url(#pu-bois)" {T}/>
+    <rect x="{cx+38}" y="384" width="9" height="66" rx="2" fill="url(#pu-bois)" {T}/>
+    <path d="M{cx-44} 392 V444 M{cx+41} 392 V444" stroke="#C99A64" stroke-width="1" opacity=".6"/>
+    <rect x="{cx-40}" y="403" width="80" height="7" rx="3.5" fill="#6E4428" {T}/>
+    <rect x="{cx-11}" y="399" width="22" height="15" rx="4" fill="#D9C08E" {T}/>
+    <path d="M{cx-7} 399.5 V413.5 M{cx-2} 399.5 V413.5 M{cx+3} 399.5 V413.5 M{cx+8} 399.5 V413.5" stroke="#8A6E4A" stroke-width="1.2"/>
+    <path d="M{cx+47} 406 h8 v12 h7" fill="none" stroke="#1B0F14" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M{cx+47} 406 h8 v12 h7" fill="none" stroke="#7A6A6A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M{cx+2} 414 V428" stroke="#D9C08E" stroke-width="2"/><path d="M{cx+2} 414 V428" stroke="#1B0F14" stroke-width=".6" stroke-dasharray="2 2"/>
+    <path d="M{cx-7} 430 Q{cx+2} 422 {cx+11} 430" fill="none" stroke="#3A3A44" stroke-width="1.8"/>
+    <path d="M{cx-9} 430 H{cx+13} L{cx+10} 446 H{cx-6}Z" fill="url(#pu-bois)" {T}/>
+    <path d="M{cx-8.4} 434 H{cx+12.4} M{cx-7.2} 441 H{cx+11}" stroke="#4A4A56" stroke-width="2.2"/>
+    <polygon points="{cx-56},396 {cx},360 {cx+56},396 {cx+50},400 {cx},366 {cx-50},400" fill="#4A2A18" {T}/>
+    <polygon points="{cx-44},396 {cx},368 {cx+44},396" fill="#3A1E14" {T}/>
+    <path d="M{cx} 368 V396 M{cx-22} 382 V396 M{cx+22} 382 V396" stroke="#5A3520" stroke-width="1.4"/>
+    <polygon points="{cx-58},394 {cx},352 {cx+58},394 {cx+52},398 {cx},360 {cx-52},398" fill="url(#pu-toit)" {T}/>
+    <path d="M{cx-58} 394 L{cx} 352 L{cx+58} 394" fill="none" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M{cx-52} 390 L{cx-4} 356" stroke="#fff" stroke-width="2" opacity=".3" stroke-linecap="round"/>
+    <path d="M{cx-44} 388 L{cx} 357 L{cx+44} 388 M{cx-30} 378 L{cx} 357 L{cx+30} 378" fill="none" stroke="#6A2436" stroke-width="1.2" opacity=".7"/>
+    <circle cx="{cx}" cy="350" r="4" fill="#F4D58A" {T}/>
+    """
+
 def place_svg(C):
     """La place du marché vue de face : une cabane en face, une à gauche, une à droite,
     un petit puits au milieu, et derrière le village et la forêt."""
@@ -806,17 +876,7 @@ def place_svg(C):
   {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 172) matrix(.78 -.17 0 1 0 0) scale(.84)', 66, 334)}
   {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 172) matrix(-.78 -.17 0 1 0 0) scale(.84)', 324, 334)}
   {DECO[0]}
-  <g class="puits" aria-hidden="true" transform="translate(195 445) scale(.88) translate(-195 -505)">
-    <ellipse cx="195" cy="508" rx="50" ry="12" fill="#000" opacity=".3"/>
-    <path d="M155 452 V498 Q195 512 235 498 V452Z" fill="#9A8A8A" {T}/>
-    <path d="M155 466 Q195 478 235 466 M155 482 Q195 494 235 482 M175 456 v14 M205 458 v14 M190 472 v14 M220 470 v14 M165 486 v12 M200 488 v12" stroke="#6E5E5E" stroke-width="1.6" fill="none"/>
-    <ellipse cx="195" cy="452" rx="40" ry="11" fill="#B8A8A8" {T}/><ellipse cx="195" cy="453" rx="31" ry="7" fill="#1A2E4A"/>
-    <path d="M162 452 V398 M228 452 V398" stroke="#6E4428" stroke-width="6"/><path d="M162 452 V398 M228 452 V398" stroke="#1B0F14" stroke-width="1" opacity=".6"/>
-    <path d="M148 404 L195 374 L242 404Z" fill="#9E3346" {T}/><path d="M160 398 L195 378 L230 398" stroke="#6A2436" stroke-width="1.5" fill="none"/>
-    <path d="M162 412 H228" stroke="#8A5A3A" stroke-width="4"/><path d="M195 412 V432" stroke="#E9D3B0" stroke-width="1.6"/>
-    <path d="M187 432 H203 L201 446 H189Z" fill="#8A5A3A" {T}/>
-    <path d="M228 412 h10 v8" stroke="#1B0F14" stroke-width="2" fill="none"/>
-  </g>
+  <g class="puits" aria-hidden="true" transform="translate(195 445) scale(.88) translate(-195 -505)">{puits_svg()}</g>
   {DECO[1]}
   </g>
 </svg>"""
