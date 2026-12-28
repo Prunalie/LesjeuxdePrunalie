@@ -5673,9 +5673,9 @@
   let decoAsPlayer = asPlayer; // admin : ne voir que ses achats, comme un joueur
   // L'herbe du jardin est offerte à toutes : pas en vente, et toujours dans les sols de chacune.
   const isGrass = (d) => !!d && d.kind === 'floor' && normalizeText(d.name || '') === 'herbe';
-  // Essai admin : plus de « papiers peints » et de « sols » séparés, une seule catégorie Décor. Chaque motif se pose
+  // Plus de « papiers peints » et de « sols » séparés, une seule catégorie Motifs. Chaque motif se pose
   // partout (murs, sol, demi-murs, panneaux de la grande maison), et sa taille se règle sur chaque surface (zoom).
-  function decoUniOn() { return trialView(); }
+  function decoUniOn() { return true; } // ouvert à toutes le 28 décembre 2026
   const DECO_ZOOMS = [0.25, 0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4];
   const zoomStep = (z, dir) => {
     const i = DECO_ZOOMS.findIndex((x) => x >= (Number(z) || 1) - 0.001);
