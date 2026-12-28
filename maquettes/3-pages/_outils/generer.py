@@ -698,6 +698,42 @@ def cabanes(cote=False):
         'brocanteur': cabane('bro', '#4E68B0', '#26335E', bro_m, bro_et, cote),
     }
 
+def deco_place():
+    """Lampadaires, pots de fleurs et guirlande de lumières pour la place du marché."""
+    T = 'stroke="#1B0F14" stroke-width="1.8" stroke-linejoin="round"'
+    def lampadaire(x, y, h=118):
+        return (f'<ellipse cx="{x}" cy="{y}" rx="46" ry="14" fill="url(#pl-halo-sol)"/>'
+                f'<ellipse cx="{x}" cy="{y}" rx="12" ry="4" fill="#000" opacity=".35"/>'
+                f'<path d="M{x-7} {y} H{x+7} L{x+4} {y-10} H{x-4}Z" fill="#2A2A3A" {T}/>'
+                f'<rect x="{x-2.5}" y="{y-h}" width="5" height="{h-10}" fill="#2A2A3A" {T}/>'
+                f'<circle cx="{x}" cy="{y-h-10}" r="26" fill="url(#pl-halo)"/>'
+                f'<path d="M{x-10} {y-h} H{x+10} L{x+8} {y-h-18} H{x-8}Z" fill="#FFE3A3" {T}/>'
+                f'<path d="M{x} {y-h} V{y-h-18}" stroke="#1B0F14" stroke-width="1.2"/>'
+                f'<path d="M{x-12} {y-h-18} L{x} {y-h-27} L{x+12} {y-h-18}Z" fill="#2A2A3A" {T}/>'
+                f'<circle cx="{x}" cy="{y-h-29}" r="2.5" fill="#2A2A3A"/>')
+    def pot(x, y, k=1, fleurs=('#E58CA0', '#F4D58A', '#B58AD6')):
+        w, h = 16 * k, 14 * k
+        f = ''.join(f'<circle cx="{x + dx*k}" cy="{y - h - dy*k}" r="{3.2*k:.1f}" fill="{fleurs[i % len(fleurs)]}" stroke="#1B0F14" stroke-width=".8"/>'
+                    for i, (dx, dy) in enumerate(((-6, 9), (0, 14), (6, 9), (-3, 4), (4, 5))))
+        return (f'<ellipse cx="{x}" cy="{y+1}" rx="{w*.7}" ry="{3*k}" fill="#000" opacity=".3"/>'
+                f'<ellipse cx="{x-4*k}" cy="{y - h - 6*k}" rx="{7*k}" ry="{6*k}" fill="#3E7C59" {T}/>'
+                f'<ellipse cx="{x+5*k}" cy="{y - h - 7*k}" rx="{7*k}" ry="{6*k}" fill="#4E9A6C" {T}/>'
+                f'<ellipse cx="{x}" cy="{y - h - 10*k}" rx="{6*k}" ry="{6*k}" fill="#5AAE78" {T}/>{f}'
+                f'<path d="M{x-w/2} {y-h} H{x+w/2} L{x+w/2-3*k} {y} H{x-w/2+3*k}Z" fill="#C8693E" {T}/>'
+                f'<rect x="{x-w/2-1.5*k}" y="{y-h-3*k}" width="{w+3*k}" height="{4*k}" rx="1" fill="#D9804E" {T}/>')
+    def guirlande(p0, c, p1, n=9):
+        pts = [((1-t)**2*p0[0] + 2*(1-t)*t*c[0] + t*t*p1[0], (1-t)**2*p0[1] + 2*(1-t)*t*c[1] + t*t*p1[1]) for t in (i/(n+1) for i in range(1, n+1))]
+        cols = ('#FFD76A', '#FFB86A', '#FFE9A8')
+        b = ''.join(f'<circle cx="{x:.1f}" cy="{y+3:.1f}" r="7" fill="url(#pl-halo)"/>'
+                    f'<path d="M{x:.1f} {y:.1f} v2" stroke="#1B0F14" stroke-width="1.2"/><ellipse cx="{x:.1f}" cy="{y+5:.1f}" rx="2.6" ry="3.4" fill="{cols[i % 3]}" stroke="#1B0F14" stroke-width=".9"/>'
+                    for i, (x, y) in enumerate(pts))
+        return f'<path d="M{p0[0]} {p0[1]} Q{c[0]} {c[1]} {p1[0]} {p1[1]}" fill="none" stroke="#1B0F14" stroke-width="1.3"/>{b}'
+    g = guirlande((64, 160), (130, 184), (195, 150), 7) + guirlande((195, 150), (260, 184), (326, 160), 7)
+    devant = (lampadaire(30, 548) + lampadaire(360, 548)
+              + pot(146, 470, 1.1) + pot(244, 470, 1.1, ('#F4D58A', '#E58CA0', '#FFFFFF'))
+              + pot(62, 560, 1.3, ('#B58AD6', '#FFFFFF', '#E58CA0')) + pot(328, 560, 1.3, ('#E58CA0', '#F4D58A', '#7FB0E0')))
+    return g, devant
+
 def place_svg(C):
     """La place du marché vue de face : une cabane en face, une à gauche, une à droite,
     un petit puits au milieu, et derrière le village et la forêt."""
@@ -747,9 +783,12 @@ def place_svg(C):
                 f'<g transform="{transfo}">{dedans(cle)}</g>{plaque(pcx, py, nom, sous)}</a>')
     lampions = ''.join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="#FFD76A" stroke="#1B0F14" stroke-width="1"/>'
                        for x, y in ((150, 258), (170, 268), (128, 252), (240, 258), (220, 268), (262, 252)))
+    DECO = deco_place()
     return f"""<svg class="place" viewBox="0 0 390 660" preserveAspectRatio="xMidYMax meet" aria-labelledby="v-t">
   <defs>
     <linearGradient id="pl-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140A26"/><stop offset="1" stop-color="#3A2650"/></linearGradient>
+    <radialGradient id="pl-halo"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".55"/><stop offset="1" stop-color="#FFE3A3" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pl-halo-sol"><stop offset="0" stop-color="#FFD76A" stop-opacity=".35"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>
     <clipPath id="pl-rond"><ellipse cx="195" cy="425" rx="250" ry="170"/></clipPath>
     <radialGradient id="pl-pierre" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#8E7068"/><stop offset="1" stop-color="#6B4F4A"/></radialGradient>
     <radialGradient id="pl-lueur" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#F4D58A" stop-opacity=".28"/><stop offset="1" stop-color="#F4D58A" stop-opacity="0"/></radialGradient>
@@ -766,6 +805,7 @@ def place_svg(C):
   {stand('papeterie', 'La papeterie', 'enveloppes du jour', 'translate(115 150) scale(.8)', 195, 266)}
   {stand('tapissier', 'Le tapissier', 'murs et sols', 'translate(-2 172) matrix(.78 -.17 0 1 0 0) scale(.84)', 66, 334)}
   {stand('brocanteur', 'Le brocanteur', 'chercher un objet', 'translate(392 172) matrix(-.78 -.17 0 1 0 0) scale(.84)', 324, 334)}
+  {DECO[0]}
   <g class="puits" aria-hidden="true" transform="translate(195 445) scale(.88) translate(-195 -505)">
     <ellipse cx="195" cy="508" rx="50" ry="12" fill="#000" opacity=".3"/>
     <path d="M155 452 V498 Q195 512 235 498 V452Z" fill="#9A8A8A" {T}/>
@@ -777,6 +817,7 @@ def place_svg(C):
     <path d="M187 432 H203 L201 446 H189Z" fill="#8A5A3A" {T}/>
     <path d="M228 412 h10 v8" stroke="#1B0F14" stroke-width="2" fill="none"/>
   </g>
+  {DECO[1]}
   </g>
 </svg>"""
 
