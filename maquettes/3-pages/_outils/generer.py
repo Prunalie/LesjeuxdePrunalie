@@ -65,8 +65,11 @@ PARAMETRES = '''<div class="feuille-voile" id="parametres" hidden>
 </div>'''
 
 PROPOSITION_2 = False   # True : onglets « Mon atelier · Mon manoir · Mon village »
+PROPOSITION_3 = False   # idem, pages de la proposition 3 (la ruelle)
 
 def onglets(actif):
+    if PROPOSITION_3:
+        return onglets_2(actif, 'p3-')
     if PROPOSITION_2:
         return onglets_2(actif)
     def o(cle, href, nom, pastille=''):
@@ -79,14 +82,14 @@ def onglets(actif):
   {o('boutique', 'boutique.html', 'Boutique')}
 </div></nav>'''
 
-def onglets_2(actif):
+def onglets_2(actif, pfx='p2-'):
     def o(cle, ico, href, nom):
         cur = ' aria-current="page"' if cle == actif else ''
         return f'<a class="onglet" href="{href}"{cur}><span class="onglet-ico">{ICO[ico]}</span>{nom}</a>'
     return f'''<nav class="onglets" aria-label="Pages du jeu"><div class="onglets-rang">
-  {o('aujourdhui', 'atelier', 'p2-atelier.html', 'Mon atelier')}
-  {o('manoir', 'manoir', 'p2-manoir.html', 'Mon manoir')}
-  {o('boutique', 'village', 'p2-village.html', 'Mon village')}
+  {o('aujourdhui', 'atelier', pfx + 'atelier.html', 'Mon atelier')}
+  {o('manoir', 'manoir', pfx + 'manoir.html', 'Mon manoir')}
+  {o('boutique', 'village', pfx + 'village.html', 'Mon village')}
 </div></nav>'''
 
 def page(fichier, titre, onglet, corps, apres=''):
@@ -975,6 +978,22 @@ def proposition_2():
     v.write_text(v.read_text(encoding='utf-8').replace('href="boutique.html"', 'href="p2-village.html"'), encoding='utf-8')
     PROPOSITION_2 = False
 
+def proposition_3():
+    """Comme la proposition 2, mais Mon village est une ruelle de boutiques (voir ruelle.py)."""
+    global PROPOSITION_3
+    PROPOSITION_3 = True
+    for src, dest, actif in (('p2-atelier.html', 'p3-atelier.html', 'aujourdhui'), ('p2-manoir.html', 'p3-manoir.html', 'manoir')):
+        h = (ICI / src).read_text(encoding='utf-8')
+        i = h.index('<nav class="onglets"'); j = h.index('</nav>', i) + len('</nav>')
+        h = h[:i] + onglets_2(actif, 'p3-') + h[j:]
+        h = h.replace('href="p2-village.html"', 'href="p3-village.html"').replace('(Mon village · le brocanteur)', '(Mon village · le Brocanteur)')
+        (ICI / dest).write_text(h, encoding='utf-8')
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import ruelle
+    ruelle.construire(globals())
+    PROPOSITION_3 = False
+
 # ---------------------------------------------------------------- Palmarès
 def palmares():
     hist = [('piece-chateau-1.svg', 'Château', 'jeu. 17 déc. · gagné par Rose', '7e / 31'),
@@ -1021,6 +1040,7 @@ ECRANS = [
     ('boutique.html', '7 · Boutique', 'Tampons, recherche, enveloppes, Décor, aménagement, Créer pour le jeu.'),
     ('p2-atelier.html', 'Proposition 2 · Mon atelier', 'Les mêmes pages, avec les onglets Mon atelier · Mon manoir · Mon village.'),
     ('p2-village.html', 'Proposition 2 · Mon village', 'La place du marché : 3 cabanes, on entre dans chacune.'),
+    ('p3-village.html', 'Proposition 3 · La ruelle des boutiques', 'Célestine et ses livres, le Tapissier, le Brocanteur.'),
     ('palmares.html', '8 · Palmarès', 'Podium d’hier, tes chiffres, historique.'),
 ]
 
@@ -1058,4 +1078,5 @@ if __name__ == '__main__':
     manoir_cases(); manoir_etageres(); manoir_scene()
     boutique(); palmares(); index()
     proposition_2()
+    proposition_3()
     print('pages générées dans', ICI)

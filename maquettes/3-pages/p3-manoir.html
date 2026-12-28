@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon manoir · la grande maison · Mon manoir enchanté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ecran-unique page-maison">
+<div class="appli">
+<header class="haut">
+  <a class="haut-solde" href="p3-village.html" aria-label="9 650 pièces et 9 étoiles">9 650 <span class="piece" aria-hidden="true"></span><span class="sep" aria-hidden="true">|</span>9 <span class="etoile" aria-hidden="true">★</span></a>
+  <div class="haut-boutons">
+    <button class="haut-btn" type="button" aria-label="Boîte aux lettres, 2 nouveaux messages" data-demo="Ouvre la boîte aux lettres (messages et pièces offertes)."><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="18" rx="2.5" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 9.5 L16 18.5 L28 9.5" fill="none" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18.5" r="3.6" fill="#9E3346"/></svg><span class="pastille">2</span></button>
+    <button class="haut-btn" type="button" aria-label="Nouveautés" data-demo="Ouvre la page des nouveautés du jeu."><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 3 Q15 12 26 14 Q15 16 14 25 Q13 16 2 14 Q13 12 14 3Z" fill="#FFE08A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round"/><path d="M25 20 Q25.6 24 29 24.5 Q25.6 25 25 29 Q24.4 25 21 24.5 Q24.4 24 25 20Z" fill="#FFE08A"/></svg></button>
+    <button class="haut-btn" type="button" id="btnParametres" aria-label="Paramètres" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L19 6 L23 5 L24 9 L28 11 L26 15 L28 19 L24 21 L23 25 L19 24 L16 28 L13 24 L9 25 L8 21 L4 19 L6 15 L4 11 L8 9 L9 5 L13 6Z" fill="#9C84D6" stroke="#1B0F14" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="4.5" fill="#2A1840" stroke="#1B0F14" stroke-width="1.6"/></svg></button>
+    <a class="haut-btn fee-btn" href="aujourdhui-nouvelle-joueuse.html" aria-label="Visite guidée avec la fée"><img src="svg/fee.svg" alt="" loading="lazy"><span class="q" aria-hidden="true">?</span></a>
+  </div>
+</header>
+<main class="contenu">
+<h1 class="sr">Mon manoir</h1>
+<section class="gm-maison" aria-labelledby="gm-t">
+  <h2 class="sr" id="gm-t">Ma grande maison</h2>
+  <nav class="gm-menu" aria-label="Menus de la maison">
+    <a class="gm-btn" href="#" data-demo="Ouvre « Mes pièces » : toutes tes pièces, en créer une, exporter une image."><span class="gm-btn-rond"><img src="svg/cadre-piece.svg" alt="" loading="lazy"></span><span class="gm-btn-nom">Pièces</span></a>
+    <a class="gm-btn" href="#" data-demo="Ouvre le grimoire des objets : collection, récompenses et doublons."><span class="gm-btn-rond"><img src="svg/grimoire-objets.svg" alt="" loading="lazy"></span><span class="gm-btn-nom">Grimoire</span></a>
+    <a class="gm-btn" href="#" data-demo="Le grimoire des sortilèges arrive bientôt."><span class="gm-btn-rond"><img src="svg/grimoire-sortileges.svg" alt="" loading="lazy"><span class="b-tag gm-avenir">Bientôt</span></span><span class="gm-btn-nom">Sortilèges</span></a>
+  </nav>
+  <a class="gm-scene" href="#" data-demo="Entre dans ta maison : touche une alcôve pour y placer une de tes pièces, ou le « + » pour en ajouter une."><svg class="gm-dessin" viewBox="96 170 580 450" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ta grande maison : un grand espace à aménager">
+  <rect x="-3000" y="-3000" width="7000" height="3283" fill="#CFE6EE"/>
+  <rect x="-3000" y="283" width="7000" height="4000" fill="#A8CE8A"/>
+  <ellipse cx="415" cy="470" rx="250" ry="130" fill="#8FBF72" opacity=".35"/>
+  <polygon points="186.0,333.0 415.0,218.0 415.0,352.0 186.0,467.0" fill="#C27B7C" stroke="#5A3A3A" stroke-width="1.6" stroke-linejoin="round"/>
+  <polygon points="415.0,218.0 644.0,333.0 644.0,467.0 415.0,352.0" fill="#E8A8A0" stroke="#5A3A3A" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M231.8 310.0 L231.8 444.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M460.8 241.0 L460.8 375.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M277.6 287.0 L277.6 421.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M506.6 264.0 L506.6 398.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M323.4 264.0 L323.4 398.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M552.4 287.0 L552.4 421.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M369.2 241.0 L369.2 375.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/><path d="M598.2 310.0 L598.2 444.0" stroke="#5A3A3A" stroke-width="1.3" opacity="1"/>
+  <path d="M186 333 L415 218 L644 333" fill="none" stroke="#B07860" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M186 333 L415 218 L644 333" fill="none" stroke="#5A3A3A" stroke-width="1.2" transform="translate(0 -2.5)"/>
+  <polygon points="186.0,467.0 415.0,583.0 415.0,591.0 186.0,475.0" fill="#A0705A" stroke="#5A3A3A" stroke-width="1.4"/>
+  <polygon points="415.0,583.0 644.0,467.0 644.0,475.0 415.0,591.0" fill="#8A5A44" stroke="#5A3A3A" stroke-width="1.4"/>
+  <polygon points="415.0,352.0 644.0,467.0 415.0,583.0 186.0,467.0" fill="#C4986A" stroke="#5A3A3A" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M369.2 375.0 L598.2 490.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M460.8 375.0 L231.8 490.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M323.4 398.0 L552.4 513.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M506.6 398.0 L277.6 513.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M277.6 421.0 L506.6 536.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M552.4 421.0 L323.4 536.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M231.8 444.0 L460.8 559.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M598.2 444.0 L369.2 559.0" stroke="#6E4428" stroke-width="1.4" opacity="1"/><path d="M399.9 359.6 L628.9 474.6" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M384.8 367.2 L613.8 482.2" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M354.1 382.6 L583.1 497.6" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M339.0 390.2 L568.0 505.2" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M308.3 405.6 L537.3 520.6" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M293.2 413.2 L522.2 528.2" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M262.5 428.6 L491.5 543.6" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M247.4 436.2 L476.4 551.2" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M216.7 451.6 L445.7 566.6" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/><path d="M201.6 459.2 L430.6 574.2" stroke="#A87A4E" stroke-width="0.8" opacity="0.7"/>
+  <rect x="182" y="333" width="4" height="142" fill="#A0705A" stroke="#5A3A3A" stroke-width="1"/>
+  <rect x="644" y="333" width="4" height="142" fill="#A0705A" stroke="#5A3A3A" stroke-width="1"/>
+</svg></a>
+  <a class="btn-or gm-amenager" href="#" data-demo="Ouvre la personnalisation de ta maison : placer tes pièces, ajouter des étages, le jardin, la taille, le décor (en étoiles).">Aménager ma maison</a>
+</section>
+</main>
+
+</div>
+<nav class="onglets" aria-label="Pages du jeu"><div class="onglets-rang">
+  <a class="onglet" href="p3-atelier.html"><span class="onglet-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 C30 5 36 11 36 18 C36 24 31 25 28 24 C25 23 23 25 24 28 C25 32 22 35 18 35 C10 35 4 28 4 20 C4 11 11 5 20 5Z" fill="#E9C48A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="17" r="3" fill="#9E3346"/><circle cx="18" cy="11" r="3" fill="#3B6FB5"/><circle cx="26" cy="12" r="3" fill="#3E7C59"/><circle cx="12" cy="26" r="3" fill="#F2B84B"/><path d="M30 34 L38 20" stroke="#8A5A3A" stroke-width="3.4" stroke-linecap="round"/><path d="M28.6 36.4 L30.4 33.2" stroke="#1B0F14" stroke-width="4" stroke-linecap="round"/></svg></span>Mon atelier</a>
+  <a class="onglet" href="p3-manoir.html" aria-current="page"><span class="onglet-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19 H33 V35 H7Z" fill="#FBEFD2" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 20 L20 6 L36 20Z" fill="#7A2F3F" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 12 V6 H32 V16" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 35 V27 Q17 23 20 23 Q23 23 23 27 V35Z" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="23" width="5" height="5" fill="#FFD76A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="25" y="23" width="5" height="5" fill="#FFD76A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20" cy="15" r="2.4" fill="#FFD76A" stroke="#1B0F14" stroke-width="1.5"/></svg></span>Mon manoir</a>
+  <a class="onglet" href="p3-village.html"><span class="onglet-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 18 V35 H32 V18" fill="#8A5A3A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 19 L20 6 L37 19Z" fill="#9E3346" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 19 Q9.5 23 13 19 Q16.5 23 20 19 Q23.5 23 27 19 Q30.5 23 34 19" fill="#F4D58A" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="24" width="18" height="5" fill="#C99A64" stroke="#1B0F14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="13" y="20.5" width="4" height="3.5" fill="#E06A7E"/><rect x="19" y="20.5" width="4" height="3.5" fill="#7FB0E0"/><rect x="25" y="21.5" width="3" height="2.5" fill="#7FD1A3"/></svg></span>Mon village</a>
+</div></nav>
+<div class="feuille-voile" id="parametres" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="param-titre">
+    <h2 id="param-titre">Paramètres</h2>
+    <ul>
+      <li><button type="button" data-demo="Change de pseudo.">👤 Mon pseudo · Lila</button></li>
+      <li><button type="button" data-demo="Choisis l'apparence du jeu.">🎨 Apparence</button></li>
+      <li><button type="button" data-demo="Relance la visite guidée de la fée.">✨ Revoir la visite guidée</button></li>
+      <li><button type="button" data-demo="Règle les animations.">🌙 Animations douces</button></li>
+    </ul>
+    <button type="button" class="btn-bord admin" style="width:100%" data-demo="Réservé à l'administratrice : ouvre le Menu admin (atelier, coffre, joueuses, concours…).">🔑 Menu admin</button>
+    <button type="button" class="btn-bord" style="width:100%;margin-top:10px" data-fermer>Fermer</button>
+  </div>
+</div>
+<p class="message" id="message" role="status" hidden></p>
+<script src="app.js"></script>
+</body>
+</html>

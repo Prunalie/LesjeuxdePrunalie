@@ -91,3 +91,27 @@
     if (e.key === 'Escape') document.querySelectorAll('.feuille-voile:not(#parametres)').forEach(function (v) { v.hidden = true; });
   });
 })();
+
+/* Chez Célestine : « Demander » lance l'animation (les pages défilent, ralentissent, un dessin sort du livre). */
+(function () {
+  var voile = document.getElementById('anim');
+  if (!voile) return;
+  var etape = voile.querySelector('.anim-etape');
+  var minuteurs = [];
+  function plus_tard(f, ms) { minuteurs.push(setTimeout(f, ms)); }
+  function lancer() {
+    minuteurs.forEach(clearTimeout); minuteurs = [];
+    voile.className = 'anim-voile'; voile.hidden = false;
+    var doux = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (doux) { voile.classList.add('sort', 'fini'); return; }
+    etape.textContent = 'Célestine feuillette le livre à toute vitesse…';
+    voile.classList.add('defile');
+    plus_tard(function () { voile.classList.remove('defile'); voile.classList.add('ralentit'); etape.textContent = 'Les pages ralentissent…'; }, 1500);
+    plus_tard(function () { voile.classList.add('sort'); etape.textContent = 'Un dessin s’illumine et sort de la page !'; }, 2700);
+    plus_tard(function () { voile.classList.add('fini'); var b = voile.querySelector('[data-fin-animation]'); if (b) b.focus(); }, 3900);
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-animation]')) { lancer(); return; }
+    if (e.target.closest('[data-fin-animation]')) { voile.hidden = true; voile.className = 'anim-voile'; }
+  });
+})();
