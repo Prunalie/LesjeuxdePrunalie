@@ -902,3 +902,5 @@ a { text-decoration: none; }
 
 .anim-lueur { z-index: 4; } .anim-objet { z-index: 5; } .anim-etincelle { z-index: 6; }
 .bulle { z-index: 2; }
+
+.ruelle-dessin .ens-vitre { font-family: var(--corps, 'Cormorant Garamond'), serif; font-style: italic; font-weight: 700; fill: #8A5A1A; }
