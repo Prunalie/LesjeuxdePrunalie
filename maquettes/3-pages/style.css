@@ -777,10 +777,6 @@ a { text-decoration: none; }
    Proposition 3 · La ruelle des boutiques (p3-village.html)
    ================================================================ */
 .ruelle { background: #2A1B3D; }
-.ruelle-titre { left: 112px; right: 8px; }
-.ruelle-dessin .ens-nom { font: 700 12.5px Cinzel, serif; fill: #FFD76A; }
-.ruelle-dessin .ens-sous { font: 700 10px var(--corps, 'Cormorant Garamond'), serif; fill: #FFF8EF; font-style: italic; }
-.ruelle-dessin .ens-pastille { font: 800 9.5px var(--chiffres); fill: #FFF8EF; }
 
 /* Célestine : la boutique */
 .vue-celestine, .vue-brocanteur, .vue-tapissier, .vue-livre { padding-bottom: 20px; }
@@ -903,7 +899,6 @@ a { text-decoration: none; }
 .anim-lueur { z-index: 4; } .anim-objet { z-index: 5; } .anim-etincelle { z-index: 6; }
 .bulle { z-index: 2; }
 
-.ruelle-dessin .ens-vitre { font-family: var(--corps, 'Cormorant Garamond'), serif; font-style: italic; font-weight: 700; fill: #8A5A1A; }
 
 /* ================================================================
    Proposition 3 · 4 onglets, Concours et Salle des potions
@@ -1005,3 +1000,22 @@ a { text-decoration: none; }
 @keyframes pm-brille { 50% { box-shadow: 0 0 0 3px var(--or-clair), 0 0 24px rgba(244,213,138,.8); } }
 @media (prefers-reduced-motion: reduce) { .pm-feuille, .salle.montre .chouette-oiseau, .e-demi:has(:target), .e-raccourci:target { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .e-demi:has(:target), .e-raccourci:target { box-shadow: 0 0 0 3px var(--or-clair); } }
+
+/* La ruelle des boutiques : le décor est une image, le titre dans son cadre doré, les trois boutiques se touchent */
+.ruelle { background: #1E1A3A; }
+.ruelle .ruelle-dessin { overflow: hidden; }
+.ru-titre { position: absolute; z-index: 2; top: 8px; left: 50%; transform: translateX(-50%); width: min(94%, 440px); height: auto; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(10,6,24,.55)); }
+.ru-titre text { font: 700 40px Cinzel, serif; fill: url(#ru-or); }
+.ruelle .village-tampons { top: auto; bottom: 12px; left: 12px; }
+.ru-zone { cursor: pointer; }
+.ru-zone polygon { fill: #FFE6A0; fill-opacity: 0; stroke: #FFE6A0; stroke-opacity: 0; stroke-width: 4; stroke-linejoin: round; transition: fill-opacity .2s, stroke-opacity .2s; }
+.ru-zone:hover polygon { fill-opacity: .1; }
+.ru-zone:active polygon, .ru-zone:focus-visible polygon { fill-opacity: .16; stroke-opacity: .9; }
+.ru-zone:focus { outline: none; }
+.ru-pastille { font: 800 18px var(--chiffres); fill: #FFF8EF; }
+.ru-lueur { pointer-events: none; animation: braises 3.4s ease-in-out infinite; }
+.ru-zz text { font: 800 15px var(--chiffres); fill: #FFF3C8; animation: ru-dodo 3s ease-in-out infinite; }
+.ru-zz text:nth-child(2) { font-size: 12px; animation-delay: .4s; }
+.ru-zz text:nth-child(3) { font-size: 10px; animation-delay: .8s; }
+@keyframes ru-dodo { 0%, 100% { opacity: .25; transform: translateY(3px); } 50% { opacity: 1; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .ru-lueur, .ru-zz text { animation: none; } }

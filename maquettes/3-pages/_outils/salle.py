@@ -1076,25 +1076,33 @@ def lueurs():
             '<ellipse cx="641" cy="884" rx="92" ry="58" fill="url(#g-vert)" opacity=".5"/></g>')
 
 
+def flou(n, d):
+    return f'<filter id="{n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{d}"/></filter>'
+
+
+def relief(n, az, deplace, flouA, bruit, freq, surf, k1, el=48, coul='#ffffff', graine=2):
+    """Donne du relief à des formes : bords irréguliers, arrondis, grain de la matière, éclairés de biais."""
+    return (f'<filter id="{n}" filterUnits="userSpaceOnUse" x="-10" y="-10" width="{L_ + 20}" height="{H_ + 20}" color-interpolation-filters="sRGB">'
+            f'<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="{graine}" result="o"/>'
+            f'<feDisplacementMap in="SourceGraphic" in2="o" scale="{deplace}" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+            f'<feGaussianBlur in="d" stdDeviation="{flouA}" result="b"/>'
+            f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="4" seed="{graine + 5}" result="g"/>'
+            f'<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.3" result="ga"/>'
+            f'<feComposite in="b" in2="ga" operator="arithmetic" k1="{bruit}" k2="{1 - bruit * .6:.2f}" k3="0" k4="0" result="haut"/>'
+            f'<feDiffuseLighting in="haut" surfaceScale="{surf}" diffuseConstant="1.25" lighting-color="{coul}" result="lum"><feDistantLight azimuth="{az}" elevation="{el}"/></feDiffuseLighting>'
+            f'<feComposite in="d" in2="lum" operator="arithmetic" k1="{k1}" k2="{1.02 - k1 * .92:.2f}" k3="0" k4="0" result="f"/>'
+            f'<feComposite in="f" in2="d" operator="in"/></filter>')
+
+
+def rad(n, cx, cy, ra, st, fx=''):
+    return f'<radialGradient id="{n}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{ra}" {fx}>' + ''.join(f'<stop offset="{a}" stop-color="{c}" stop-opacity="{o}"/>' for a, c, o in st) + '</radialGradient>'
+
+
+def loc(n, st):
+    return f'<radialGradient id="{n}">' + ''.join(f'<stop offset="{a}" stop-color="{c}" stop-opacity="{o}"/>' for a, c, o in st) + '</radialGradient>'
+
+
 def defs():
-    def flou(n, d):
-        return f'<filter id="{n}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{d}"/></filter>'
-    def relief(n, az, deplace, flouA, bruit, freq, surf, k1, el=48, coul='#ffffff', graine=2):
-        """Donne du relief à des formes : bords irréguliers, arrondis, grain de la matière, éclairés de biais."""
-        return (f'<filter id="{n}" filterUnits="userSpaceOnUse" x="-10" y="-10" width="{L_ + 20}" height="{H_ + 20}" color-interpolation-filters="sRGB">'
-                f'<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="{graine}" result="o"/>'
-                f'<feDisplacementMap in="SourceGraphic" in2="o" scale="{deplace}" xChannelSelector="R" yChannelSelector="G" result="d"/>'
-                f'<feGaussianBlur in="d" stdDeviation="{flouA}" result="b"/>'
-                f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="4" seed="{graine + 5}" result="g"/>'
-                f'<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.3" result="ga"/>'
-                f'<feComposite in="b" in2="ga" operator="arithmetic" k1="{bruit}" k2="{1 - bruit * .6:.2f}" k3="0" k4="0" result="haut"/>'
-                f'<feDiffuseLighting in="haut" surfaceScale="{surf}" diffuseConstant="1.25" lighting-color="{coul}" result="lum"><feDistantLight azimuth="{az}" elevation="{el}"/></feDiffuseLighting>'
-                f'<feComposite in="d" in2="lum" operator="arithmetic" k1="{k1}" k2="{1.02 - k1 * .92:.2f}" k3="0" k4="0" result="f"/>'
-                f'<feComposite in="f" in2="d" operator="in"/></filter>')
-    def rad(n, cx, cy, ra, st, fx=''):
-        return f'<radialGradient id="{n}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{ra}" {fx}>' + ''.join(f'<stop offset="{a}" stop-color="{c}" stop-opacity="{o}"/>' for a, c, o in st) + '</radialGradient>'
-    def loc(n, st):
-        return f'<radialGradient id="{n}">' + ''.join(f'<stop offset="{a}" stop-color="{c}" stop-opacity="{o}"/>' for a, c, o in st) + '</radialGradient>'
     return ('<defs>'
             + flou('flou1', .7) + flou('flou2', 1.8) + flou('flou4', 4) + flou('flou8', 8) + flou('flou14', 16)
             + relief('pierre-g', 320, 3.4, 2.4, .1, '.09', 3.2, .72, graine=3) + relief('pierre-d', 340, 3.4, 2.4, .1, '.09', 3.2, .72, graine=8)
