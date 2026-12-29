@@ -4006,3 +4006,22 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
 .wish-random { padding: 14px; border-radius: 12px; background: rgba(255,215,106,.18); font-weight: 600; }
 
 .ms-left .ms-undo { display: inline-flex; }
+
+/* « Objets posés » ouvert : la liste des objets à poser est cachée, le panneau prend plus de hauteur sur téléphone. */
+@media (max-width: 720px) {
+  .screen-room.layers-open .layers-panel { max-height: 85%; }
+}
+
+/* Zoom ＋/− : jamais sous la colonne de droite (📷, 🖼️, ⚙️), même quand la pièce est petite (grande maison, téléphone court). */
+.zoom-ctrl { top: max(50%, 196px); }
+@media (min-width: 721px) { .zoom-ctrl { top: max(50%, 200px); } }
+
+/* Nom de l'objet sélectionné : une petite étiquette discrète posée au-dessus de la barre d'outils. */
+.toolbar .toolbar-name {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  max-width: min(260px, 80vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 2px 10px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+  font-size: .78rem; line-height: 1.5; opacity: .92; pointer-events: none;
+}
+.toolbar .toolbar-name[hidden] { display: none; }

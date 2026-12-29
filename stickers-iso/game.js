@@ -1679,6 +1679,12 @@
     focusBtn.setAttribute('aria-pressed', state.focusId ? 'true' : 'false');
     focusBtn.title = state.focusId ? 'Dégriser les autres meubles' : 'Griser les autres meubles pour déplacer cet objet sans être gêné';
     toolbar.hidden = !id;
+    // Le nom de l'objet sélectionné, discret, juste au-dessus de sa barre d'outils.
+    let nameTag = toolbar.querySelector('.toolbar-name');
+    if (!nameTag) { nameTag = document.createElement('span'); nameTag.className = 'toolbar-name'; nameTag.setAttribute('aria-live', 'polite'); toolbar.prepend(nameTag); }
+    const selImg = id ? state.images.get((state.stickers.find((x) => x.id === id) || {}).imageId) : null;
+    nameTag.textContent = selImg ? (selImg.name || '') : '';
+    nameTag.hidden = !nameTag.textContent;
     // Le bandeau du concours laisse la place à la barre d'outils du sticker.
     document.getElementById('contestBanner').classList.toggle('away', !!id);
     renderLayers();
@@ -2024,10 +2030,12 @@
     layersPanel.hidden = false;
     if (!colorsPanel.hidden) setColorsPanel(false);
     if (!ambientBar.hidden) closeAmbientBar();
+    applyBars(); // la liste des objets à poser se cache : « Objets posés » a toute la place
     renderLayers();
   }
   function closeLayers() {
     layersPanel.hidden = true;
+    applyBars(); // et elle revient comme avant
     renderLayers();
   }
   $('#btnLayers').addEventListener('click', () => (layersPanel.hidden ? openLayers() : closeLayers()));
@@ -4443,7 +4451,10 @@
   const libMode = () => (!bars.lib ? 'hidden' : bars.big ? 'big' : 'small');
   function applyBars() {
     screens.room.classList.toggle('hide-top', !bars.top);
-    screens.room.classList.toggle('hide-lib', !bars.lib);
+    // Pendant « Objets posés », la liste des objets à poser est cachée (sans changer le réglage de la joueuse).
+    const layersOpen = !$('#layersPanel').hidden;
+    screens.room.classList.toggle('hide-lib', !bars.lib || layersOpen);
+    screens.room.classList.toggle('layers-open', layersOpen);
     screens.room.classList.toggle('lib-big', !!bars.big);
     tabTop.textContent = bars.top ? '▴' : '▾ Menu';
     tabTop.title = bars.top ? 'Cacher la barre du haut' : 'Afficher la barre du haut';
@@ -4463,6 +4474,7 @@
   tabTop.addEventListener('click', () => toggleBar('top'));
   // Un appui change de cran : grande → petite → cachée → grande.
   tabLib.addEventListener('click', () => {
+    if (!$('#layersPanel').hidden) { closeLayers(); return; } // la languette ferme « Objets posés » et rend la liste
     const m = libMode();
     if (m === 'big') bars.big = false;
     else if (m === 'small') { bars.lib = false; bars.big = false; }
