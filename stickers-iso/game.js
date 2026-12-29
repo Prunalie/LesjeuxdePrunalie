@@ -388,7 +388,27 @@
         // Change quelques champs sans renvoyer l'image.
         updateImage: (id, fields) => images.doc(id).set(clean(playerVisible(id) ? { ...fields, updated: Date.now() } : fields), { merge: true }).then((r) => { bumpRev(); return r; }),
         // Boîte aux lettres : messages (type « mail ») adressés à un pseudo
-        listMail: (to) => all(rooms.where('to', '==', to)),
+        // Courrier : les messages déjà lus ne changent plus (sauf « récupéré », vérifié sur le serveur au moment de récupérer).
+        // On reprend donc la copie de l'appareil et on ne relit en ligne que les messages non lus. Une fois par jour
+        // (ou sur un nouvel appareil), on relit tout, pour suivre les messages supprimés ou lus sur un autre appareil.
+        listMail: async (to) => {
+          const q = rooms.where('to', '==', to);
+          const FULL_KEY = `ma-petite-piece:courrier-complet:${to}`;
+          let lastFull = 0;
+          try { lastFull = Number(localStorage.getItem(FULL_KEY)) || 0; } catch (e) { /* rien */ }
+          let cached = [];
+          if (Date.now() - lastFull < 24 * 3600e3) { try { cached = docsOf(await q.get({ source: 'cache' })); } catch (e) { cached = []; } }
+          if (!cached.length) {
+            const full = await all(q);
+            try { localStorage.setItem(FULL_KEY, String(Date.now())); } catch (e) { /* rien */ }
+            return full;
+          }
+          let fresh;
+          try { fresh = await all(q.where('read', '==', false)); } catch (e) { return all(q); } // requête refusée : on relit tout
+          const freshIds = new Set(fresh.map((m) => m.id));
+          // Un message non lu dans la copie mais plus dans la liste du serveur a été lu ailleurs.
+          return [...fresh, ...cached.filter((m) => !freshIds.has(m.id)).map((m) => (m.read ? m : { ...m, read: true }))];
+        },
         listPlayers: () => all(rooms.where('type', '==', 'player')),
         getSettings: async () => {
           const d = await rooms.doc('settings').get();
@@ -564,6 +584,14 @@
   })();
 
   let db = cloudDb || localDb;
+  // Une écriture dans le conseil (idée, bulletin, résultat) : la copie en mémoire des idées et des thèmes est à relire.
+  for (const api of [cloudDb, localDb]) {
+    if (!api) continue;
+    for (const k of ['putThemeDoc', 'deleteThemeDoc']) {
+      const f = api[k];
+      if (f) api[k] = (...a) => { try { themeCtxDirty(); } catch (e) { /* pas encore prêt */ } return f(...a); };
+    }
+  }
   // Administratrice : « Voir le jeu comme une joueuse » (case du menu admin, gardée sur l'appareil).
   // Les essais réservés à l'administratrice sont alors cachés et le jeu s'affiche comme pour une joueuse.
   // Vue de l'administratrice : 'admin' (tout), 'player' (le jeu tel que les joueuses l'ont aujourd'hui),
@@ -3676,8 +3704,12 @@
   // En revenant sur le jeu après un moment, on relit le profil.
   // Retour sur la page après une longue absence : on recharge le jeu (nouvelle version, thème du jour,
   // prix, messages…), sans rien perdre. Pour une absence plus courte, on rafraîchit seulement l'essentiel.
-  const AWAY_RELOAD_MS = 15 * 60 * 1000;
+  // Rechargement complet seulement après une longue absence (4 h) ou un changement de jour : il relit tout en ligne
+  // (pièces, courrier, concours, conseil…). Entre 15 min et 4 h, on rafraîchit l'essentiel sans recharger la page.
+  const AWAY_RELOAD_MS = 4 * 3600 * 1000;
+  const AWAY_REFRESH_MS = 15 * 60 * 1000;
   let hiddenAt = null;
+  let hiddenDay = '';
   // Rien d'en cours qu'un rechargement ferait perdre (fenêtre ouverte, envoi de stickers en préparation).
   const busyForReload = () => !!document.querySelector('.modal:not([hidden]), .duel-view:not([hidden]), .color-sheet:not([hidden])')
     || !screens.creations.hidden;
@@ -3709,12 +3741,13 @@
   }
   setInterval(() => { reloadIfNewer(); }, 30 * 1000);
   document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); hiddenDay = today(); return; }
     if (await reloadIfNewer(true)) return;
     const away = hiddenAt ? Date.now() - hiddenAt : 0;
+    const newDay = !!hiddenAt && hiddenDay !== today();
     hiddenAt = null;
     if (!state.profile) return;
-    if (away >= AWAY_RELOAD_MS && !state.isAdmin && !busyForReload()) {
+    if ((away >= AWAY_RELOAD_MS || newDay) && !state.isAdmin && !busyForReload()) {
       try { select(null); await saveRoom(); } catch (e) { /* on recharge quand même */ }
       toast('Mise à jour de ta page…');
       setTimeout(() => location.reload(), 400);
@@ -3723,6 +3756,10 @@
     await refreshSettings();
     renderContestTile();
     updateContestBanner();
+    // Absence moyenne : le courrier aussi (seuls les messages non lus sont relus en ligne).
+    if (away >= AWAY_REFRESH_MS && state.player) {
+      try { state.mails = await db.listMail(state.player.key); renderMailBadge(); } catch (e) { /* on garde ceux déjà chargés */ }
+    }
     if (Date.now() - profileRefreshedAt < 30000) return;
     await refreshProfile();
     if (!screens.home.hidden) goHome();
@@ -9011,9 +9048,17 @@
     try { await db.putThemeDoc({ id: `tw-${T}`, kind: 'win', themeDay: 'win', ...rec, created: Date.now() }); } catch (e) { /* on recalculera */ }
     return rec;
   }
+  // Les idées proposées et les thèmes élus changent peu : gardés 5 minutes en mémoire (ces listes grossissent chaque jour
+  // et étaient relues après presque chaque action, pour la potion du jour). Toute écriture dans le conseil efface la copie.
+  const THEME_CTX_TTL = 5 * 60000;
+  let themeCtxMem = null; // { at, ctx }
+  const themeCtxDirty = () => { themeCtxMem = null; };
   async function loadThemeCtx() {
+    if (themeCtxMem && Date.now() - themeCtxMem.at < THEME_CTX_TTL) return themeCtxMem.ctx;
     const [poolDocs, recDocs] = await Promise.all([db.listThemeVote('pool'), db.listThemeVote('win')]);
-    return { pool: poolDocs.filter((d) => d.kind === 'prop'), recs: Object.fromEntries(recDocs.filter((r) => r.kind === 'win' && r.day && r.day >= THEME_VOTE_FROM).map((r) => [r.day, r])) };
+    const ctx = { pool: poolDocs.filter((d) => d.kind === 'prop'), recs: Object.fromEntries(recDocs.filter((r) => r.kind === 'win' && r.day && r.day >= THEME_VOTE_FROM).map((r) => [r.day, r])) };
+    themeCtxMem = { at: Date.now(), ctx };
+    return ctx;
   }
   async function loadThemeVoteData(day) {
     const ctx = await loadThemeCtx();
@@ -13907,6 +13952,7 @@
   };
   const bourseAmount = (streak = carnetStreakBefore()) => dailyPoints() + setting('carnetStep') * Math.min(streak, Math.max(1, setting('carnetDays')) - 1);
   let carnetLast = null; // dernier état calculé
+  let carnetDone = { day: '', notes: {} }; // missions du jour déjà faites (plus besoin de les relire)
   // A-t-elle joué aujourd'hui avant 20 h ? Les ingrédients des votes ne sont offerts qu'aux joueuses arrivées après 20 h.
   // Seulement si elle a vraiment joué (un geste sur l'écran, jeu affiché) : un jeu resté ouvert en arrière-plan, ou
   // simplement réaffiché après minuit, ne compte pas (sinon les joueuses du soir perdaient leurs ingrédients offerts).
@@ -13928,7 +13974,10 @@
     const T = shiftDay(day, 1);
     markPlayedBefore20();
     const s = { day, bourse: state.profile.lastDaily === day, conseil: false, idee: false, duels: false, notes: {} };
-    try {
+    // Une mission faite (ou offerte) aujourd'hui le reste : on ne la relit plus en ligne jusqu'à demain.
+    if (carnetDone.day !== day) carnetDone = { day, notes: {} };
+    const cd = carnetDone;
+    if (cd.conseil && cd.idee) { s.conseil = true; s.idee = true; s.notes.conseil = cd.notes.conseil; s.notes.idee = cd.notes.idee; } else try {
       const ctx = await loadThemeCtx();
       await ensureThemeRecord(day, ctx);
       const ballot = ballotFor(T, ctx.pool, ctx.recs);
@@ -13949,7 +13998,7 @@
       const myWaiting = mine.filter((p) => p.status === 'pending' || (p.status === 'accepted' && waitIds.has(p.id))).length;
       if (!s.idee && myWaiting >= setting('themeMaxWaiting')) { s.idee = true; s.notes.idee = 'tu as déjà assez d\'idées en attente'; }
     } catch (e) { s.offline = true; }
-    try {
+    if (cd.duels) { s.duels = true; s.notes.duels = cd.notes.duels; } else try {
       const v = await loadContestDay(shiftDay(day, -1));
       setHomeVote(v);
       const plan = duelPlan(v, me);
@@ -13961,6 +14010,7 @@
         else s.notes.duels = s.duels ? '' : votingOver() ? 'vote terminé à 20 h' : `${plan.done}/${plan.total} duels`;
       }
     } catch (e) { s.offline = true; }
+    for (const k of ['conseil', 'idee', 'duels']) if (s[k] && !cd[k]) { cd[k] = true; cd.notes[k] = s.notes[k]; }
     // Test (administratrice) : « Valider les missions du jour » coche le conseil, l'idée et les duels pour aujourd'hui.
     if (state.isAdmin && state.profile.carnetTest === day) { for (const k of ['conseil', 'idee', 'duels']) if (!s[k]) { s[k] = true; s.notes[k] = 'validé pour le test'; } }
     s.count = ['bourse', 'conseil', 'idee', 'duels'].filter((k) => s[k]).length;
