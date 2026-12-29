@@ -969,3 +969,14 @@ a { text-decoration: none; }
   padding: 6px 0; border: 0; border-top: 1px dashed rgba(230,184,92,.35); border-radius: 0; background: none; box-shadow: none; aspect-ratio: auto; min-height: 0; }
 .pt-liste .ingredient.pt-ligne img { width: 32px; height: 32px; margin: 0; }
 @media (max-height: 760px) { .pt-liste .ingredient.pt-ligne { padding: 3px 0; } .pt-liste .ingredient.pt-ligne img { width: 26px; height: 26px; } }
+
+/* Salle des potions plein écran : fenêtre et chouette, plan de travail et étagères, cheminée et chaudron */
+.page-potions .contenu { padding: 0; gap: 0; }
+.page-potions .salle { margin: 0; aspect-ratio: auto; max-height: none; border-bottom: 0;
+  height: calc(100dvh - 64px - var(--onglets-h) - env(safe-area-inset-bottom)); min-height: 440px; }
+.sp-zone { cursor: pointer; }
+.sp-zone:focus { outline: none; }
+.sp-zone:focus-visible image { filter: drop-shadow(0 0 6px #F4D58A); }
+.salle.attend .chouette-oiseau { animation: hop 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 0 8px rgba(244,213,138,.7)); }
+.page-potions .sp-bulle { left: 10px; top: 10px; }
+.page-potions .salle-dessin { overflow: visible; } .page-potions .salle { overflow: hidden; }
