@@ -990,8 +990,9 @@ def proposition_3():
         (ICI / dest).write_text(h, encoding='utf-8')
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import ruelle
+    import ruelle, potions
     ruelle.construire(globals())
+    potions.construire(globals())
     PROPOSITION_3 = False
 
 # ---------------------------------------------------------------- Palmarès
@@ -1040,6 +1041,8 @@ ECRANS = [
     ('boutique.html', '7 · Boutique', 'Tampons, recherche, enveloppes, Décor, aménagement, Créer pour le jeu.'),
     ('p2-atelier.html', 'Proposition 2 · Mon atelier', 'Les mêmes pages, avec les onglets Mon atelier · Mon manoir · Mon village.'),
     ('p2-village.html', 'Proposition 2 · Mon village', 'La place du marché : 3 cabanes, on entre dans chacune.'),
+    ('p3-concours.html', 'Proposition 3 · Concours', '4 onglets : Concours, Potions, Mon manoir, Mon village.'),
+    ('p3-potions.html', 'Proposition 3 · Salle des potions', 'La cheminée, la chouette et sa bourse, le chaudron, les étagères de potions.'),
     ('p3-village.html', 'Proposition 3 · La ruelle des boutiques', 'Célestine et ses livres, le Tapissier, le Brocanteur.'),
     ('palmares.html', '8 · Palmarès', 'Podium d’hier, tes chiffres, historique.'),
 ]
