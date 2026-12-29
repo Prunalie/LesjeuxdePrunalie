@@ -35,7 +35,8 @@
       chouette.querySelectorAll('.etat-attend').forEach(function (n) { n.hidden = true; });
       chouette.querySelectorAll('.etat-fait').forEach(function (n) { n.hidden = false; });
       var oi = chouette.querySelector('.chouette-oiseau'), dodo = '../../stickers-iso/manoir/accueil/chouette-sieste.svg';
-      if (oi.tagName.toLowerCase() === 'image') oi.setAttribute('href', dodo); else oi.src = dodo;
+      if (oi.hasAttribute('data-fixe')) { /* salle des potions : la chouette endormie est déjà là, le style l'affiche */ }
+      else if (oi.tagName.toLowerCase() === 'image') oi.setAttribute('href', dodo); else oi.src = dodo;
       chouette.classList.remove('attend'); chouette.classList.add('faite');
       var ing = document.querySelector('.ingredient[data-ingredient="bourse"]');
       var pasDeListe = !ing && document.querySelector('.potion-compte') && !chouette.dataset.compte;
@@ -43,7 +44,7 @@
       if ((ing && !ing.classList.contains('fait')) || pasDeListe) {
         if (ing) { ing.classList.add('fait'); ing.querySelector('img').src = 'svg/ingredient-bourse.svg'; }
         var c = document.querySelector('.potion-compte');
-        if (c) { var n = parseInt(c.textContent, 10) + 1; c.textContent = n + ' / 4'; var fl = document.querySelector('.potion-flacon'), u = 'svg/potion-' + n + '.svg'; if (fl) { if (fl.tagName.toLowerCase() === 'image') fl.setAttribute('href', u); else fl.src = u; } }
+        if (c) { var n = parseInt(c.textContent, 10) + 1; c.textContent = n + ' / 4'; var fl = document.querySelector('.potion-flacon'), u = 'svg/potion-' + n + '.svg'; if (fl) { if (fl.tagName.toLowerCase() === 'image') fl.setAttribute('href', u); else fl.src = u; } var nv = document.querySelector('[data-niveau]'); if (nv) nv.setAttribute('data-niveau', n); }
       }
       dire('+300 🪙 · la chouette fait la sieste jusqu’à demain matin');
     });

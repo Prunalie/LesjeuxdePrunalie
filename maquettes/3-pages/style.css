@@ -981,3 +981,14 @@ a { text-decoration: none; }
 .page-potions .sp-bulle { left: 10px; top: 10px; }
 .page-potions .salle-dessin { overflow: visible; } .page-potions .salle { overflow: hidden; }
 .sp-plaque .potion-compte { font: inherit; letter-spacing: 0; }
+
+/* Salle des potions en perspective : l'image remplit la page, la chouette et le flacon changent d'état */
+.page-potions .salle-dessin { overflow: hidden; }
+.page-potions .ch-dort, .page-potions .salle.faite .ch-veille { display: none; }
+.page-potions .salle.faite .ch-dort { display: inline; }
+.page-potions .fl { display: none; }
+[data-niveau="0"] .fl-0, [data-niveau="1"] .fl-1, [data-niveau="2"] .fl-2, [data-niveau="3"] .fl-3, [data-niveau="4"] .fl-4 { display: inline; }
+.sp-lueur { pointer-events: none; animation: braises 2.8s ease-in-out infinite; }
+@keyframes braises { 0%, 100% { opacity: .55; } 30% { opacity: .95; } 45% { opacity: .7; } 70% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sp-lueur, .salle.attend .chouette-oiseau { animation: none; } }
+.page-potions .salle .chouette-oiseau { width: 165px; height: 187.7px; }
