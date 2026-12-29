@@ -980,3 +980,4 @@ a { text-decoration: none; }
 .salle.attend .chouette-oiseau { animation: hop 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; filter: drop-shadow(0 0 8px rgba(244,213,138,.7)); }
 .page-potions .sp-bulle { left: 10px; top: 10px; }
 .page-potions .salle-dessin { overflow: visible; } .page-potions .salle { overflow: hidden; }
+.sp-plaque .potion-compte { font: inherit; letter-spacing: 0; }
