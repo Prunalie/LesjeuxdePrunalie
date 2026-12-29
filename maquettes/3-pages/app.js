@@ -44,7 +44,7 @@
       if ((ing && !ing.classList.contains('fait')) || pasDeListe) {
         if (ing) { ing.classList.add('fait'); ing.querySelector('img').src = 'svg/ingredient-bourse.svg'; }
         var c = document.querySelector('.potion-compte');
-        if (c) { var n = parseInt(c.textContent, 10) + 1; c.textContent = n + ' / 4'; var fl = document.querySelector('.potion-flacon'), u = 'svg/potion-' + n + '.svg'; if (fl) { if (fl.tagName.toLowerCase() === 'image') fl.setAttribute('href', u); else fl.src = u; } var nv = document.querySelector('[data-niveau]'); if (nv) nv.setAttribute('data-niveau', n); }
+        if (c) { var n = parseInt(c.textContent, 10) + 1; document.querySelectorAll('.potion-compte').forEach(function (x) { x.textContent = n + ' / 4'; }); var fl = document.querySelector('.potion-flacon'), u = 'svg/potion-' + n + '.svg'; if (fl) { if (fl.tagName.toLowerCase() === 'image') fl.setAttribute('href', u); else fl.src = u; } document.querySelectorAll('[data-niveau]').forEach(function (x) { x.setAttribute('data-niveau', n); }); }
       }
       dire('+300 🪙 · la chouette fait la sieste jusqu’à demain matin');
     });
@@ -87,7 +87,7 @@
 (function () {
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-feuille]');
-    if (b) { var f = document.getElementById(b.getAttribute('data-feuille')); if (f) { f.hidden = false; var c = f.querySelector('[data-fermer]'); if (c) c.focus(); } return; }
+    if (b) { e.preventDefault(); var f = document.getElementById(b.getAttribute('data-feuille')); if (f) { f.hidden = false; var c = f.querySelector('[data-fermer]'); if (c) c.focus(); } return; }
     var v = e.target.closest('.feuille-voile');
     if (v && v.id !== 'parametres' && (e.target === v || e.target.closest('[data-fermer]'))) v.hidden = true;
   });
@@ -117,5 +117,16 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-animation]')) { lancer(); return; }
     if (e.target.closest('[data-fin-animation]')) { voile.hidden = true; voile.className = 'anim-voile'; }
+  });
+})();
+
+/* Menu de la potion : « J'y vais » de la bourse referme le menu et montre la chouette. */
+(function () {
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-vers-chouette]')) return;
+    var salle = document.querySelector('.salle');
+    if (!salle) return;
+    salle.classList.remove('montre'); void salle.offsetWidth; salle.classList.add('montre');
+    var o = salle.querySelector('[data-ouvrir-bourse]'); if (o && o.focus) o.focus();
   });
 })();

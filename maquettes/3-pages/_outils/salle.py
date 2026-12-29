@@ -676,11 +676,98 @@ def plan_travail(r):
     return ''.join(s)
 
 
+def grimoire(r, H):
+    """Le vieux grimoire, ouvert sur un lutrin en bois : pages bombées qui nous font face, recette illustrée."""
+    U0, W, V0, H0 = 352, 60, 106, H + 9
+    def B(a, t, n=0):          # a : -1 (gauche) à 1 (droite) ; t : bas → haut de la page ; n : épaisseur vers nous
+        return P(U0 - a * W, V0 - 52 * t + n * .74, H0 + 60 * t + n * .67)
+    prof = [(0, 1.5), (.07, 7.5), (.2, 11), (.42, 11.5), (.7, 9), (1, 5.5)]
+    def nb(a):
+        a = abs(a)
+        for (x0, y0), (x1, y1) in zip(prof, prof[1:]):
+            if a <= x1:
+                f = (a - x0) / (x1 - x0); f = f * f * (3 - 2 * f)
+                return y0 + (y1 - y0) * f
+        return prof[-1][1]
+    page = lambda a, t: B(a, t, nb(a))
+    s = []
+    # ombre portée
+    s.append(poly3([(U0 + 70, 30, H), (U0 - 74, 30, H), (U0 - 78, 128, H), (U0 + 62, 128, H)], '#0A0508', 'opacity=".55" filter="url(#flou4)"'))
+    # lutrin : joue de gauche, pupitre, rebord
+    s.append('<g filter="url(#bois)">')
+    ug, vb = U0 + W + 5, V0 - 60
+    s.append(poly3([(ug, V0 + 2, H), (ug, V0 + 2, H0 - 3), (ug, V0 - 54, H0 + 60), (ug, vb, H0 + 56), (ug, vb, H)], '#3E281B', f'stroke="{TRAIT}" stroke-width="1.6" stroke-linejoin="round"'))
+    s.append(bois(lambda a, t: B(-1.1 + 2.2 * a, 1.07 - 1.12 * t, -3), '#6E482E', r, 9))
+    s.append('</g>')
+    # couverture de cuir, coins de laiton
+    cuir = [B(-1.05, 1.03), B(1.05, 1.03), B(1.05, -.03), B(-1.05, -.03)]
+    s.append(poly(cuir, '#5E1E2C', f'stroke="{TRAIT}" stroke-width="1.8" stroke-linejoin="round"'))
+    s.append(poly([B(-1.02, 1.0), B(1.02, 1.0), B(1.02, 0), B(-1.02, 0)], 'none', 'stroke="#C09A4A" stroke-width="1" opacity=".8"'))
+    for a, t in ((-1.06, 1.04), (1.06, 1.04), (-1.06, -.04), (1.06, -.04)):
+        da, dt = -math.copysign(.2, a), (.17 if t < .5 else -.17)
+        s.append(poly([B(a, t, 1), B(a + da, t, 1), B(a, t + dt, 1)], '#C9A04A', f'stroke="{TRAIT}" stroke-width="1"'))
+    # tranche des pages : en bas et à gauche
+    A = [k / 14 for k in range(-14, 15)]
+    s.append(poly([B(a, 0, 1) for a in A] + [page(a, 0) for a in A[::-1]], '#C9AC78', f'stroke="{TRAIT}" stroke-width="1.3" stroke-linejoin="round"'))
+    s.append(poly([B(-1, 0, 1), B(-1, 1, 1), page(-1, 1), page(-1, 0)], '#A88A5C', f'stroke="{TRAIT}" stroke-width="1.2" stroke-linejoin="round"'))
+    for f in (.3, .55, .8):
+        s.append('<path d="M' + ' L'.join('{:.1f} {:.1f}'.format(*B(a, 0, 1 + (nb(a) - 1) * f)) for a in A) + '" fill="none" stroke="#7E6238" stroke-width=".8" opacity=".8"/>')
+    # les deux pages, en bandes verticales ombrées selon le bombé
+    n = 40
+    for k in range(-n, n):
+        a0, a1 = k / n, (k + 1) / n
+        m = abs(a0 + a1) / 2
+        lum = 1.0 - .5 * math.exp(-m * 11) - .1 * max(0, m - .72) / .28 - (.07 if k < 0 else 0)
+        s.append(poly([page(a0, 1), page(min(1, a1 + .012), 1), page(min(1, a1 + .012), 0), page(a0, 0)], ton('#F3E2B6', lum)))
+    s.append(poly([page(a, 1) for a in A] + [page(a, 0) for a in A[::-1]], 'none', f'stroke="{TRAIT}" stroke-width="1.6" stroke-linejoin="round"'))
+    s.append('<path d="M{:.1f} {:.1f} L{:.1f} {:.1f}" stroke="#5E4224" stroke-width="1.8" opacity=".8"/>'.format(*page(0, 1), *page(0, 0)))
+    # taches de vieux papier
+    for a, t, q in ((-.86, .12, 5), (.9, .9, 4.5), (.82, .1, 3.6), (-.7, .95, 3)):
+        x, y = page(a, t)
+        s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{q * 1.3}" ry="{q}" fill="#B88A4A" opacity=".28"/>')
+    trait = lambda l, c='#5A3E22', w=1.5, plein='none', o=.9: f'<path d="{lisse([page(*q) for q in l], False)}" fill="{plein}" stroke="{c}" stroke-width="{w}" stroke-linecap="round" opacity="{o}"/>'
+    ligne = lambda a0, a1, t, c='#6A4C2A', w=1.4: trait([(a0 + (a1 - a0) * k / 5, t + (.006 if k % 2 else -.006)) for k in range(6)], c, w, o=.8)
+    # page de gauche : titre rouge, dessin d'une fiole, deux lignes
+    s.append(ligne(-.78, -.26, .87, '#8E2136', 2.6))
+    fio = [(-.555, .7), (-.555, .58), (-.68, .46), (-.72, .34), (-.62, .24), (-.52, .22), (-.42, .24), (-.32, .34), (-.36, .46), (-.485, .58), (-.485, .7)]
+    s.append(f'<path d="{lisse([page(*q) for q in [(-.7, .4), (-.72, .34), (-.62, .24), (-.52, .22), (-.42, .24), (-.32, .34), (-.34, .4)]])}" fill="#B45AB8" opacity=".75"/>')
+    s.append(trait(fio, '#4A2E18', 1.9) + trait([(-.59, .71), (-.45, .71)], '#4A2E18', 2.4))
+    s.append(ligne(-.84, -.2, .11))
+    for a, t in ((-.84, .6), (-.22, .64), (-.18, .46)):
+        x, y = page(a, t)
+        s.append(f'<path d="M{x:.1f} {y - 4:.1f} l1.2 2.8 l2.8 1.2 l-2.8 1.2 l-1.2 2.8 l-1.2 -2.8 l-2.8 -1.2 l2.8 -1.2Z" fill="#C08A2E"/>')
+    # page de droite : titre et les 4 ingrédients
+    s.append(ligne(.2, .8, .87, '#8E2136', 2.6))
+    for k, c in enumerate(('#D8A030', '#7A6A9A', '#D8708A', '#4A8AC0')):
+        t = .7 - k * .17
+        x, y = page(.24, t)
+        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.3" fill="{c}" stroke="#4A2E18" stroke-width="1"/>' + ligne(.36, (.84, .74, .86, .7)[k], t))
+    # rebord du lutrin et signet de velours
+    s.append('<g filter="url(#bois)">' + bois(lambda a, t: P(U0 + 66 - 132 * a, V0 + 13, H0 + 6 - 13 * t), '#7A5032', r, 4, noeud=0)
+             + bois(lambda a, t: P(U0 + 66 - 132 * a, V0 + 2 + 11 * t, H0 + 6), '#8E6242', r, 3, noeud=0) + '</g>')
+    x, y = page(0, 0)
+    s.append(f'<path d="M{x - 3:.1f} {y - 3:.1f} q9 12 5 34 l5 -4 l5 5 q2 -24 -7 -36Z" fill="#9E2136" stroke="{TRAIT}" stroke-width="1.2" stroke-linejoin="round"/>')
+    return ''.join(s)
+
+
+def dessous_de_fiole(r, H):
+    """Rondelle de bois au milieu du plan de travail : la potion du jour est posée dessus."""
+    uc, vc = 215, 70
+    rond = lambda ra, h: [P(uc + ra * math.cos(6.2832 * k / 60), vc + ra * math.sin(6.2832 * k / 60), h) for k in range(60)]
+    s = [poly([(x + 4, y + 5) for x, y in rond(39, H)], '#0A0508', 'opacity=".55" filter="url(#flou4)"')]
+    for h in (H, H + 2, H + 4, H + 6):
+        s.append(poly(rond(36, h), '#4A2E1C', f'stroke="{TRAIT}" stroke-width="{1.6 if h == H else 0}"'))
+    s.append('<g filter="url(#bois)">' + poly(rond(36, H + 7), '#B8875A', f'stroke="{TRAIT}" stroke-width="1.5"') + poly(rond(32, H + 7), '#D0A274'))
+    for ra in (26, 19, 12, 5):
+        s.append(poly(rond(ra, H + 7), 'none', 'stroke="#8E6038" stroke-width="1.1" opacity=".8"'))
+    return ''.join(s) + '</g>'
+
+
 def sur_le_plan(r, H):
     s = []
     ombre = lambda x, y, a, b: f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{a}" ry="{b}" fill="#0A0508" opacity=".5" filter="url(#flou4)"/>'
     # éprouvettes dans leur support
-    x, y = 70, 900
+    x, y = 40, 908
     s.append(ombre(x + 4, y + 2, 44, 7))
     for k, c in enumerate(('#B84A6A', '#8A3A8A', '#5A6AC0')):
         xx = x - 20 + k * 20
@@ -689,23 +776,8 @@ def sur_le_plan(r, H):
     f = lambda x0, x1, y0, y1: (lambda a, t: (x0 + (x1 - x0) * a, y0 + (y1 - y0) * t + (x0 + (x1 - x0) * a - x) * -.05))
     s.append(bois(f(x - 34, x + 34, y - 44, y - 35), '#7A5032', r, 3) + bois(f(x - 34, x + 34, y - 14, y), '#7A5032', r, 4)
              + bois(debout(f(x - 34, x - 28, y - 44, y)), '#6A4329', r, 2) + bois(debout(f(x + 28, x + 34, y - 44, y)), '#6A4329', r, 2) + '</g>')
-    # grimoire ouvert
-    bx, by = 240, 884
-    s.append(ombre(bx + 4, by + 16, 84, 12))
-    s.append(f'<path d="M160 890 L232 910 L318 884 L250 862Z" fill="#5A2430" stroke="{TRAIT}" stroke-width="1.6" stroke-linejoin="round"/>')
-    for k in range(4):
-        s.append(f'<path d="M{164 + k} {886 - k * 2} Q200 {880 - k * 3} {232} {904 - k * 2.4:.1f} L{250} {860 - k * 2} Q212 {848 - k * 2} {186 + k} {864 - k * 1.5}Z" fill="{("#B8996A", "#D8BE8C", "#C8AC7A", "#F0DDB0")[k]}" stroke="#5E4428" stroke-width=".7"/>'
-                 f'<path d="M{232} {904 - k * 2.4:.1f} Q262 {876 - k * 2} {314 - k} {880 - k * 2} L{292 - k} {860 - k * 2} Q268 {850 - k * 2} {250} {860 - k * 2}Z" fill="{("#A88A5C", "#C8AC7A", "#B8996A", "#E6CF9E")[k]}" stroke="#5E4428" stroke-width=".7"/>')
-    for k in range(6):
-        s.append(f'<path d="M{190 + k * 7.4:.1f} {861 - (5 - k) * -2.5 - 2:.1f} q18 -4 {30 - k} 6" stroke="#6E5230" stroke-width="1" fill="none" opacity=".75"/>')
-        s.append(f'<path d="M{252 + k * -2 + 6:.1f} {862 + k * 5.2:.1f} q16 -7 34 -5" stroke="#6E5230" stroke-width="1" fill="none" opacity=".7"/>')
-    s.append('<circle cx="206" cy="866" r="5" fill="none" stroke="#8E2136" stroke-width="1.2" opacity=".8"/>')
-    s.append('<path d="M232 896 L250 854" stroke="#5E4428" stroke-width="1.6"/><path d="M236 888 q6 22 2 30" stroke="#8E2136" stroke-width="3" fill="none"/>')
-    # pastilles, craies, petite boîte
-    s.append(ombre(118, 912, 16, 4) + f'<path d="M102 906 v6 a15 5.5 0 0 0 30 0 v-6Z" fill="#5E5A54" stroke="{TRAIT}" stroke-width="1.3"/><ellipse cx="117" cy="906" rx="15" ry="5.5" fill="#8E9A84" stroke="{TRAIT}" stroke-width="1.3"/>')
-    s.append(f'<rect x="146" y="908" width="12" height="4.6" rx="2" fill="#D8A0A8" stroke="{TRAIT}" stroke-width=".9" transform="rotate(-8 152 910)"/><rect x="164" y="903" width="16" height="4.6" rx="2" fill="#B8C4DC" stroke="{TRAIT}" stroke-width=".9" transform="rotate(10 172 905)"/>')
-    # flacon vert, verre à pinceaux
-    s.append(fiole(284, 862, 58, 'cyl', '#5E9A5A', .42))
+    s.append(grimoire(r, H))
+    s.append(dessous_de_fiole(r, H))
     # casier à fioles contre le mur
     u1, u0, v0, v1 = 97, 4, 4, 40
     s.append(poly3([(u1 + 20, 0, H), (u0, 0, H), (u0, 0, H + 118), (u1 + 20, 0, H + 118)], '#05030A', 'opacity=".5" filter="url(#flou8)"'))
@@ -717,10 +789,6 @@ def sur_le_plan(r, H):
             x, y = P(u1 - 21 - q * 25, v1, hb + 1)
             s.append(fiole(x, y, 27, r.choice(('cyl', 'bocal')), ('#7FB08A', '#B8C07A', '#6A9AC0', '#C8708A', '#A86AC0', '#8AC08A', '#C8A060', '#C06A5A', '#7A8AC8')[k * 3 + q], .55, etiq=False))
     s.append('<g filter="url(#bois)">' + bois(dessus(H + 114, u1 + 4, u0 - 3, v0, v1 + 5), '#8A5E3E', r, 4) + bois(plan_v(v1 + 5, u1 + 4, u0 - 3, H + 114, H + 106), '#7E5434', r, 4) + '</g>')
-    s.append(ombre(322, 862, 18, 4))
-    for a, c, l in ((-12, '#A87A4A', 74), (3, '#8A5A3A', 82), (13, '#C09A60', 70)):
-        s.append(f'<g transform="rotate({a} 320 856)"><rect x="318.4" y="{856 - l}" width="3.4" height="{l - 4}" fill="{c}" stroke="{TRAIT}" stroke-width=".8"/><path d="M317 {858 - l} q3 -12 3 -14 q3 6 4 14Z" fill="#4A3020" stroke="{TRAIT}" stroke-width=".8"/></g>')
-    s.append(f'<path d="M305 818 L308 860 Q320 865 333 860 L336 818Z" fill="#C8D8E8" fill-opacity=".28" stroke="{TRAIT}" stroke-width="1.4"/><ellipse cx="320.5" cy="818" rx="15.5" ry="4" fill="none" stroke="#D8E4F0" stroke-width="1.2" opacity=".8"/><path d="M311 826 L313 854" stroke="#fff" stroke-width="2" opacity=".5"/>')
     s.append(fiole(357, 738, 34, 'erl', None, 0, bouchon=False) + '<path d="M351 706 l6 -14 M357 706 l2 -16 M362 706 l6 -12" stroke="#C8B48A" stroke-width="2"/>' + fiole(383, 736, 34, 'cyl', '#A8743A', .55))
     # cuillère, brins d'herbe, coupelle, mortier
     s.append(f'<path d="M326 872 L352 878" stroke="{TRAIT}" stroke-width="5.4" stroke-linecap="round"/><path d="M326 872 L352 878" stroke="#B8A890" stroke-width="3" stroke-linecap="round"/><ellipse cx="358" cy="879" rx="7" ry="4" fill="#D8CCB8" stroke="{TRAIT}" stroke-width="1.2"/>')
@@ -860,14 +928,49 @@ def feu(r):
     return ''.join(s)
 
 
+def cremaillere(r):
+    """La crémaillère : une barre de fer forgé scellée dans la pierre, une lame à crans suspendue par un anneau,
+    et un gros crochet qui porte l'anse du chaudron. Fer noirci, martelé, un peu rouillé."""
+    X = 641
+    ouv = ([P(60, AC - AR, FOY), P(60, AC - AR, AS)] + [P(60, AC - AR * math.cos(math.pi * k / 24), AS + AR * math.sin(math.pi * k / 24)) for k in range(1, 24)]
+           + [P(60, AC + AR, AS), P(60, AC + AR, FOY)])
+    i = uid('c')
+    N, F, C = '#0C0809', '#5C4438', '#C09A78'          # contour, fer, arête éclairée
+    s = [f'<clipPath id="{i}"><polygon points="{pts(ouv)}"/></clipPath><g clip-path="url(#{i})">']
+    # barre scellée, un peu irrégulière
+    l = [(566, 763), (600, 765), (640, 768), (690, 771), (736, 775)]
+    s.append(f'<path d="{lisse(l, False)}" stroke="{N}" stroke-width="13" fill="none"/><path d="{lisse(l, False)}" stroke="{F}" stroke-width="9.6" fill="none"/>'
+             f'<path d="{lisse([(x, y - 2.6) for x, y in l], False)}" stroke="{C}" stroke-width="1.8" fill="none" opacity=".55"/>')
+    for x, y in ((596, 765), (616, 766), (668, 770), (690, 771)):      # traces de marteau
+        s.append(f'<ellipse cx="{x}" cy="{y}" rx="5" ry="2.6" fill="#2A2020" opacity=".7"/>')
+    s.append('</g>')
+    # anneau passé sur la barre
+    s.append(f'<ellipse cx="{X}" cy="770" rx="11" ry="12.5" fill="none" stroke="{N}" stroke-width="8.6"/><ellipse cx="{X}" cy="770" rx="11" ry="12.5" fill="none" stroke="{F}" stroke-width="5.2"/>'
+             f'<path d="M{X - 10} 764 A11 12.5 0 0 1 {X + 2} 757.6" stroke="{C}" stroke-width="1.7" fill="none" opacity=".8"/>')
+    # lame à crans
+    g, d = [(X - 7, 779)], [(X + 8, 779)]
+    for k in range(4):
+        y = 783 + k * 8.4
+        d += [(X + 8, y), (X + 17, y - 3.4), (X + 9, y + 6.4)]
+    lame = g + d + [(X + 7, 820), (X - 6, 820)]
+    s.append(poly(lame, '#664C3E', f'stroke="{N}" stroke-width="2.4" stroke-linejoin="round"'))
+    s.append(f'<path d="M{X - 4} 783 V816" stroke="{C}" stroke-width="2" opacity=".7"/><path d="M{X + 5} 784 V816" stroke="#2A2020" stroke-width="2" opacity=".6"/>')
+    for k in range(4):
+        y = 783 + k * 8.4
+        s.append(f'<path d="M{X + 9} {y + .6:.1f} l7 -3" stroke="{C}" stroke-width="1.4" opacity=".8"/>')
+    for x, y in ((X, 790), (X + 1, 808)):       # rouille
+        s.append(f'<ellipse cx="{x}" cy="{y}" rx="4" ry="5" fill="#9A5230" opacity=".45"/>')
+    s.append(f'<circle cx="{X}" cy="786" r="2.4" fill="{C}" stroke="{N}" stroke-width="1.2"/><rect x="{X - 11}" y="812" width="22" height="7.6" rx="2.4" fill="#745646" stroke="{N}" stroke-width="2"/><path d="M{X - 8} 814 H{X + 7}" stroke="{C}" stroke-width="1.3" opacity=".8"/>')
+    # gros crochet, avec sa pointe en volute
+    c = f'M{X} 818 C{X} 826 {X + 13} 826 {X + 13} 836 C{X + 13} 848 {X - 13} 849 {X - 13} 836 C{X - 13} 831 {X - 19} 829 {X - 20} 834'
+    s.append(f'<path d="{c}" stroke="{N}" stroke-width="9.6" fill="none" stroke-linecap="round"/><path d="{c}" stroke="{F}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+             f'<path d="M{X + 11.5} 831 C{X + 14} 842 {X - 8} 847 {X - 11.6} 838" stroke="{C}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/>')
+    return ''.join(s)
+
+
 def chaudron(r):
-    s = ['<g transform="translate(641 776) scale(.93) translate(-641 -776)">']
+    s = [cremaillere(r), '<g transform="translate(641 836) scale(.88) translate(-641 -821)">']
     X, Y = 641, 938
-    # potence
-    s.append(f'<path d="M704 768 V846 M704 776 H622 M704 812 L672 778" stroke="#0C080C" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-             '<path d="M704 768 V846 M704 776 H622 M704 812 L672 778" stroke="#4A444C" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M702 774 H624" stroke="#8A8490" stroke-width="1.4" opacity=".7"/>')
-    for k, y in enumerate((784, 796, 808)):
-        s.append(f'<ellipse cx="{632 + (k % 2)}" cy="{y}" rx="{4.5 if k % 2 else 6}" ry="8" fill="none" stroke="#0C080C" stroke-width="5"/><ellipse cx="{632 + (k % 2)}" cy="{y}" rx="{4.5 if k % 2 else 6}" ry="8" fill="none" stroke="#6A646C" stroke-width="2.4"/>')
     # vapeur verte
     s.append('<g filter="url(#flou8)" opacity=".5" fill="none" stroke="#9FE8A8" stroke-linecap="round"><path d="M622 880 Q606 840 628 812 Q640 790 626 762" stroke-width="13"/><path d="M660 880 Q680 846 660 816 Q650 794 664 770" stroke-width="11"/></g>')
     s.append(f'<ellipse cx="{X}" cy="880" rx="92" ry="60" fill="url(#g-vert)"/>')
@@ -970,7 +1073,7 @@ def lueurs():
     return ('<circle cx="196" cy="368" r="44" fill="url(#g-lune)" opacity=".55"/><path d="M190 347 A22 22 0 1 0 212 381 A19 19 0 0 1 190 347Z" fill="#FFF8DC"/>'
             + ''.join(f'<circle cx="{x}" cy="{y}" r="{k}" fill="#FFFFFF" opacity=".9"/>' for x, y, k in ((122, 452, 1.3), (166, 330, 1.2), (138, 398, 1), (172, 462, 1.5), (205, 452, 1), (118, 520, 1.1), (190, 500, 1), (160, 560, 1.1)))
             + '<g style="mix-blend-mode:screen"><ellipse cx="655" cy="1060" rx="105" ry="80" fill="url(#g-braise)" opacity=".45"/>'
-            '<ellipse cx="641" cy="872" rx="96" ry="62" fill="url(#g-vert)" opacity=".5"/></g>')
+            '<ellipse cx="641" cy="884" rx="92" ry="58" fill="url(#g-vert)" opacity=".5"/></g>')
 
 
 def defs():
@@ -1020,96 +1123,7 @@ def defs():
             + '</defs>')
 
 
-# ------------------------------------------------------------------ la chouette et le flacon (images séparées : ils changent)
-def chouette(dort=False):
-    """La chouette des neiges de trois quarts, plumage dessiné plume à plume ; éveillée avec sa bourse, ou endormie."""
-    r = random.Random(9)
-    s = []
-    def plume(x, y, w, h, rot, c, b='#7E88A4', e=.7):
-        return (f'<path transform="translate({x:.1f} {y:.1f}) rotate({rot:.1f})" d="M{-w * .42:.1f} 0 C{-w * .66:.1f} {h * .5:.1f} {-w * .34:.1f} {h * .92:.1f} 0 {h:.1f} C{w * .34:.1f} {h * .92:.1f} {w * .66:.1f} {h * .5:.1f} {w * .42:.1f} 0Z" fill="{c}" stroke="{b}" stroke-width="{e}"/>')
-    # queue
-    for k, x in enumerate((30, 37, 44)):
-        s.append(plume(x + 6, 138, 11, 38, 24 - k * 7, ('#B8C0D4', '#C8D0E0', '#D4DAE8')[k]))
-    # corps
-    corps = [(52, 66), (38, 88), (32, 116), (38, 144), (56, 160), (80, 164), (102, 158), (114, 140), (118, 114), (112, 88), (102, 68)]
-    d = lisse(corps)
-    s.append(f'<path d="{d}" fill="#E9EDF6" stroke="{TRAIT}" stroke-width="1.8"/><clipPath id="co"><path d="{d}"/></clipPath><g clip-path="url(#co)">')
-    for row in reversed(range(12)):
-        y = 60 + row * 8.6
-        n = 9
-        for k in range(n):
-            x = 44 + (k + (.5 if row % 2 else 0)) * 9.4
-            f = (x - 40) / 80
-            c = mix(mix('#B4BED6', '#FFFFFF', min(1, f * 1.7)), '#FFEFD8', max(0, f - .6) * 1.1)
-            s.append(plume(x + r.uniform(-1, 1), y + r.uniform(-1, 1), 10.5, 17, (x - 78) * -.2, c, '#B4BCD0', .5))
-            s.append(f'<path d="M{x:.1f} {y + 5:.1f} v8" stroke="#C4CCDC" stroke-width=".6"/>')
-            if r.random() < .14:
-                s.append(f'<path d="M{x - 2:.1f} {y + 8:.1f} q2 2.6 4 0" stroke="#7E869C" stroke-width="1.1" fill="none" opacity=".7"/>')
-    s.append('</g>')
-    # aile
-    aile = [(50, 74), (36, 92), (26, 118), (20, 146), (17, 163), (30, 158), (46, 146), (59, 126), (66, 102), (62, 82)]
-    d = lisse(aile)
-    s.append(f'<path d="{d}" fill="#C4CCDE" stroke="{TRAIT}" stroke-width="1.6"/><clipPath id="ai"><path d="{d}"/></clipPath><g clip-path="url(#ai)">')
-    for k in range(7):
-        s.append(plume(56 - k * 4.4, 104 + k * 3, 11, 62 - k * 2, 32 - k * 2.4, mix('#A6B0CA', '#E8ECF6', k / 7), '#6E7894', .8))
-        s.append(f'<path d="M{54 - k * 4.4:.1f} {110 + k * 3} l{-22 + k * 1.4:.1f} {40 - k * 1.5:.1f}" stroke="#7E88A6" stroke-width=".6" opacity=".7"/>')
-    for row in reversed(range(5)):
-        for k in range(7):
-            s.append(plume(64 - k * 6.2 - row * 2, 70 + row * 9 + k * 4, 10.5, 17, 24, mix('#C8D0E2', '#FFFFFF', r.uniform(.3, 1)), '#8C96B0', .6))
-    s.append('</g>')
-    # pattes
-    for x in (74, 94):
-        for q in (-6, 0, 6):
-            s.append(f'<path d="M{x + q} 158 q{q * .4:.1f} 6 {q * .5:.1f} 11" stroke="{TRAIT}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M{x + q} 158 q{q * .4:.1f} 6 {q * .5:.1f} 10" stroke="#E6E2DC" stroke-width="4.8" stroke-linecap="round" fill="none"/><path d="M{x + q * 1.5:.1f} 168 q0 4 -1 6" stroke="#2A2430" stroke-width="2.2" stroke-linecap="round" fill="none"/>')
-        s.append(f'<ellipse cx="{x}" cy="156" rx="13" ry="7" fill="#F4F4F6"/>' + ''.join(plume(x - 9 + k * 4.5, 151, 7, 11, 0, '#FBFBFD', '#A8B0C4', .5) for k in range(5)))
-    # tête
-    tete = [(80, 3), (57, 9), (43, 27), (41, 49), (51, 68), (70, 77), (92, 77), (111, 67), (120, 48), (117, 26), (103, 9)]
-    d = lisse(tete)
-    s.append(f'<ellipse cx="82" cy="78" rx="34" ry="8" fill="#5A6484" opacity=".45" filter="url(#ch-flou)"/>')
-    s.append(f'<path d="{d}" fill="#F2F4FA" stroke="{TRAIT}" stroke-width="1.8"/><clipPath id="te"><path d="{d}"/></clipPath><g clip-path="url(#te)">')
-    for _ in range(330):       # duvet
-        a, q = r.uniform(0, 6.283), r.uniform(.45, 1.02)
-        x, y = 82 + 41 * q * math.cos(a), 41 + 39 * q * math.sin(a)
-        l = r.uniform(4, 8)
-        f = (x - 42) / 78
-        s.append(f'<path d="M{x:.1f} {y:.1f} l{l * math.cos(a) * .9:.1f} {l * math.sin(a) * .9:.1f}" stroke="{mix("#A4AECA", "#FFFFFF", min(1, f * 1.4 + r.uniform(-.2, .3)) if f > 0 else .1)}" stroke-width="{r.uniform(.8, 1.8):.1f}" stroke-linecap="round"/>')
-    for _ in range(12):
-        x, y = r.uniform(62, 106), r.uniform(8, 20)
-        s.append(f'<path d="M{x:.1f} {y:.1f} q1.6 2.4 3.4 0" stroke="#8E96AC" stroke-width="1" fill="none" opacity=".7"/>')
-    # disques du visage
-    for x in (66, 101):
-        s.append(f'<ellipse cx="{x}" cy="46" rx="18.5" ry="21" fill="#FFFFFF"/>')
-        for k in range(34):
-            a = 6.283 * k / 34
-            s.append(f'<path d="M{x + 11 * math.cos(a):.1f} {46 + 12 * math.sin(a):.1f} L{x + r.uniform(16, 19) * math.cos(a):.1f} {46 + r.uniform(18, 21) * math.sin(a):.1f}" stroke="#C4CCDC" stroke-width=".9" opacity=".8"/>')
-    s.append('</g>')
-    if dort:
-        for x in (66, 101):
-            s.append(f'<ellipse cx="{x}" cy="46" rx="12" ry="11" fill="#EDF0F7"/><path d="M{x - 11} 45 Q{x} 55 {x + 11} 45" stroke="{TRAIT}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M{x - 7} 49.6 l-2 3.4 M{x} 51 v4 M{x + 7} 49.6 l2 3.4" stroke="{TRAIT}" stroke-width="1.3" stroke-linecap="round"/><path d="M{x - 10} 39 Q{x} 34 {x + 10} 39" stroke="#C0C8DA" stroke-width="1.4" fill="none"/>')
-    else:
-        for x, k in ((66, .8), (101, -.4)):
-            s.append(f'<circle cx="{x}" cy="45" r="12.4" fill="#1C1418"/><circle cx="{x}" cy="45" r="10.8" fill="url(#ch-iris)"/><circle cx="{x + k}" cy="45" r="7.4" fill="#0C080C"/><circle cx="{x - 2.6}" cy="41.4" r="2.7" fill="#fff"/><circle cx="{x + 3.4}" cy="48.4" r="1.2" fill="#fff" opacity=".8"/>'
-                     f'<path d="M{x - 12} 37 Q{x} 27.5 {x + 12} 37" stroke="#A8B0C6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>')
-    s.append(f'<path d="M84 49 Q78 53 79 60 Q81 67 84 71 Q87 67 89 60 Q90 53 84 49Z" fill="#3A3440" stroke="{TRAIT}" stroke-width="1.3"/><path d="M82.6 53 Q81 58 82.6 63" stroke="#8E88A0" stroke-width="1.4" fill="none" stroke-linecap="round"/>')
-    # lumière : lune à gauche en ombre bleue, feu à droite
-    s.append('<g clip-path="url(#co)"><ellipse cx="42" cy="130" rx="34" ry="52" fill="#4A5688" opacity=".3" filter="url(#ch-flou)"/><ellipse cx="116" cy="118" rx="9" ry="40" fill="#FFB878" opacity=".38" filter="url(#ch-flou)"/><ellipse cx="80" cy="80" rx="36" ry="9" fill="#4A5688" opacity=".35" filter="url(#ch-flou)"/></g>'
-             '<g clip-path="url(#te)"><ellipse cx="44" cy="54" rx="14" ry="34" fill="#4A5688" opacity=".28" filter="url(#ch-flou)"/><ellipse cx="119" cy="46" rx="6" ry="24" fill="#FFB878" opacity=".4" filter="url(#ch-flou)"/></g>')
-    if not dort:       # la bourse
-        s.append('<g transform="translate(118 172) scale(.86) translate(-116 -172)">')
-        s.append(f'<ellipse cx="116" cy="171" rx="25" ry="5" fill="#0A0508" opacity=".5" filter="url(#ch-flou)"/>'
-                 f'<path d="M108 124 Q88 138 91 156 Q94 171 116 171 Q139 171 141 155 Q143 138 124 124Z" fill="url(#ch-bourse)" stroke="{TRAIT}" stroke-width="1.8"/>'
-                 '<path d="M108 128 Q99 142 101 160 M114 128 Q111 146 113 168 M120 128 Q126 144 125 166 M124 127 Q135 140 134 156" stroke="#5E0E18" stroke-width="1.5" fill="none" opacity=".75"/>'
-                 '<path d="M104 134 Q95 146 97 156" stroke="#F08A8A" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>'
-                 f'<path d="M106 125 Q98 113 104 110 Q109 113 112 109 Q116 113 121 109 Q124 113 129 110 Q134 113 126 125Z" fill="#B42A34" stroke="{TRAIT}" stroke-width="1.6"/>'
-                 '<path d="M108 122 l-3 -9 M116 122 v-10 M123 122 l3 -9" stroke="#5E0E18" stroke-width="1.2" opacity=".8"/>'
-                 f'<path d="M104 124 Q116 130 128 124" stroke="{TRAIT}" stroke-width="5.6" fill="none" stroke-linecap="round"/><path d="M104 124 Q116 130 128 124" stroke="#E0B050" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
-                 '<path d="M127 125 q8 4 6 13 M125 126 q3 6 -1 12" stroke="#E0B050" stroke-width="1.9" fill="none" stroke-linecap="round"/>')
-        s.append('</g>')
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 160 182" width="160" height="182"><defs><filter id="ch-flou" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>'
-            '<radialGradient id="ch-iris"><stop offset=".45" stop-color="#FFB400"/><stop offset=".8" stop-color="#FFD040"/><stop offset="1" stop-color="#B86A00"/></radialGradient>'
-            '<radialGradient id="ch-bourse" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#D83A42"/><stop offset=".55" stop-color="#A81E2C"/><stop offset="1" stop-color="#560A16"/></radialGradient></defs>' + ''.join(s) + '</svg>\n')
-
-
+# ------------------------------------------------------------------ le flacon (image séparée : il se remplit)
 def flacon(n):
     """Le flacon de la potion du jour : n ingrédients sur 4."""
     niv = (0, .13, .23, .33, .44)[n]
@@ -1123,8 +1137,6 @@ def ecrire():
     corps = scene()
     s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {L_} {H_}" width="{L_}" height="{H_}">{defs()}{corps}</svg>\n'
     (dos / 'salle-potions-source.svg').write_text(s, encoding='utf-8')
-    (dos / 'chouette-bourse.svg').write_text(chouette(), encoding='utf-8')
-    (dos / 'chouette-endormie.svg').write_text(chouette(True), encoding='utf-8')
     for n in range(5):
         (dos / f'flacon-{n}.svg').write_text(flacon(n), encoding='utf-8')
     return len(s)

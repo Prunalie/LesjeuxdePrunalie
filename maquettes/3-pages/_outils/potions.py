@@ -44,7 +44,7 @@ def salle_svg(S):
     def etiquette(x, y, w, texte, fond, bord, h=34, t=21):
         return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{fond}" stroke="{bord}" stroke-width="2"/>'
                 f'<text x="{x + w / 2}" y="{y + h / 2 + t * .35:.1f}" text-anchor="middle" class="sp-plaque" style="font-size:{t}px">{texte}</text>')
-    flacons = ''.join(f'<image class="fl fl-{n}" href="{S}flacon-{n}.svg" x="35" y="753" width="190" height="180.5"/>' for n in range(5))
+    flacons = ''.join(f'<image class="fl fl-{n}" href="{S}flacon-{n}.svg" x="159" y="704" width="230" height="218.5"/>' for n in range(5))
     return f"""<svg class="salle-dessin" viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice">
   <defs><radialGradient id="sp-lueur"><stop offset="0" stop-color="#FFB050" stop-opacity=".5"/><stop offset=".5" stop-color="#FF8A3A" stop-opacity=".2"/><stop offset="1" stop-color="#FF7A2A" stop-opacity="0"/></radialGradient></defs>
   <image href="objets/salle-potions.webp" width="756" height="1344" preserveAspectRatio="none"/>
@@ -57,19 +57,50 @@ def salle_svg(S):
     <text x="447" y="264" text-anchor="middle" class="sp-plaque" style="font-size:20px">Étagère 3/7</text>
   </a>
   <a class="sp-zone" href="#" data-ouvrir-bourse role="button" aria-label="Ouvrir la bourse de la chouette : 300 pièces">
-    <ellipse cx="160" cy="766" rx="62" ry="8" fill="#0A0508" opacity=".45"/>
-    <image class="chouette-oiseau ch-veille" data-fixe href="{S}chouette-bourse.svg" x="76" y="583" width="165" height="187.7"/>
-    <image class="ch-dort" href="{S}chouette-endormie.svg" x="76" y="583" width="165" height="187.7"/>
+    <ellipse cx="160" cy="764" rx="58" ry="8" fill="#0A0508" opacity=".45"/>
+    <image class="chouette-oiseau ch-veille" data-fixe href="{M}accueil/chouette.svg" x="70" y="572" width="180" height="201"/>
+    <image class="ch-dort" href="{M}accueil/chouette-sieste.svg" x="70" y="572" width="180" height="201"/>
+    <rect x="94" y="606" width="132" height="162" fill="transparent"/>
   </a>
   <a class="sp-zone" href="#" data-demo="Le chaudron : verse tes 7 potions pour faire un vœu et recevoir un nouvel objet (3/7)." role="button" aria-label="Le chaudron : 7 potions font un vœu">
     <rect x="560" y="790" width="164" height="330" fill="transparent"/>
     {etiquette(524, 1112, 206, '7 potions = 1 vœu', '#1B1030', '#E6B85C')}
   </a>
-  <a class="sp-zone" href="#" data-niveau="0" data-demo="La potion du jour : ouvrir la bourse, voter au conseil, proposer une idée, voter au concours d’hier." role="button" aria-label="La potion du jour">
+  <a class="sp-zone" href="#" data-feuille="menu-potion" role="button" aria-haspopup="dialog" aria-label="Le grimoire : la recette de la potion du jour">
+    <polygon points="62,930 70,806 206,800 262,892 230,926" fill="transparent"/>
+  </a>
+  <a class="sp-zone sp-potion" href="#" data-niveau="0" data-feuille="menu-potion" role="button" aria-haspopup="dialog" aria-label="La potion du jour : voir les ingrédients et les actions à faire">
     {flacons}
-    {etiquette(66, 904, 130, 'Potion <tspan class="potion-compte">0 / 4</tspan>', '#8E2136', '#E6B85C')}
+    <rect x="222" y="766" width="106" height="180" fill="transparent"/>
+    {etiquette(209, 906, 130, 'Potion <tspan class="potion-compte">0 / 4</tspan>', '#8E2136', '#E6B85C')}
   </a>
 </svg>"""
+
+
+def menu_potion(img, S):
+    """La feuille qui s'ouvre quand on touche la potion (ou le grimoire) : les 4 ingrédients et les actions à faire."""
+    lignes = [
+        ('bourse', 'Ouvrir la bourse du matin', 'pièce d’or · auprès de la chouette',
+         '<button class="btn-or pm-btn" type="button" data-fermer data-vers-chouette>J’y vais</button>'),
+        ('conseil', 'Voter au conseil', 'plume · classe tes 3 favoris', '<a class="btn-or pm-btn" href="p3-concours.html#e-t-demain">J’y vais</a>'),
+        ('idee', 'Proposer une idée', 'pétale · thème, couleur, objet', '<a class="btn-or pm-btn" href="p3-concours.html#une-idee">J’y vais</a>'),
+        ('duels', 'Voter au concours d’hier', 'cristal · 0/5 duels', '<a class="btn-or pm-btn" href="p3-concours.html#e-t-hier">J’y vais</a>'),
+    ]
+    lis = ''.join(f'<li class="ingredient" data-ingredient="{c}"><img src="{S}ingredient-{c}-vide.svg" alt=""><span class="pm-txt"><b>{t}</b><small>{st}</small></span>'
+                  f'{b}<span class="pm-ok">✓<span class="sr"> fait</span></span></li>' for c, t, st, b in lignes)
+    fl = ''.join(f'<img class="fl fl-{n}" src="{S}flacon-{n}.svg" alt="">' for n in range(5))
+    return f"""<div class="feuille-voile" id="menu-potion" hidden>
+  <div class="feuille pm-feuille" role="dialog" aria-modal="true" aria-labelledby="pm-t">
+    <button class="pm-croix" type="button" data-fermer aria-label="Fermer">✕</button>
+    <div class="pm-tete" data-niveau="0">
+      <span class="pm-flacon">{fl}</span>
+      <div><small class="pm-date">Mardi 29 décembre</small><h2 id="pm-t">Potion du jour</h2>
+        <p><b><span class="potion-compte">0 / 4</span> ingrédients</b> · série de 3 jours</p></div>
+    </div>
+    <ul class="pm-liste">{lis}</ul>
+    <p class="pm-note">Potion terminée : elle rejoint ton étagère (3/7), et ta bourse passe à 340 🪙 demain.</p>
+  </div>
+</div>"""
 
 
 def construire(g):
@@ -81,7 +112,8 @@ def construire(g):
   {salle_svg(S)}
   <p class="sp-bulle etat-attend">Ta bourse t’attend&nbsp;! <b>300 🪙</b></p>
   <p class="sp-bulle etat-fait" hidden>Bourse récoltée · à demain&nbsp;!</p>
-</section>"""
+</section>
+{menu_potion(img, S)}"""
     page('p3-potions.html', 'Salle des potions', 'potions', c)
     h = (ICI / 'p3-potions.html').read_text(encoding='utf-8')
     h = remplacer_onglets(h, 'potions', ICO).replace('<body>', '<body class="ecran-unique page-potions">').replace('href="boutique.html"', 'href="p3-village.html"')
@@ -105,6 +137,7 @@ def construire(g):
     h = (ICI / 'p3-concours.html').read_text(encoding='utf-8')
     h = remplacer_onglets(h, 'concours', ICO).replace('<body>', '<body class="ecran-unique page-concours">')
     h = h.replace('href="boutique.html"', 'href="p3-village.html"').replace('(Boutique)', '(Mon village · le Brocanteur)')
+    h = h.replace('<a class="e-raccourci" href="#" data-demo="Ouvre le formulaire « Proposer une idée »', '<a class="e-raccourci" id="une-idee" href="#" data-demo="Ouvre le formulaire « Proposer une idée »', 1)
     (ICI / 'p3-concours.html').write_text(h, encoding='utf-8')
 
     # ---- les autres pages de la proposition 3 passent à 4 onglets
