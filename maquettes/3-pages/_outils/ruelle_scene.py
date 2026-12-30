@@ -177,6 +177,20 @@ def sur(m, a, h, d, corps, ech=1, **kw):
     return g_(x, y, m.k(a, d) * ech, corps, **kw)
 
 
+def face(m, a, h, d, corps, ech=1):
+    """Un dessin plaqué sur un plan parallèle au mur : il est donc tourné vers la rue, et non vers nous."""
+    e = 12
+    (x, y), (x1, y1), (x0, y0) = m(a, h, d), m(a + e, h, d), m(a - e, h, d)
+    (u1, v1), (u0, v0) = m(a, h - e, d), m(a, h + e, d)
+    q = [ech * v / (2 * e) for v in (x1 - x0, y1 - y0, u1 - u0, v1 - v0)]
+    return f'<g transform="matrix({q[0]:.4f} {q[1]:.4f} {q[2]:.4f} {q[3]:.4f} {x:.1f} {y:.1f})">{corps}</g>'
+
+
+def loin(m, l):
+    """Range des positions de la plus lointaine à la plus proche."""
+    return sorted(l, reverse=m.cote == 'g')
+
+
 def au_sol(x, z, corps, ech=1, h=0, **kw):
     if h == HTR:            # sur un trottoir : on suit la rue qui s'évase
         x += math.copysign(ev(z), x)
@@ -248,7 +262,7 @@ def plante(r):
 
 def lanterne(w=1.0):
     """Lanterne de fer forgé (origine : le haut de la cage), avec son verre allumé."""
-    return ('<circle cx="0" cy="20" r="70" fill="url(#g-halo)"/>'
+    return ('<circle cx="0" cy="20" r="46" fill="url(#g-halo)" opacity=".6"/>'
             f'<path d="M-13 8 L-8.5 36 H8.5 L13 8Z" fill="url(#g-verre)" stroke="#120C10" stroke-width="2.4" stroke-linejoin="round"/>'
             '<ellipse cx="0" cy="24" rx="4.6" ry="8" fill="#FFFBE0"/><path d="M-4.4 8 L-3 36 M4.4 8 L3 36" stroke="#120C10" stroke-width="1.5"/>'
             '<path d="M-15 8 H15 L9 -1 H-9Z" fill="#2A2228" stroke="#120C10" stroke-width="1.6" stroke-linejoin="round"/><path d="M-6 -1 Q0 -9 6 -1Z" fill="#3A3036" stroke="#120C10" stroke-width="1.4"/><circle cx="0" cy="-8" r="2.2" fill="#2A2228" stroke="#120C10" stroke-width="1"/>'
@@ -316,7 +330,7 @@ def rouleaux_couches(r, cs, l=64, d=15):
 
 def panier(r):
     s = ombre(27, 7)
-    for x, l, c, c2, a in ((-10, 56, '#D07A8A', '#F6E0D0', -13), (0, 64, '#4E8A8E', '#E6D090', -3), (9, 58, '#C89A5A', '#8A3A3A', 9), (3, 50, '#7A5AA0', '#E8D8F0', 16)):
+    for x, l, c, c2, a in ((-10, 38, '#D07A8A', '#F6E0D0', -5), (10, 38, '#7A5AA0', '#E8D8F0', 5), (0, 42, '#4E8A8E', '#E6D090', 0)):
         s += g_(x, -14, 1, rouleau(l, 10, c, c2, int(l) % 2), rot=a)
     s += '<path d="M-22 -30 Q0 -22 22 -30 L18 -2 Q0 5 -18 -2Z" fill="#A87A44" ' + T_ + '/>'
     for j in range(5):
@@ -410,6 +424,79 @@ def vase(c, h=26):
             f'<path d="M-4 0 H4 Q11 {-h * .35:.1f} 7 {-h * .62:.1f} Q3 {-h * .78:.1f} 5 {-h} H-5 Q-3 {-h * .78:.1f} -7 {-h * .62:.1f} Q-11 {-h * .35:.1f} -4 0Z" fill="url(#{i})" {T_}/><path d="M-7 {-h * .5:.1f} Q0 {-h * .44:.1f} 7 {-h * .5:.1f}" stroke="{ton(c, .4)}" stroke-width="1.2" fill="none"/>')
 
 
+CADRAN = ('<circle r="11.5" fill="#FBF2D8" stroke="#C89A40" stroke-width="3"/><circle r="13" fill="none" stroke="#1C1220" stroke-width="1"/>'
+          '<path d="M0 0 V-8 M0 0 L5.6 3" stroke="#2A1810" stroke-width="1.8" stroke-linecap="round"/>'
+          + ''.join(f'<circle cx="{8.8 * math.cos(k * .5236):.1f}" cy="{8.8 * math.sin(k * .5236):.1f}" r=".9" fill="#2A1810"/>' for k in range(12)))
+
+
+def comtoise_v(m, a, h, d):
+    """Horloge comtoise adossée au mur, tournée vers la rue."""
+    c = '#7E4628'
+    s = boite(m, a - 17, a + 17, h, h + 16, d, d + 26, c) + boite(m, a - 13, a + 13, h + 16, h + 60, d + 3, d + 22, ton(c, 1.08))
+    s += rect(m, a - 8, a + 8, h + 21, h + 55, d + 22.3, '#3A1E12', f'stroke="{ton(c, 1.5)}" stroke-width="1"')
+    s += face(m, a, h + 55, d + 22.6, '<path d="M0 1 V22" stroke="#E0B050" stroke-width="1.6"/><circle cy="25" r="5" fill="url(#g-laiton)" stroke="#1C1220" stroke-width=".8"/>')
+    s += boite(m, a - 17, a + 17, h + 60, h + 90, d, d + 26, ton(c, 1.12)) + boite(m, a - 20, a + 20, h + 90, h + 95, d - 2, d + 30, ton(c, 1.25))
+    return s + face(m, a, h + 75, d + 26.4, CADRAN)
+
+
+def commode_v(m, a0, a1, h, d, c='#8A5230'):
+    """Commode à tiroirs, de face pour qui passe dans la rue."""
+    s = ''.join(boite(m, a, a + 5, h, h + 7, e, e + 5, ton(c, .8), .8) for a in loin(m, (a0 + 1, a1 - 6)) for e in (d + 2, d + 24))
+    s += boite(m, a0, a1, h + 6, h + 34, d, d + 30, c) + boite(m, a0 - 3, a1 + 3, h + 34, h + 38, d - 1, d + 33, ton(c, 1.25))
+    n = 3
+    for k in range(n):
+        b0, b1 = a0 + (a1 - a0) * k / n + 2.5, a0 + (a1 - a0) * (k + 1) / n - 2.5
+        for t in (0, 1):
+            s += rect(m, b0, b1, h + 9 + t * 12.5, h + 19 + t * 12.5, d + 30.3, ton(c, 1.12), f'stroke="{ton(c, .45)}" stroke-width="1.2"')
+            x, y = m((b0 + b1) / 2, h + 14 + t * 12.5, d + 32); q = m.k((b0 + b1) / 2)
+            s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.7 * q:.1f}" fill="url(#g-laiton)" stroke="{TRAIT}" stroke-width=".6"/>'
+    return s
+
+
+def pendule_v(m, a, h, d):
+    return (boite(m, a - 12, a + 12, h, h + 4, d, d + 14, '#C89A48', .9) + boite(m, a - 9, a + 9, h + 4, h + 24, d + 2, d + 12, '#D8AE58', .9)
+            + boite(m, a - 11, a + 11, h + 24, h + 27, d, d + 14, '#E0BC68', .9) + face(m, a, h + 14, d + 12.4, CADRAN, .62))
+
+
+def tableau_v(m, a, h, d, w, ht, r):
+    """Un tableau pendu par deux cordons au rail du mur."""
+    return face(m, a, h, d, f'<path d="M{-w * .36:.1f} {-ht} L0 {-ht - 13} L{w * .36:.1f} {-ht}" fill="none" stroke="#5A3A20" stroke-width="1.3"/><circle cy="{-ht - 13}" r="2" fill="url(#g-laiton)" {T_}/>' + tableau(w, ht, r))
+
+
+def chaise_v(m, a, h, c='#8A5A36'):
+    """Une chaise cannée, le dos contre la boutique, tournée vers la rue."""
+    l, d0, d1 = 19, 26, 62
+    p = lambda b, e, h0, h1, q=c: boite(m, b - 2.2, b + 2.2, h + h0, h + h1, e - 2.4, e + 2.4, q, .9)
+    x, y = m(a, h, (d0 + d1) / 2)
+    s = f'<ellipse cx="{x:.1f}" cy="{y + 2:.1f}" rx="{27 * m.k(a):.1f}" ry="{9 * m.k(a):.1f}" fill="#0A0610" opacity=".45" filter="url(#flou2)"/>'
+    lo, pr = loin(m, (a - l + 2, a + l - 2))
+    s += p(lo, d0, 0, 42) + p(lo, d1, 0, 42) + boite(m, min(lo, pr), max(lo, pr), h + 14, h + 17, d0 - 1, d0 + 1, c, .8)
+    s += boite(m, lo - 1, lo + 1, h + 18, h + 21, d0, d1, c, .8) + p(pr, d0, 0, 42) + boite(m, pr - 1, pr + 1, h + 18, h + 21, d0, d1, c, .8) + p(pr, d1, 0, 42)
+    # dossier
+    s += p(lo, d0, 42, 92) + boite(m, a - 5, a + 5, h + 50, h + 86, d0 - 1, d0 + 1, ton(c, 1.05), .9)
+    s += boite(m, a - l + 2, a + l - 2, h + 52, h + 56, d0 - 1.4, d0 + 1.4, c, .8) + boite(m, a - l - 1, a + l + 1, h + 84, h + 94, d0 - 2, d0 + 2.4, ton(c, 1.15), .9) + p(pr, d0, 42, 86)
+    # assise cannée
+    s += boite(m, a - l, a + l, h + 40, h + 45, d0 - 2, d1 + 3, ton(c, 1.1), .9)
+    b = lambda u, v: m(a - l + 3 + (2 * l - 6) * u, h + 45.4, d0 + 2 + (d1 - d0 - 2) * v)
+    s += poly([b(0, 0), b(1, 0), b(1, 1), b(0, 1)], '#E0BC78', f'stroke="{TRAIT}" stroke-width=".7"')
+    for k in range(1, 7):
+        for u0, v0, u1, v1 in ((k / 7, 0, k / 7, 1), (0, k / 7, 1, k / 7)):
+            (xa, ya), (xb, yb) = b(u0, v0), b(u1, v1)
+            s += f'<path d="M{xa:.1f} {ya:.1f} L{xb:.1f} {yb:.1f}" stroke="#9A7038" stroke-width=".8" opacity=".8"/>'
+    return s
+
+
+def pile_v(m, a, h, d, cs, l=36, p=24):
+    """Tissus pliés, bien empilés, la tranche vers la rue."""
+    s = ''
+    for k, c in enumerate(cs):
+        y = h + k * 7
+        s += boite(m, a - l / 2, a + l / 2, y, y + 6.6, d, d + p, c, .9)
+        for t in (2.2, 4.4):
+            s += rect(m, a - l / 2 + 1, a + l / 2 - 1, y + t, y + t + .6, d + p + .3, ton(c, .6))
+    return s
+
+
 def charrette(r):
     """Le petit chariot de livres devant chez Célestine."""
     s = ombre(46, 8, 1)
@@ -470,7 +557,7 @@ def corniche(m, a0, a1, h, coul):
 VOLET = '#2F6A5C'
 
 
-def fenetre(m, ac, h0, h1, r, w=24, vol=22, bac=None, balcon=False, rideau='#FFF0C0', keystone=True, ferme=False):
+def fenetre(m, ac, h0, h1, r, w=24, vol=22, bac=None, balcon=False, rideau='#FFF0C0', keystone=True, allumee=True):
     """Fenêtre allumée : encadrement de pierre, rideaux, petits bois, volets à lames, bac de géraniums ou balcon."""
     a0, a1 = ac - w, ac + w
     P0 = '#CDB692'
@@ -478,7 +565,9 @@ def fenetre(m, ac, h0, h1, r, w=24, vol=22, bac=None, balcon=False, rideau='#FFF
     if keystone:
         s.append(boite(m, ac - 7, ac + 7, h1 - 1, h1 + 13, 0, 5, ton(P0, 1.08)))
     s.append(niche(m, a0, a1, h0, h1, 2.5, -9, '#7E6A58', '#F2BE62', '#C8B090', '#4A3A34'))
-    s.append(rect(m, a0, a1, h0, h1, -9, 'url(#g-fenetre)'))
+    s.append(rect(m, a0, a1, h0, h1, -9, 'url(#g-fenetre)' if allumee else '#38426A'))
+    if not allumee:
+        rideau = '#8088A8'
     # rideaux : deux pans froncés
     for sens in (-1, 1):
         for k in range(4):
@@ -543,7 +632,7 @@ def boutique(m, A0, A1, coul, nom, contenu, r, vit, porte, pilastres, ouverte=Fa
     v0, v1 = vit
     # l'intérieur éclairé de la vitrine
     i = uid('c')
-    ouv = [m(v0, HI, 8), m(v1, HI, 8), m(v1, HV0, 8), m(v0, HV0, 8)]
+    ouv = [m(v0, HV1, 8), m(v1, HV1, 8), m(v1, HV0, 8), m(v0, HV0, 8)]
     s.append(f'<clipPath id="{i}"><polygon points="{pts(ouv)}"/></clipPath><g clip-path="url(#{i})">')
     s.append(niche(m, v0, v1, HV0, HI, 8, -78, '#B07A46', '#D89A50', '#9A6236', '#5A3420'))
     s.append(rect(m, v0, v1, HV0, HI, -78, 'url(#g-vitrine)'))
@@ -555,11 +644,14 @@ def boutique(m, A0, A1, coul, nom, contenu, r, vit, porte, pilastres, ouverte=Fa
     s.append('<g filter="url(#peint)">')
     # châssis, imposte à petits carreaux, appui
     s.append(boite(m, v0 - 5, v0, HV0 - 2, HI + 4, 8, 13, cl) + boite(m, v1, v1 + 5, HV0 - 2, HI + 4, 8, 13, cl))
-    s.append(boite(m, v0 - 5, v1 + 5, HI, HI + 6, 8, 13, cl) + boite(m, v0 - 5, v1 + 5, HV1 - 2.5, HV1 + 2.5, 8, 14, cl))
-    n = max(3, round((v1 - v0) / 46)) if m.cote != 'f' else 6
-    for k in range(1, n):
-        a = v0 + w * k / n
-        s.append(boite(m, a - 1.6, a + 1.6, HV1, HI, 8, 12, cl, .8))
+    n = max(3, round((v1 - v0) / 50)) if m.cote != 'f' else 6
+    s.append(rect(m, v0, v1, HV1, HI, 8.4, ton(c, .7)))
+    for k in range(n):
+        a, b = v0 + w * k / n + 2.4, v0 + w * (k + 1) / n - 2.4
+        s.append(rect(m, a, b, HV1 + 4, HI - 1, 8.6, ('#F0C274', '#E6B262', '#F4CC84')[k % 3], f'stroke="{f}" stroke-width="1.4"'))
+        (xa, ya), (xb, yb), (xc, yc) = m(a + 1, HI - 3, 8.7), m(b - 1, HI - 3, 8.7), m(a + 1, HV1 + 6, 8.7)
+        s.append(f'<polygon points="{xa:.1f},{ya:.1f} {(xa + xb) / 2:.1f},{(ya + yb) / 2:.1f} {xc:.1f},{yc:.1f}" fill="#FFF6D8" opacity=".35"/>')
+    s.append(boite(m, v0 - 5, v1 + 5, HI, HI + 6, 8, 13, cl) + boite(m, v0 - 5, v1 + 5, HV1 - 4, HV1 + 3, 8, 14, cl))
     if m.cote in 'gd':
         a = v0 + w * .5
         s.append(boite(m, a - 2, a + 2, HV0, HV1, 8, 13, cl, .9))
@@ -656,69 +748,80 @@ def vit_livres(m, v0, v1, h0, h1, r):
     return ''.join(s)
 
 
-def vit_tapissier(m, v0, v1, h0, h1, r):
-    s = []
+def vu(m, v0, v1):
+    """t de 0 à 1 sur la partie du fond visible depuis la rue (le pilier le plus proche en cache un bout)."""
+    a, b = {'g': (.27, 1), 'd': (0, .73)}.get(m.cote, (0, 1))
+    return lambda t: v0 + (v1 - v0) * (a + (b - a) * t)
+
+
+def mur_du_fond(m, v0, v1, h0, papier, raie, bois_):
+    """Le mur au fond de la vitrine : lambris en bas, papier peint rayé au-dessus."""
     w = v1 - v0
-    # papier peint à rayures et médaillons sur le mur du fond
-    for k in range(22):
-        a = v0 - 60 + (w + 160) * k / 22
-        s.append(rect(m, a, a + (w + 160) / 44, h0, h1 + 20, -77, '#E8B87A', 'opacity=".55"'))
-    for k in range(14):
-        for j in range(4):
-            x, y = m(v0 - 40 + k * w / 11, h0 + 24 + j * 42 + (21 if k % 2 else 0), -76)
-            s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="3" ry="5.4" fill="#B85A4A" opacity=".55"/>')
-    # rideau rouge au fond, retenu
-    for k in range(7):
-        a = v1 - 16 + k * 9
-        s.append(poly([m(a, h1 + 10, -60), m(a + 10, h1 + 10, -60), m(a + 12 - (6 - k) * 1.5, h0, -60), m(a + 2 - (6 - k) * 1.5, h0, -60)], ton('#A82A34', (.7, 1.15, .85)[k % 3]), f'stroke="{TRAIT}" stroke-width=".5"'))
-    # grands coupons suspendus en bandes
-    for k, (c, c2) in enumerate((('#3E6A9A', '#E8D8A0'), ('#5A9A8A', '#F6EED8'), ('#B89AC8', '#FFFFFF'), ('#E8D8B0', '#B85A5A'), ('#C86A5A', '#F6E0B0'))):
-        a = v0 + w * (.56 + k * .085)
-        s.append(sur(m, a, h0 + 26, -56, rouleau(104 - (k % 2) * 8, 17, c, c2, k % 2)))
-    s.append(boite(m, v0 + w * .5, v1 + 30, h0 + 134, h0 + 138, -62, -50, '#8A5632', .8))
-    s.append(boite(m, v0 + w * .52, v1 + 20, h0, h0 + 26, -66, -44, '#7A4A2C', .9))
-    # le fauteuil, les rouleaux couchés, des bobines
-    s.append(sur(m, v0 + w * .4, h0 + 2, -34, fauteuil(r), .88))
-    s.append(sur(m, v0 + w * .06, h0 + 3, -14, rouleaux_couches(r, ((-16, -9, '#C04A5A'), (-14, -24, '#4E8A7A'), (-18, -39, '#D8A050'), (-12, -54, '#7A6AB0')), 62, 15), .82))
-    for k, c in enumerate(('#E0B050', '#C04A5A', '#4E7AB0', '#6A9A5A')):
-        s.append(sur(m, v0 + w * (.7 + k * .062), h0 + 2, -12, f'<rect x="-6" y="-15" width="12" height="13" fill="{c}" {T_}/><path d="M-6 -12 h12 M-6 -9 h12 M-6 -6 h12" stroke="{ton(c, .6)}" stroke-width=".9"/><rect x="-8" y="-18" width="16" height="3.4" rx="1.5" fill="#B88A50" {T_}/><rect x="-8" y="-3" width="16" height="3.4" rx="1.5" fill="#B88A50" {T_}/>', 1.05))
+    s = [rect(m, v0 - 60, v1 + 60, h0, h0 + 140, -77.5, papier)]
+    for k in range(0, 26, 2):
+        a = v0 - 60 + (w + 120) * k / 26
+        s.append(rect(m, a, a + (w + 120) / 26, h0, h0 + 140, -77, raie))
+    s.append(rect(m, v0 - 60, v1 + 60, h0, h0 + 34, -76.5, bois_, f'stroke="{TRAIT}" stroke-width=".8"'))
+    for k in range(9):
+        a = v0 - 30 + (w + 60) * k / 9
+        s.append(rect(m, a + 4, a + (w + 60) / 9 - 4, h0 + 6, h0 + 28, -76, ton(bois_, 1.1), f'stroke="{ton(bois_, .5)}" stroke-width="1"'))
+    return ''.join(s) + boite(m, v0 - 60, v1 + 60, h0 + 34, h0 + 38, -77, -72, ton(bois_, 1.25), .8)
+
+
+def vit_tapissier(m, v0, v1, h0, h1, r):
+    """Les tissus bien rangés : une rangée de rouleaux debout, trois piles pliées devant."""
+    f = vu(m, v0, v1)
+    s = [mur_du_fond(m, v0, v1, h0, '#F2D29A', '#E8BE84', '#8E5A36')]
+    s.append(boite(m, v0 - 30, v1 + 30, h0, h0 + 12, -70, -40, '#A06C42', .9))
+    cs = (('#B8404E', '#F6DCC0'), ('#D8874A', '#FFF0D0'), ('#D8B050', '#8A5A2A'), ('#6A9A64', '#EAF2D0'), ('#3E8A8E', '#E6E0B8'), ('#3E6AA0', '#E0E8F4'), ('#7E5AA6', '#F0E0F6'))
+    for a, k in loin(m, [(f(.07 + k * .143), k) for k in range(7)]):
+        s.append(sur(m, a, h0 + 12, -55, rouleau(74, 23 if m.cote == 'plat' else 20, *cs[k], k % 2)))
+    for a, k in loin(m, [(f(.16 + k * .33) - (14 if m.cote == 'g' else 0), k) for k in range(3)]):
+        s.append(pile_v(m, a, h0, -26, (('#7E5AA6', '#D8A0B0', '#F0DCC0'), ('#3E6AA0', '#8AB4C8', '#F0E4C8'), ('#6A9A64', '#C8D098', '#F4E8C8'))[k], 42, 26))
     return ''.join(s)
 
 
 def vit_brocanteur(m, v0, v1, h0, h1, r):
-    s = []
-    w = v1 - v0
-    # assiettes, horloges et tableaux accrochés
-    for k in range(9):
-        a = v0 + w * (.02 + k * .118)
-        hh = h0 + (122, 98, 128, 104, 126, 96, 124, 104, 126)[k]
-        if k % 3 == 1:
-            s.append(sur(m, a, hh - 14, -74, tableau(30, 34, r), 1.0))
-        else:
-            c = ('#E8E0D0', '#A8C0D8', '#F0D8C0')[k % 3]
-            s.append(sur(m, a, hh, -74, f'<circle r="12" fill="{c}" {T_}/><circle r="7.6" fill="none" stroke="#4A6A9A" stroke-width="1.6"/><circle r="2.6" fill="#4A6A9A"/>' if k % 2 else f'<circle r="13" fill="#7A4426" {T_}/><circle r="10" fill="#FBF2D8" {T_}/><path d="M0 0 V-7 M0 0 L5 2" stroke="#2A1810" stroke-width="1.4"/>'))
-    # buffet bas avec vases, comtoise, lampe, cadre
-    s.append(boite(m, v0 + w * .4, v0 + w * .74, h0, h0 + 42, -70, -44, '#7A4426', 1))
-    for k in range(3):
-        a = v0 + w * (.42 + k * .105)
-        s.append(panneau(m, a, a + w * .09, h0 + 6, h0 + 36, -43.6, '#8A5230'))
-    for k, (c, h) in enumerate((('#4A7AB0', 30), ('#E8E0D0', 24), ('#B85A4A', 28))):
-        s.append(sur(m, v0 + w * (.45 + k * .1), h0 + 42, -56, vase(c, h)))
-    s.append(sur(m, v0 + w * .8, h0 + 1, -44, comtoise(), 1.0))
-    s.append(sur(m, v0 + w * .12, h0 + 1, -34, gueridon(), 1.05) + sur(m, v0 + w * .12, h0 + 36, -34, lampe(), .98))
-    s.append(sur(m, v0 + w * .3, h0 + 1, -26, cadre(34, 44, '#6A8A7A'), 1.0))
-    s.append(sur(m, v0 + w * .56, h0 + 1, -14, pendule(), .95) + sur(m, v0 + w * .68, h0 + 1, -12, vase('#E8DCC8', 22)) + sur(m, v0 + w * .42, h0 + 1, -14, vase('#C89A40', 18)))
-    s.append(sur(m, v0 + w * .94, h0 + 1, -16, vase('#7A9AB8', 30)) + sur(m, v0 + w * .02, h0 + 1, -14, vase('#A85A6A', 24)))
+    """Trois beaux meubles, le dos au mur, tournés vers la rue : l'horloge, la commode et sa lampe, le guéridon."""
+    f = vu(m, v0, v1)
+    s = [mur_du_fond(m, v0, v1, h0, '#E8CE9C', '#DDBB84', '#7A4C30')]
+    s.append(tableau_v(m, f(.56), h0 + 58, -75, 50, 30, r))
+    s.append(comtoise_v(m, f(.12), h0, -72))
+    s.append(commode_v(m, f(.29), f(.69), h0, -72))
+    s.append(sur(m, f(.37), h0 + 38, -56, lampe(), .74) + sur(m, f(.61), h0 + 38, -54, vase('#4A7AB0', 24)))
+    s.append(sur(m, f(.87), h0 + 1, -46, gueridon(), .95) + pendule_v(m, f(.87), h0 + 32, -54))
     return ''.join(s)
 
 
 def dedans_livres(m, p0, p1, r):
-    s = [poly([m(p0 - 10, 3, -78), m(p1 + 10, 3, -78), m(p1, 3, 8), m(p0, 3, 8)], '#A87444')]
+    ZM = ZF + 330                      # le mur du fond
+    dm = ZF - ZM
+    s = [rect(m, -140, 140, 0, 240, dm, '#C08A50'), rect(m, -140, 140, 0, 240, dm, 'url(#g-vitrine)', 'opacity=".7"')]
+    # parquet : des lames qui fuient, plus sombres au fond
+    s.append(poly([m(-140, 1, dm), m(140, 1, dm), m(140, 1, 8), m(-140, 1, 8)], '#A8713F'))
+    for k in range(20):
+        a = -20 + k * 8
+        s.append(poly([m(a, 1, dm), m(a + 8, 1, dm), m(a + 8, 1, 8), m(a, 1, 8)], ton('#B07A46', r.uniform(.86, 1.12)), 'stroke="#5E3A20" stroke-width=".7"'))
     for k in range(5):
-        a = p0 + (p1 - p0) * k / 5
-        s.append('<path d="M{:.1f} {:.1f} L{:.1f} {:.1f}" stroke="#6A4224" stroke-width="1"/>'.format(*m(a, 3, 8), *m(a + 2, 3, -78)))
-    for h in (14, 52, 90, 128):
-        s.append(livres_rang(m, p0 - 6, p1 + 6, h, 30, -70, r) + boite(m, p0 - 8, p1 + 8, h - 5, h, -78, -62, '#8A5430', .7))
+        z = -40 - k * 62
+        s.append('<path d="M{:.1f} {:.1f} L{:.1f} {:.1f}" stroke="#5E3A20" stroke-width=".6" opacity=".6"/>'.format(*m(p0 - 20, 1, z), *m(p1 + 20, 1, z)))
+    # au fond, une bibliothèque plus petite, dans la pénombre
+    s.append(boite(m, 30, 128, 0, 150, dm, dm + 18, '#6E4226', .8))
+    for h in (8, 46, 84):
+        s.append(rect(m, 34, 124, h, h + 33, dm + 18.2, '#3E2214') + livres_rang(m, 35, 123, h, 27, dm + 18.6, r))
+    s.append(rect(m, 28, 130, 0, 150, dm + 19, '#5A3018', 'opacity=".22"'))
+    # tapis rouge dans l'allée
+    t = lambda e: [m(50 + e, 1.6, dm + 70 + e * 2), m(80 - e, 1.6, dm + 70 + e * 2), m(80 - e, 1.6, -50 - e * 2), m(50 + e, 1.6, -50 - e * 2)]
+    s.append(poly(t(0), '#8E2A38', f'stroke="{TRAIT}" stroke-width=".8"') + poly(t(4), 'none', 'stroke="#E0B45E" stroke-width="1"'))
+    # un petit guéridon de lecture avec quelques livres
+    table = (ombre(15, 4) + tige('M0 -2 V-26 M0 -8 Q-8 -5 -10 0 M0 -8 Q8 -5 10 0', 3, '#6A3E22') + f'<ellipse cx="0" cy="-28" rx="17" ry="4.4" fill="#A06A3C" {T_}/>'
+             + f'<rect x="-10" y="-35" width="19" height="5" fill="#2F5A8A" {T_}/><rect x="-8" y="-40" width="17" height="5" fill="#B8404E" {T_}/><rect x="-9" y="-45" width="16" height="5" fill="#C9A04A" {T_}/>')
+    s.append(sur(m, 97, 1, -150, table, 1.0))
+    # une petite suspension au milieu de la pièce
+    x, y = m(74, 118, -210)
+    s.append(f'<path d="M{x:.1f} {y - 60:.1f} V{y - 7:.1f}" stroke="#2A1810" stroke-width="1.2"/><circle cx="{x:.1f}" cy="{y:.1f}" r="20" fill="url(#g-halo)"/><path d="M{x - 7:.1f} {y:.1f} Q{x:.1f} {y - 13:.1f} {x + 7:.1f} {y:.1f}Z" fill="#2E6A50" {T_}/><ellipse cx="{x:.1f}" cy="{y:.1f}" rx="5" ry="1.8" fill="#FFF6C8"/>')
+    # le jour entre par la porte : seuil clair
+    s.append(poly([m(p0, 2, 8), m(p1, 2, 8), m(p1 - 6, 2, -46), m(p0 - 6, 2, -46)], '#FFE0A0', 'opacity=".22"'))
     return ''.join(s)
 
 
@@ -754,6 +857,8 @@ def scene():
     A(sol(r))
     A(maison_celestine(r))
     A(maisons_cotes(r))
+    for x, y, k in lanternes():
+        A(g_(x, y, k, lanterne()))
     A(devant(r))
     A(lumieres())
     A(apres(r))
@@ -798,7 +903,7 @@ def petite_maison(x0, x1, y0, y1, r, c, etages, cheminee, sens):
 
 
 def fond_gauche(r):
-    s = [petite_maison(150, 270, 238, 640, r, '#6E5E66', ((193, 266, True), (193, 344, True), (193, 420, False)), 214, 1)]
+    s = [petite_maison(150, 270, 238, 640, r, '#6E5E66', ((193, 266, False), (193, 344, True), (193, 420, False)), 214, 1)]
     # mur du haut des marches, avec son passage voûté
     s.append('<g filter="url(#taille)">')
     for k in range(15):
@@ -831,22 +936,18 @@ def fond_gauche(r):
     s.append('</g></g>')
     # rampe, plantes sur les marches, lanternes
     s.append(tige('M190 786 L212 626 M190 786 V812 M197 736 V768 M204 684 V712 M212 626 V652', 2.4, '#2A2430', 2))
-    s.append(g_(198, 698, .62, pot_fleuri(r, ('#E07A8A', '#F0A0A8', '#F6E0E0'))) + g_(226, 668, .5, pot_fleuri(r, ('#A08AD8', '#C8B0F0'))) + g_(240, 838, .7, pot_fleuri(r, ('#8A9AE0', '#C8D0FF', '#FFFFFF'))))
-    s.append(lierre([(182, 470), (206, 462), (226, 476), (246, 470)], r, 1.3, 7, 13) + lierre([(190, 474), (186, 510), (194, 548)], r, .9, 6, 7) + lierre([(236, 474), (244, 500), (240, 520)], r, .8, 6, 6))
-    s.append(g_(227, 541, .62, lanterne()) + g_(209, 612, .78, bras(-1, 26) + lanterne()))
+    s.append(g_(228, 668, .5, pot_fleuri(r, ('#A08AD8', '#C8B0F0'))))
+    s.append(lierre([(182, 470), (206, 462), (226, 476), (246, 470)], r, 1.3, 7, 13) + lierre([(190, 474), (186, 510), (194, 548)], r, .9, 6, 7))
     return ''.join(s)
 
 
 def fond_droite(r):
-    s = [petite_maison(492, 612, 238, 760, r, '#6A5C68', ((510, 262, True), (510, 342, True), (510, 420, False), (510, 520, True)), 548, -1)]
+    s = [petite_maison(492, 612, 238, 790, r, '#6A5C68', ((510, 262, False), (510, 342, True), (510, 420, False), (510, 520, False)), 548, -1)]
     # maison plus proche sur la droite, porte voûtée
     s.append(f'<path d="M540 800 V672 Q540 640 562 638 Q586 640 586 672 V800Z" fill="#9A8478" {T_}/><path d="M546 800 V676 Q546 648 564 646 Q586 648 586 676 V800Z" fill="#4A2E22" {T_}/>')
     s.append(''.join(f'<path d="M{551 + k * 7} {656 - (k > 0) * 6} V800" stroke="#2A1810" stroke-width="1.2"/>' for k in range(5)) + '<path d="M546 700 h30 M546 760 h30" stroke="#1E1A22" stroke-width="3"/><circle cx="570" cy="732" r="2.6" fill="#C9A04A"/>')
     # la rue pavée qui file derrière
     s.append('<clipPath id="c-ven"><polygon points="488,772 600,762 600,880 488,880"/></clipPath><g clip-path="url(#c-ven)">' + paves(r, 1064, 1330, 100, 330, 24) + '</g>')
-    s.append(g_(550, 806, .72, buis(r)) + g_(514, 822, .74, pot_fleuri(r, ('#E08AA0', '#F6C8D0'))))
-    s.append(g_(526, 712, .72, bras(-1, 22) + lanterne()))
-    s.append(lierre([(536, 640), (560, 612), (580, 604)], r, 1.0, 6.5, 8) + lierre([(538, 640), (534, 676), (528, 700)], r, .9, 6, 6))
     return ''.join(s)
 
 
@@ -932,6 +1033,7 @@ def sol(r):
     T1 = '#8E8082'
     s.append('<g filter="url(#pave)">')
     for sg in (-1, 1):
+        s.append(poly([P(sg * (e + ev(zz)), hh, zz) for e, hh, zz in ((BORD, 0, 440), (BORD, 0, ZB), (222, HTR, ZB), (222, HTR, 440))], '#43363C'))
         z = 440
         while z < ZB:
             l = min(r.uniform(52, 78), ZB - z)
@@ -981,22 +1083,19 @@ def maison_celestine(r):
     s.append(f'<rect x="{x0}" y="0" width="{x1 - x0}" height="566" fill="url(#g-zinc)" {T_}/>' + ''.join(f'<rect x="{x0 - 2}" y="{y}" width="{x1 - x0 + 4}" height="7" fill="#8A8898" {T_}/>' for y in (108, 246, 372, 500)))
     s.append(boutique(C, -121, 121, '#1F5E40', ('CÉLESTINE', (-90, 90)), vit_livres, r, (-91, 27), (45, 94), ((-121, -101), (101, 121)), ouverte=True, interieur=dedans_livres))
     # le battant ouvert, tourné vers nous
-    q = [P(94, 176, ZF - 10), P(66, 176, ZF - 56), P(66, 5, ZF - 56), P(94, 5, ZF - 10)]
+    q = [P(95, 176, ZF - 14), P(119, 176, ZF - 52), P(119, 5, ZF - 52), P(95, 5, ZF - 14)]     # grand ouvert, rabattu contre le pilastre
     f = lambda a, t: tuple(q[1][i] * (1 - a) * (1 - t) + q[0][i] * a * (1 - t) + q[2][i] * (1 - a) * t + q[3][i] * a * t for i in (0, 1))
     sub = lambda a0, a1, t0, t1: [f(a0, t0), f(a1, t0), f(a1, t1), f(a0, t1)]
-    s.append('<g filter="url(#peint)">' + poly(sub(0, 1, 0, 1), '#2A7250', f'stroke="{TRAIT}" stroke-width="1.6"') + poly(sub(.16, .84, .06, .62), 'url(#g-vitrine)', f'stroke="{TRAIT}" stroke-width="1.2"')
-             + poly(sub(.2, .5, .08, .6), '#FFF4D0', 'opacity=".35"') + poly(sub(.16, .84, .69, .95), '#1A4E36', 'stroke="#0E2E20" stroke-width="1.2"') + poly(sub(.26, .74, .73, .91), '#2A7250', 'stroke="#4A9A70" stroke-width=".8"') + '</g>')
+    s.append('<g filter="url(#peint)">' + poly(sub(0, 1, 0, 1), '#2A7250', f'stroke="{TRAIT}" stroke-width="1.6"') + poly(sub(.16, .84, .06, .62), '#4E8A72', f'stroke="{TRAIT}" stroke-width="1.2"')
+             + poly(sub(.24, .42, .09, .6), '#FFF4D8', 'opacity=".4"') + poly(sub(.5, .58, .09, .6), '#FFF4D8', 'opacity=".3"') + poly(sub(.16, .84, .69, .95), '#1A4E36', 'stroke="#0E2E20" stroke-width="1.2"') + poly(sub(.26, .74, .73, .91), '#2A7250', 'stroke="#4A9A70" stroke-width=".8"') + '</g>')
     x, y = f(.1, .54)
     s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="url(#g-laiton)" {T_}/>')
     # le chat noir sur le balcon, lierre
     s.append('<g filter="url(#taille)">' + boite(C, -4, 6, 312, 322, 0, 9, PIER) + boite(C, 62, 72, 312, 322, 0, 9, PIER) + boite(C, -8, 78, 321, 329, 0, 16, ton(PIER, 1.12)) + '</g>')
     s.append(g_(412, 526, .98, chat()))
     s.append(lierre([(262, 556), (256, 500), (262, 440), (256, 390), (270, 350), (264, 318)], r, 1.15, 7.5, 9) + lierre([(262, 390), (284, 376), (314, 370)], r, 1.0, 6.5, 6) + lierre([(262, 552), (290, 546), (322, 552), (354, 544)], r, 1.1, 7, 7) + lierre([(262, 440), (280, 452), (288, 474)], r, .8, 6, 5))
-    s.append(lierre([(504, 830), (508, 740), (500, 650), (506, 560), (500, 470), (506, 380), (500, 290), (494, 230), (470, 204), (436, 196), (412, 192)], r, 1.35, 8, 9)
+    s.append(lierre([(505, 588), (506, 552), (500, 470), (506, 380), (500, 290), (494, 230), (470, 204), (436, 196), (412, 192)], r, 1.35, 8, 9)
              + lierre([(500, 392), (474, 376), (440, 370)], r, 1.0, 6.5, 6) + lierre([(502, 556), (478, 542), (452, 548)], r, 1.0, 6.5, 6))
-    for sg in (-1, 1):
-        x, y = C(sg * 111, 216, 24)
-        s.append(g_(x, y, .72, lanterne()))
     return ''.join(s)
 
 
@@ -1019,15 +1118,11 @@ def maisons_cotes(r):
         z1, z2 = (848, 660)
         sg = 1 if g else -1
         s.append(fenetre(m, sg * z1, 342, 456, r, 37, 41, bac=geran) + fenetre(m, sg * z1, 524, 640, r, 37, 41, bac=mauve if g else geran))
-        s.append(fenetre(m, sg * z2, 342, 456, r, 37, 41, bac=mauve if g else geran, rideau='#D88A7A' if not g else '#C8B0E0') + fenetre(m, sg * z2, 524, 640, r, 37, 41, balcon=True))
+        s.append(fenetre(m, sg * z2, 342, 456, r, 37, 41, bac=mauve if g else geran, allumee=False) + fenetre(m, sg * z2, 524, 640, r, 37, 41, balcon=True))
         s.append(fenetre(m, sg * z1, 706, 822, r, 37, 41, bac=geran) + '</g>')
     s.append(lierre([(0, 268), (24, 262), (40, 284), (38, 320), (30, 344)], r, 1.0, 8, 9) + lierre([(716, 0), (722, 40), (712, 92)], r, 1.2, 9, 11) + lierre([(6, 0), (30, 26), (48, 40)], r, 1.0, 9, 10))
     s.append(boutique(G, 440, 1048, '#8E1C2A', ('LE TAPISSIER', (664, 1036)), vit_tapissier, r, (704, 1004), (566, 676), ((684, 696), (1014, 1048))))
     s.append(boutique(D, -1048, -440, '#1D4A8C', ('LE BROCANTEUR', (-1036, -664)), vit_brocanteur, r, (-1004, -704), (-676, -566), ((-1048, -1014), (-696, -684))))
-    # grandes lanternes
-    for m, a, sens in ((G, 772, -1), (D, -772, 1)):
-        x, y = m(a, 326, 46)
-        s.append(g_(x, y, 1.12, bras(sens, 26) + lanterne()))
     return ''.join(s)
 
 
@@ -1037,43 +1132,43 @@ def devant(r):
     rose, rouge = ('#F0A0B0', '#F6D8D8', '#E8C060'), ('#D8404A', '#F0787A', '#F6B0A8')
     # chez Célestine
     s.append(au_sol(-112, 1036, plante(r), 1.0, 8))
-    s.append(au_sol(106, 1036, buis(r), 1.04, 8))
+    s.append(au_sol(141, 1036, buis(r), 1.0, 8))
     s.append(au_sol(-52, 1020, charrette(r), .98, 0))
     ard = lambda a, h, d=0: (a * .94 + h * .1, -h)
     s.append(au_sol(18, 1018, ombre(20, 5) + tige('M12 -50 L25 -1', 3, BOIS) + f'<path d="M-18 -2 L-12 -58 L17 -62 L14 -5Z" fill="#8A5C34" {T_}/><path d="M-14 -8 L-9 -54 L13.4 -57.4 L10.6 -11Z" fill="#26302E" {T_}/>'
                     + ecrire(lambda a, h, d: (a * .96 + (h - 30) * .1, -h - a * .1), 'LIVRES', -9, 11, 40, 45.5, 0, '#F4EEDC', False) + '<path d="M0 -36 l1.4 3.2 l3.4 .3 l-2.6 2.2 l.9 3.4 l-3 -1.8 l-3 1.8 l.9 -3.4 l-2.6 -2.2 l3.4 -.3Z" fill="#F0D070"/>'
                     + ecrire(lambda a, h, d: (a * .96 + (h - 30) * .1, -h - a * .1), 'DU JOUR', -11, 10, 17, 21.5, 0, '#F4EEDC', False), .98, 0))
-    # chez le Tapissier
+    # un pot de fleurs au bout de chaque trottoir ; un panier de tissus d'un côté, une chaise de l'autre
     H = HTR
-    s.append(au_sol(-184, 962, pot_fleuri(r, rouge, 32), 1.02, H))
-    s.append(au_sol(-188, 900, caisse(30, 20, 7) + g_(4, -26, 1, pile_tissus(('#C89A5A', '#7A5AA0', '#D8C0A0'))), .8, H))
-    s.append(au_sol(-184, 822, panier(r), 1.0, H))
-    s.append(au_sol(-182, 730, chaise('#B8885A', False) + g_(0, -44, .98, pile_tissus()), .92, H))
-    # chez le Brocanteur
-    s.append(au_sol(180, 962, pot_fleuri(r, rose, 32), 1.02, H))
-    s.append(au_sol(182, 892, chaise(), .92, H, miroir=True))
-    s.append(au_sol(196, 792, g_(-2, 0, 1, cadre(40, 62, '#B8C4CC'), rot=9) + g_(12, 2, 1, cadre(34, 48, '#9AAAB8'), rot=14), 1.0, H))
-    s.append(au_sol(178, 806, caisse(40, 26, 8) + g_(2, -29, 1.0, pendule()), .98, H))
-    s.append(au_sol(184, 706, cage(), 1.0, H))
+    s.append(au_sol(-184, 962, pot_fleuri(r, rouge, 32), 1.02, H) + au_sol(-182, 822, panier(r), .94, H))
+    s.append(au_sol(180, 962, pot_fleuri(r, rose, 32), 1.02, H) + chaise_v(D, -822, H))
     return ''.join(s)
 
 
 # ------------------------------------------------------------------ la lumière
+LANT = [(G, 690), (G, 1031), (C, -111), (C, 111), (D, -1031), (D, -690)]      # une sur chaque pilastre
+
+
+def lanternes():
+    """(x, y, échelle) de chaque lanterne : même modèle, même hauteur, donc un rythme régulier le long de la rue."""
+    return [(*m(a, 214, 27 if m is C else 30), m.k(a) * .68) for m, a in LANT]
+
+
 def lumieres():
     R = f'<rect width="{L_}" height="{H_}" '
     s = [R + 'fill="url(#g-nuit)" style="mix-blend-mode:multiply"/>', R + 'fill="url(#g-coin)" style="mix-blend-mode:multiply"/>']
     s.append('<g style="mix-blend-mode:soft-light">')
-    for x, y, rx, ry in ((380, 800, 250, 230), (92, 850, 170, 220), (664, 850, 170, 220), (66, 600, 130, 130), (690, 600, 130, 130)):
+    for x, y, rx, ry in ((380, 800, 250, 230), (92, 850, 170, 220), (664, 850, 170, 220)):
         s.append(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="url(#g-chaud)"/>')
     s.append('</g><g style="mix-blend-mode:screen">')
-    for x, y, rx, ry, op in ((380, 905, 190, 86, .5), (150, 960, 120, 120, .42), (606, 960, 120, 120, .42), (348, 700, 110, 90, .4), (100, 850, 100, 130, .3), (660, 850, 100, 130, .3)):
+    for x, y, rx, ry, op in ((380, 900, 170, 70, .36), (150, 950, 100, 100, .28), (606, 950, 100, 100, .28), (348, 700, 100, 80, .24), (100, 850, 90, 110, .18), (660, 850, 90, 110, .18)):
         s.append(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="url(#g-halo2)" opacity="{op}"/>')
     # fenêtres allumées
-    for m, a, w in ((C, 2, 25), (G, 848, 37), (G, 660, 37), (D, -848, 37), (D, -660, 37)):
-        for h in (399, 582, 764):
+    for m, a, hs in ((C, 2, (399, 582, 764)), (G, 848, (399, 582, 764)), (G, 660, (582,)), (D, -848, (399, 582, 764)), (D, -660, (582,))):
+        for h in hs:
             x, y = m(a, h)
             if y > -40:
-                s.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{62 * m.k(a):.0f}" ry="{84 * m.k(a):.0f}" fill="url(#g-halo2)" opacity=".34"/>')
+                s.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{50 * m.k(a):.0f}" ry="{70 * m.k(a):.0f}" fill="url(#g-halo2)" opacity=".2"/>')
     s.append('</g>')
     return ''.join(s)
 
@@ -1081,9 +1176,8 @@ def lumieres():
 def apres(r):
     """Par-dessus la nuit : les flammes des lanternes, les lettres d'or qui accrochent la lumière."""
     s = ['<g style="mix-blend-mode:screen">']
-    L = [(*G(772, 326, 46), 1.12), (*D(-772, 326, 46), 1.12), (*C(-111, 216, 24), .72), (*C(111, 216, 24), .72), (227, 541, .62), (209, 612, .78), (526, 712, .72)]
-    for x, y, k in L:
-        s.append(f'<circle cx="{x:.1f}" cy="{y + 22 * k:.1f}" r="{84 * k:.0f}" fill="url(#g-halo2)" opacity=".75"/><circle cx="{x:.1f}" cy="{y + 22 * k:.1f}" r="{22 * k:.0f}" fill="url(#g-coeur)"/>')
+    for x, y, k in lanternes():
+        s.append(f'<circle cx="{x:.1f}" cy="{y + 22 * k:.1f}" r="{62 * k:.0f}" fill="url(#g-halo2)" opacity=".5"/><circle cx="{x:.1f}" cy="{y + 22 * k:.1f}" r="{17 * k:.0f}" fill="url(#g-coeur)" opacity=".8"/>')
     s.append('</g>')
     return ''.join(s)
 

@@ -33,9 +33,9 @@ def ruelle_svg():
     nouveau = '<g transform="translate(458 560) rotate(6)"><rect x="-47" y="-17" width="94" height="33" rx="9" fill="#C0394F" stroke="#FFF3D6" stroke-width="2.4"/><text y="6.5" text-anchor="middle" class="ru-pastille">Nouveau</text></g>'
     deux = '<circle cx="172" cy="548" r="17" fill="#C0394F" stroke="#FFF3D6" stroke-width="2.4"/><text x="172" y="555" text-anchor="middle" class="ru-pastille">2</text>'
     lueurs = ''.join(f'<circle class="ru-lueur" style="animation-delay:{-d}s" cx="{x}" cy="{y}" r="{q}" fill="url(#ru-lum)"/>'
-                     for x, y, q, d in ((115, 582, 78, 0), (640, 582, 78, 1.1), (270, 652, 52, .6), (486, 652, 52, 1.9), (209, 628, 52, 2.3), (526, 726, 50, 1.5), (227, 553, 42, .9)))
+                     for x, y, q, d in ((57, 760, 58, 0), (191, 654, 40, 1.1), (270, 653, 40, 2.2), (485, 653, 40, .6), (565, 654, 40, 1.7), (699, 760, 58, 2.8)))
     return f"""<svg class="place ruelle-dessin" viewBox="0 0 756 1344" preserveAspectRatio="xMidYMid slice" aria-labelledby="v-t">
-  <defs><radialGradient id="ru-lum"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".6"/><stop offset=".4" stop-color="#FFB850" stop-opacity=".22"/><stop offset="1" stop-color="#FF9A3A" stop-opacity="0"/></radialGradient></defs>
+  <defs><radialGradient id="ru-lum"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".45"/><stop offset=".4" stop-color="#FFB850" stop-opacity=".22"/><stop offset="1" stop-color="#FF9A3A" stop-opacity="0"/></radialGradient></defs>
   <image href="objets/ruelle.webp" width="756" height="1344" preserveAspectRatio="none"/>
   <g aria-hidden="true">{lueurs}<g class="ru-zz"><text x="436" y="496">z</text><text x="445" y="484">z</text><text x="456" y="470">z</text></g></g>
   {boutique('celestine', 'La Boutique de Célestine', 'livres du jour', '252,556 504,556 504,852 252,852', nouveau)}
