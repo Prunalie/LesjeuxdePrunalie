@@ -2,7 +2,7 @@
 
 Le décor est une image (objets/ruelle.webp) dessinée en perspective par ruelle_scene.py ; ici, la page :
 les zones à toucher par-dessus le décor, et l'intérieur des trois boutiques (Célestine et ses livres,
-le Tapissier, le Brocanteur). Appelé par generer.py : ruelle.construire(globals()).
+le Tapissier, le Brocanteur). L'intérieur de Célestine est dessiné par celestine_scene.py. Appelé par generer.py : ruelle.construire(globals()).
 """
 
 ENCRE = '#3A2620'          # contours brun foncé
@@ -45,40 +45,6 @@ def ruelle_svg():
 
 
 # ------------------------------------------------------------------ personnages
-def celestine_svg(pied=False):
-    """Célestine : magicienne douce d'âge mûr, cheveux argentés en chignon avec une étoile,
-    lunettes rondes, robe bleu nuit brodée d'étoiles dorées."""
-    corps_bas = ''
-    if pied:
-        corps_bas = (f'<path d="M58 210 Q50 300 40 372 H160 Q150 300 142 210Z" fill="#26335E" {T2}/>'
-                     + ''.join(f'<path d="M{x} {y} l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z" fill="#E6B85C"/>' for x, y in ((70, 260), (110, 300), (130, 250), (80, 330), (124, 345), (96, 240)))
-                     + f'<path d="M40 372 Q100 384 160 372" fill="none" stroke="#E6B85C" stroke-width="3"/>'
-                     + f'<ellipse cx="80" cy="376" rx="14" ry="6" fill="#3A2620"/><ellipse cx="122" cy="376" rx="14" ry="6" fill="#3A2620"/>')
-    return f"""<svg class="perso-celestine" viewBox="0 0 200 {390 if pied else 230}" aria-hidden="true">
-  {corps_bas}
-  <path d="M40 230 Q42 150 70 136 H130 Q158 150 160 230Z" fill="#26335E" {T2}/>
-  <path d="M70 136 Q100 176 130 136" fill="#1B2548" {T}/>
-  <path d="M86 140 L100 168 L114 140" fill="none" stroke="#E6B85C" stroke-width="2.4"/>
-  {''.join(f'<path d="M{x} {y} l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2Z" fill="#E6B85C"/>' for x, y in ((60, 180), (132, 172), (76, 210), (120, 205), (146, 214), (52, 214)))}
-  <path d="M44 200 Q30 150 52 120" fill="none" stroke="#B58AD6" stroke-width="10" stroke-linecap="round" opacity=".55"/>
-  <rect x="90" y="118" width="20" height="22" fill="#F2C9A8" {T}/>
-  <ellipse cx="100" cy="96" rx="34" ry="38" fill="#F7D4B6" {T2}/>
-  <path d="M64 96 Q60 50 100 46 Q140 50 136 96 Q132 70 112 66 Q96 76 74 72 Q66 80 64 96Z" fill="#D8D8E4" {T2}/>
-  <circle cx="100" cy="40" r="18" fill="#D8D8E4" {T2}/>
-  <path d="M90 34 Q100 28 110 34" fill="none" stroke="#B8B8C8" stroke-width="1.6"/>
-  <path d="M116 28 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3Z" fill="#FFD76A" {T}/>
-  <circle cx="86" cy="98" r="10" fill="#FFF8EF" fill-opacity=".35" stroke="#C9A04A" stroke-width="2"/>
-  <circle cx="114" cy="98" r="10" fill="#FFF8EF" fill-opacity=".35" stroke="#C9A04A" stroke-width="2"/>
-  <path d="M96 98 H104" stroke="#C9A04A" stroke-width="2"/>
-  <path d="M81 99 q5 -4 10 0 M109 99 q5 -4 10 0" fill="none" stroke="{ENCRE}" stroke-width="2" stroke-linecap="round"/>
-  <path d="M80 84 q6 -3 12 0 M108 84 q6 -3 12 0" fill="none" stroke="#A8A8B8" stroke-width="2" stroke-linecap="round"/>
-  <path d="M100 102 q-3 8 1 10" fill="none" stroke="#D89A80" stroke-width="1.6"/>
-  <path d="M90 118 Q100 126 110 118" fill="none" stroke="#B85A60" stroke-width="2.2" stroke-linecap="round"/>
-  <circle cx="78" cy="112" r="6" fill="#F2A8A8" opacity=".55"/><circle cx="122" cy="112" r="6" fill="#F2A8A8" opacity=".55"/>
-  <circle cx="64" cy="106" r="3" fill="#FFD76A" {T}/><circle cx="136" cy="106" r="3" fill="#FFD76A" {T}/>
-</svg>"""
-
-
 def brocanteur_svg(pied=False):
     """Le brocanteur : vieux monsieur sympathique, grosse moustache blanche, tablier, loupe."""
     bas = ''
@@ -112,28 +78,6 @@ def brocanteur_svg(pied=False):
 </svg>"""
 
 
-def livre_ferme(coul, coul_fonce, nom, nouveau=False):
-    """Un livre fermé debout : couverture, dos, tranche des pages, coins dorés, cachet de cire, étiquette."""
-    ruban = ('<g transform="translate(70 6) rotate(30)"><rect x="-18" y="-7" width="44" height="14" fill="#C0394F" stroke="#3A2620" stroke-width="1.2"/>'
-             '<text x="4" y="4" text-anchor="middle" class="livre-new">NEW</text></g>' if nouveau else '')
-    return f"""<svg class="livre-dessin" viewBox="0 0 100 132" aria-hidden="true">
-  <ellipse cx="52" cy="128" rx="44" ry="4" fill="#000" opacity=".3"/>
-  <path d="M86 8 H92 Q96 8 96 12 V122 Q96 126 92 126 H86Z" fill="#FFF8EF" {T}/>
-  <path d="M88 14 V120 M91 14 V120" stroke="#E0D4C0" stroke-width="1"/>
-  <rect x="8" y="4" width="82" height="122" rx="5" fill="{coul}" {T2}/>
-  <rect x="8" y="4" width="14" height="122" rx="4" fill="{coul_fonce}" {T}/>
-  <path d="M10 22 H22 M10 108 H22" stroke="#E6B85C" stroke-width="2.4"/>
-  <rect x="27" y="10" width="57" height="110" rx="3" fill="none" stroke="#E6B85C" stroke-width="1.4"/>
-  <path d="M76 4 H90 V18 Z M76 126 H90 V112 Z" fill="#E6B85C" {T}/>
-  <rect x="31" y="40" width="49" height="24" rx="3" fill="#FFF8EF" {T}/>
-  <foreignObject x="31" y="40" width="49" height="24"><div xmlns="http://www.w3.org/1999/xhtml" class="livre-nom">{nom}</div></foreignObject>
-  <circle cx="56" cy="92" r="11" fill="#9E3346" {T}/><circle cx="56" cy="92" r="7" fill="none" stroke="#C0475B" stroke-width="1.6"/>
-  <path d="M56 86 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6Z" fill="#E6B85C"/>
-  <path d="M50 102 l-3 9 l5 -3 l3 4 l1 -10Z" fill="#9E3346" {T}/>
-  {ruban}
-</svg>"""
-
-
 # ------------------------------------------------------------------ la page
 def construire(g):
     img, S, ICO, page, ICI = g['img'], g['S'], g['ICO'], g['page'], g['ICI']
@@ -144,13 +88,17 @@ def construire(g):
         return (f'<div class="vue-tete"><button class="vue-retour" type="button" {attr}>{libelle}</button>'
                 f'<div class="vue-titre"><span><b>{nom}</b><small>{sous}</small></span></div></div>')
 
-    LIVRES = [('#26335E', '#1B2548', 'Constellation', True), ('#9E3346', '#6A2436', 'Champignons', False),
-              ('#3E7C59', '#24503A', 'Chambre de fée', False), ('#5A3E78', '#3A2650', 'Sorcière', False),
-              ('#C8693E', '#8A4A2A', 'Cottage anglais', False), ('#1F6B70', '#134548', 'Conte oriental', True)]
-    livres = ''.join(f'<button class="livre" type="button" data-ouvrir="vue-livre" aria-label="Ouvrir le livre {n}">{livre_ferme(c, cf, n, nv)}</button>'
-                     if n == 'Constellation' else
-                     f'<button class="livre" type="button" data-demo="Ouvre le livre « {n} » (même écran que Constellation)." aria-label="Livre {n}">{livre_ferme(c, cf, n, nv)}</button>'
-                     for c, cf, n, nv in LIVRES)
+    LIVRES = [('constellation', 'Constellation', True), ('champignons', 'Champignons', False), ('chambre-de-fee', 'Chambre de fée', False),
+              ('sorciere', 'Sorcière', False), ('cottage-anglais', 'Cottage anglais', False), ('conte-oriental', 'Conte oriental', True)]
+    RUBAN = ('<svg class="cel-ruban" viewBox="0 0 64 34" aria-hidden="true"><path d="M2 4 L56 2 L62 30 L10 31 L14 18Z" fill="#8A2032" transform="translate(1.5 2)" opacity=".55"/>'
+             '<path d="M2 4 L56 2 L62 30 L10 31 L14 18Z" fill="#D03A4A" stroke="#1C1220" stroke-width="2" stroke-linejoin="round"/><text x="36" y="22.5" text-anchor="middle">NEW</text></svg>')
+    def livre(cle, n, neuf):
+        action = 'data-ouvrir="vue-livre"' if cle == 'constellation' else f'data-demo="Ouvre le livre « {n} » (même écran que Constellation)."'
+        return (f'<button class="cel-livre" type="button" {action} aria-label="Ouvrir le livre {n}{", nouveau" if neuf else ""}">'
+                f'<img src="objets/celestine-livre-{cle}.webp" alt="" width="340" height="400">{RUBAN if neuf else ""}</button>')
+    rayons = ''.join(f'<div class="cel-rayon">{"".join(livre(*l) for l in rang)}</div>' for rang in (LIVRES[:3], LIVRES[3:]))
+    lueurs = ''.join(f'<circle class="ru-lueur" style="animation-delay:{-d}s" cx="{x}" cy="{y}" r="{q}" fill="url(#cel-lum)"/>'
+                     for x, y, q, d in ((118, 290, 84, 0), (638, 290, 84, 1.3), (170, 276, 30, .5), (242, 322, 24, 2), (572, 260, 30, 1), (530, 304, 26, 2.6)))
 
     PAGE = [('mve68l2an7mb44', 'Loveuse', 'common', True), ('mve68nedmi6qd0', 'Canapé', 'common', True), ('mve68ilwn4r9q5', 'Table', 'rare', True),
             ('mve68fa8zgoaug', 'Armoire', 'epic', False), ('mve68rbpq91xj9', 'Tapis', 'common', True), ('mve68u7xurv2t3', 'Lit', 'rare', False),
@@ -217,17 +165,26 @@ def construire(g):
   </div>
 </div>
 
-<section class="vue vue-boutique vue-celestine" id="vue-celestine" hidden aria-label="La Boutique de Célestine">
-  {tete('celestine', 'La Boutique de Célestine', 'les livres changent à minuit')}
-  <div class="cel-scene">
-    <div class="cel-fond" aria-hidden="true"></div>
-    {celestine_svg()}
-    <div class="cel-comptoir" aria-hidden="true"></div>
-    <p class="bulle">Mes livres sont bien réveillés ce matin&nbsp;!</p>
+<section class="vue vue-celestine" id="vue-celestine" hidden aria-label="La Boutique de Célestine">
+  <div class="cel-salle">
+    <svg class="cel-decor" viewBox="0 0 756 782" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><radialGradient id="cel-lum"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".5"/><stop offset=".4" stop-color="#FFB850" stop-opacity=".2"/><stop offset="1" stop-color="#FF9A3A" stop-opacity="0"/></radialGradient></defs>
+      <image href="objets/celestine-salle.webp" width="756" height="782" preserveAspectRatio="none"/>{lueurs}
+    </svg>
+    <button class="cel-retour" type="button" data-retour aria-label="Retour à la ruelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+    <h2 class="cel-enseigne"><img src="objets/celestine-enseigne.webp" alt="La Boutique de Célestine, les livres changent à minuit" width="896" height="272"></h2>
   </div>
-  <h3 class="titre-section">Les livres du jour</h3>
-  <div class="etagere-livres">{livres}</div>
-  <button class="btn-or" type="button" data-demo="Ouvre la bibliothèque : tous les livres de Célestine, rangés par collections.">Voir tous les livres</button>
+  <div class="cel-comptoir">
+    <img class="cel-bois" src="objets/celestine-comptoir.webp" alt="">
+    <img class="cel-perso" src="objets/celestine.webp" alt="Célestine, la renarde libraire">
+    <p class="bulle cel-bulle">Mes livres sont bien réveillés ce matin&nbsp;!</p>
+    <img class="cel-pose" src="objets/celestine-livre-pose.webp" alt="">
+    <button class="cel-tous" type="button" data-demo="Ouvre la bibliothèque : tous les livres de Célestine, rangés par collections.">
+      <img src="objets/celestine-pile.webp" alt=""><span>Tous les livres</span>
+    </button>
+    <h3 class="cel-plaque"><img src="objets/celestine-plaque.webp" alt="Livres du jour" width="594" height="101"></h3>
+    {rayons}
+  </div>
 </section>
 
 <section class="vue vue-boutique vue-livre" id="vue-livre" hidden aria-label="Le livre Constellation">
@@ -284,16 +241,13 @@ def construire(g):
     h = (ICI / 'p3-village.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique page-village page-ruelle">')
     (ICI / 'p3-village.html').write_text(h.replace('href="boutique.html"', 'href="p3-village.html"'), encoding='utf-8')
 
-    # pièces détachées réutilisables (personnages, livres) ; les devantures de face sont dans objets/devanture-*.webp
+    # pièces détachées réutilisables ; Célestine et ses livres sont dans objets/celestine*.webp ; les devantures de face sont dans objets/devanture-*.webp
     dos = ICI / 'svg' / 'ruelle'; dos.mkdir(parents=True, exist_ok=True)
     def svg_seul(nom, w, h, contenu):
         (dos / nom).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{contenu}</svg>\n', encoding='utf-8')
     def sans_classe(s):
         return s.split('>', 1)[1].rsplit('</svg>', 1)[0]
-    svg_seul('celestine.svg', 200, 390, sans_classe(celestine_svg(True)))
     svg_seul('brocanteur.svg', 200, 390, sans_classe(brocanteur_svg(True)))
-    for c1, c2, n, nv in LIVRES:
-        svg_seul(f'livre-{n.lower().replace(" ", "-").replace("é", "e").replace("è", "e")}.svg', 100, 132, sans_classe(livre_ferme(c1, c2, n, nv)).replace('<foreignObject', '<!--').replace('</foreignObject>', '-->'))
     svg_seul('livre-ouvert.svg', 360, 230, f'''<path d="M10 20 Q100 4 180 20 Q260 4 350 20 V214 Q260 198 180 214 Q100 198 10 214Z" fill="#8A4A2A" {T2}/>
 <path d="M18 22 Q100 10 180 26 V206 Q100 192 18 206Z" fill="#FFF8EF" {T}/><path d="M342 22 Q260 10 180 26 V206 Q260 192 342 206Z" fill="#FFF8EF" {T}/>
 <path d="M180 26 V206" stroke="#C9B89A" stroke-width="3"/>''')

@@ -779,33 +779,10 @@ a { text-decoration: none; }
 .ruelle { background: #2A1B3D; }
 
 /* Célestine : la boutique */
-.vue-celestine, .vue-brocanteur, .vue-tapissier, .vue-livre { padding-bottom: 20px; }
-.cel-scene { position: relative; height: 230px; border-radius: 16px; overflow: hidden; border: 1.5px solid rgba(230,184,92,.55);
-  background: radial-gradient(ellipse at 50% 30%, #3A4A80, #1B2548 75%); }
-.cel-fond { position: absolute; inset: 0;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,.18) 9px 10px) 0 18px / 100% 46px no-repeat,
-    linear-gradient(#5A3520, #5A3520) 0 64px / 100% 6px no-repeat,
-    repeating-linear-gradient(90deg, #9E3346 0 8px, #3B6FB5 8px 15px, #E6B85C 15px 21px, #3E7C59 21px 29px, #B58AD6 29px 35px, #E58CA0 35px 42px) 0 26px / 100% 38px no-repeat,
-    repeating-linear-gradient(90deg, #26335E 0 9px, #C8693E 9px 15px, #7FB0E0 15px 23px, #F4D58A 23px 29px, #5A3E78 29px 37px) 0 82px / 100% 36px no-repeat,
-    linear-gradient(#5A3520, #5A3520) 0 118px / 100% 6px no-repeat; opacity: .75; }
-.perso-celestine { position: absolute; left: 8px; bottom: 22px; width: 190px; }
-.cel-comptoir { position: absolute; left: -2px; right: -2px; bottom: 0; height: 58px; border-top: 3px solid #E6B85C;
-  background: linear-gradient(#8A5A3A, #5A3520); box-shadow: 0 -6px 12px rgba(0,0,0,.35); }
+.vue-brocanteur, .vue-tapissier, .vue-livre { padding-bottom: 20px; }
 .bulle { position: absolute; right: 10px; top: 14px; max-width: 150px; margin: 0; padding: 10px 12px; border-radius: 16px;
   background: #FFF8EF; color: #5A3E3A; font: 700 15px/1.2 var(--corps, serif); border: 2px solid #5A3E3A; }
 .bulle::after { content: ""; position: absolute; left: -10px; bottom: 16px; border: 8px solid transparent; border-right-color: #5A3E3A; border-left: 0; }
-.etagere-livres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; padding: 12px 12px 14px; border-radius: 12px;
-  background: linear-gradient(transparent calc(50% - 7px), #8A5A3A calc(50% - 7px) calc(50% - 1px), transparent calc(50% - 1px)),
-              linear-gradient(transparent calc(100% - 8px), #8A5A3A calc(100% - 8px)), #2A1B3D;
-  border: 1.5px solid rgba(230,184,92,.45); }
-.livre { all: unset; cursor: pointer; display: block; }
-.livre:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; border-radius: 6px; }
-.livre-dessin { display: block; width: 100%; height: auto; transition: transform .15s; }
-.livre:hover .livre-dessin, .livre:active .livre-dessin { transform: translateY(-4px) rotate(-2deg); }
-.livre-nom { height: 100%; display: grid; place-items: center; text-align: center; font: 700 7.5px/1.05 Cinzel, serif; color: #5A3E3A; padding: 0 2px; }
-.livre-new { font: 800 8px var(--chiffres); fill: #FFF8EF; }
-
 /* Un livre ouvert */
 .livre-ouvert { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 10px 8px 14px; border-radius: 12px;
   background: #8A4A2A; border: 2px solid #3A2620; box-shadow: 0 10px 22px rgba(0,0,0,.45); }
@@ -1019,3 +996,37 @@ a { text-decoration: none; }
 .ru-zz text:nth-child(3) { font-size: 10px; animation-delay: .8s; }
 @keyframes ru-dodo { 0%, 100% { opacity: .25; transform: translateY(3px); } 50% { opacity: 1; transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .ru-lueur, .ru-zz text { animation: none; } }
+
+/* Chez Célestine : la bibliothèque en haut, le comptoir et ses livres sur la moitié basse. Tout tient dans un écran. */
+.vue-celestine { container-type: size; position: relative; height: calc(100dvh - 64px - var(--onglets-h) - env(safe-area-inset-bottom)); min-height: 440px; overflow: hidden; background: #2A1810; }
+.cel-salle { position: absolute; inset: 0 0 54% 0; }
+.cel-decor { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cel-comptoir { position: absolute; inset: 46% 0 0 0; }
+.cel-bois { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cel-comptoir::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; background: linear-gradient(transparent, rgba(16,6,4,.5)); pointer-events: none; }
+.cel-retour { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 5; top: 10px; left: 10px; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(42,24,16,.88); border: 2px solid var(--or); box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+.cel-retour svg { width: 24px; height: 24px; fill: none; stroke: var(--or-clair); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cel-retour:focus-visible, .cel-tous:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; }
+.cel-enseigne { position: absolute; z-index: 3; top: -6px; left: 50%; transform: translateX(-50%); margin: 0; width: min(68cqw, 52cqh); }
+.cel-enseigne img, .cel-plaque img { display: block; width: 100%; height: auto; }
+.cel-perso { position: absolute; z-index: 2; left: 8%; bottom: calc(100% - 1.4cqh); height: 33.5cqh; width: auto; transform-origin: 45% 100%; animation: cel-respire 4.6s ease-in-out infinite; }
+@keyframes cel-respire { 50% { transform: scale(1.006, 1.012); } }
+.cel-bulle { z-index: 3; top: auto; right: 3%; bottom: calc(100% + 13.5cqh); max-width: 36cqw; padding: 9px 11px; font-size: clamp(13px, 4cqw, 17px); }
+.cel-bulle::before, .cel-bulle::after { content: ""; position: absolute; left: -15px; bottom: 15px; border: 0 solid transparent; border-width: 5px 16px 13px 0; border-right-color: #5A3E3A; }
+.cel-bulle::after { left: -10px; bottom: 18px; border-width: 3px 13px 9px 0; border-right-color: #FFF8EF; }
+.cel-pose { position: absolute; z-index: 3; left: 1.5%; top: -4.4cqh; height: 6.6cqh; width: auto; }
+.cel-tous { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 4; right: 3%; bottom: calc(100% - 5cqh); width: 25cqw; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
+.cel-tous img { display: block; height: 8.4cqh; width: auto; transition: transform .15s; }
+.cel-tous span { margin-top: -1.1cqh; padding: 2px 8px 3px; border-radius: 6px; background: #FBEBC8; border: 1.5px solid #5A3220; color: #4A2412; font: 800 11px/1.2 var(--chiffres); white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.cel-tous:hover img, .cel-tous:active img { transform: translateY(-3px); }
+.cel-plaque { position: absolute; z-index: 3; top: 12.9%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: min(46cqw, 34cqh); }
+.cel-rayon { position: absolute; z-index: 2; left: 4%; right: 4%; height: 32.5%; bottom: 50.4%; display: flex; justify-content: space-evenly; align-items: flex-end; }
+.cel-rayon + .cel-rayon { bottom: 10.8%; }
+.cel-livre { all: unset; cursor: pointer; position: relative; height: 100%; max-width: 30cqw; aspect-ratio: 170 / 200; }
+.cel-livre img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; transition: transform .16s; }
+.cel-livre:hover img, .cel-livre:active img { transform: translateY(-3%) scale(1.03); }
+.cel-livre:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 0; border-radius: 6px; }
+.cel-ruban { position: absolute; top: -6%; right: -11%; width: 47%; height: auto; transform: rotate(20deg); pointer-events: none; }
+.cel-ruban text { font: 800 16px var(--chiffres); fill: #FFF6E4; letter-spacing: .5px; }
+@media (prefers-reduced-motion: reduce) { .cel-perso { animation: none; } }
