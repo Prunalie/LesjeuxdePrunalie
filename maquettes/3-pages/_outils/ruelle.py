@@ -175,7 +175,7 @@ def construire(g):
     </svg>
     <button class="cel-biblio" type="button" aria-label="Les bibliothèques : voir tous les livres" data-demo="Ouvre la bibliothèque : tous les livres de Célestine, rangés par collections."></button>
     <button class="cel-retour" type="button" data-retour aria-label="Retour à la ruelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
-    <h2 class="cel-enseigne"><img src="objets/celestine-enseigne.webp" alt="La Boutique de Célestine, les livres changent à minuit" width="896" height="272"></h2>
+    <h2 class="cel-enseigne"><img src="objets/celestine-enseigne.webp" alt="La Boutique de Célestine" width="896" height="230"></h2>
   </div>
   <div class="cel-comptoir">
     <img class="cel-bois" src="objets/celestine-comptoir.webp" alt="">

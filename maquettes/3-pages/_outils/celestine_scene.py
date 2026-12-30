@@ -581,20 +581,19 @@ def texte(t, cx, y, corps, fill, maxi=None, fichier='cinzel-latin-700-normal.wof
 
 
 def enseigne():
-    """Le panneau de bois pendu à ses chaînes. 560 x 170."""
+    """Le panneau de bois pendu à ses chaînes. 560 x 144."""
     r = random.Random(8)
-    forme = 'M34 46 H526 Q532 58 546 60 V86 Q538 93 546 100 V126 Q532 128 526 142 H34 Q28 128 14 126 V100 Q22 93 14 86 V60 Q28 58 34 46Z'
+    forme = 'M34 46 H526 Q532 57 546 59 V76 Q538 82 546 88 V105 Q532 107 526 118 H34 Q28 107 14 105 V88 Q22 82 14 76 V59 Q28 57 34 46Z'
     s = []
     for x in (86, 474):
         s.append(''.join(f'<ellipse cx="{x}" cy="{y}" rx="{2.6 if k % 2 else 4.6}" ry="6.6" fill="none" stroke="#1C1416" stroke-width="4"/><ellipse cx="{x}" cy="{y}" rx="{2.6 if k % 2 else 4.6}" ry="6.6" fill="none" stroke="#7A6A66" stroke-width="1.6"/>' for k, y in enumerate(range(-2, 48, 10))))
     s.append(f'<path d="{forme}" transform="translate(0 6)" fill="#120A08" opacity=".5" filter="url(#flou4)"/>')
     s.append(f'<clipPath id="c-ens"><path d="{forme}"/></clipPath><g filter="url(#planche)"><g clip-path="url(#c-ens)">')
-    for y0, y1, c in ((44, 78, '#96603A'), (78, 111, '#8C5834'), (111, 144, '#845230')):
+    for y0, y1, c in ((44, 69, '#96603A'), (69, 95, '#8C5834'), (95, 120, '#845230')):
         s.append(bois(lambda a, t: (10 + 540 * a, y0 + (y1 - y0) * t), c, r, 9, True, .6, .9))
     s.append(f'</g><path d="{forme}" fill="none" stroke="{TRAIT}" stroke-width="3.4" stroke-linejoin="round"/></g><path d="M40 50.5 H520" fill="none" stroke="#E8B47C" stroke-width="1.8" opacity=".6"/>')
-    s.append(texte('LA BOUTIQUE DE CÉLESTINE', 280, 98, 37, '#FFE8B8', 470, ecart=2.2))
-    s.append(texte('les livres changent à minuit', 280, 127, 21, '#FFEBC4', 330, 'nunito-latin-700-normal.woff2', espace=.01, ecart=1.4))
-    for x, y, q in ((62, 120, 1.5), (90, 124, .8), (498, 120, 1.5), (470, 124, .8)):
+    s.append(texte('LA BOUTIQUE DE CÉLESTINE', 280, 95, 38, '#FFE8B8', 448, ecart=2.2))
+    for x, y, q in ((37, 82, 1.3), (523, 82, 1.3)):
         s.append(f'<path transform="translate({x} {y}) scale({q})" d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8Z" fill="#FFE6A8"/>')
     for x in (86, 474):
         s.append(f'<circle cx="{x}" cy="54" r="5" fill="#3A2A28" stroke="{TRAIT}" stroke-width="1.6"/>')
@@ -766,7 +765,7 @@ def defs_():
 
 
 def morceaux():
-    m = {'salle': (LS, HS, salle()), 'renarde': (LC, HC, celestine()), 'paupieres': (LC, HC, paupieres()), 'comptoir': (LK, HK, comptoir()), 'enseigne': (560, 170, enseigne()), 'plaque': (330, 56, plaque()),
+    m = {'salle': (LS, HS, salle()), 'renarde': (LC, HC, celestine()), 'paupieres': (LC, HC, paupieres()), 'comptoir': (LK, HK, comptoir()), 'enseigne': (560, 144, enseigne()), 'plaque': (330, 56, plaque()),
          'pile': (220, 140, pile_comptoir())}
     for n, (c, d, l, ty) in LIVRES.items():
         m['livre-' + n] = (170, 200, livre(n, c, d, l, ty))
