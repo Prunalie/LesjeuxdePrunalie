@@ -360,87 +360,150 @@ def salle():
 
 
 # ------------------------------------------------------------------ Célestine
-LC, HC = 410, 440
+LC, HC = 420, 458
+ECH = 'translate(-4.8 -257) scale(.4)'       # le dessin est tracé en grand, puis réduit
+BORD_C = 1688                                # le bord du comptoir : la robe et la queue s'arrêtent là, les pattes sont posées dessus
+ENCRE_C = '#3B1F16'
+
+
+def etoile_facettes(cx, cy, ra, inc):
+    """La broche du chapeau : une étoile taillée à facettes."""
+    p = [(cx + (ra if k % 2 == 0 else ra * .47) * math.cos(-math.pi / 2 + inc + k * math.pi / 5), cy + (ra if k % 2 == 0 else ra * .47) * math.sin(-math.pi / 2 + inc + k * math.pi / 5)) for k in range(10)]
+    s = f'<polygon points="{pts(p)}" fill="#E0B048" stroke="{ENCRE_C}" stroke-width="9" stroke-linejoin="round"/>'
+    for k in range(10):
+        s += poly([(cx, cy), p[k], p[(k + 1) % 10]], ('#F8DC82', '#D8A23C')[k % 2] if k < 6 else ('#E8BE58', '#FBE79A')[k % 2])
+    return s + f'<polygon points="{pts(p)}" fill="none" stroke="#FFF0B0" stroke-width="2" stroke-linejoin="round" opacity=".6"/>'
 
 
 def celestine():
-    """La renarde libraire : chapeau de sorcière, lunettes rondes, robe verte brodée d'étoiles."""
-    ROUX, ROUX2, CREME, BRUNP, VERT, NUIT = '#E9853C', '#C9602A', '#FCEBD0', '#4E2A1E', '#2F7148', '#36404E'
-    t = lambda d, f, w=2, x='': f'<path d="{d}" fill="{f}" stroke="{TRAIT}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
+    """La renarde libraire, de trois quarts : grand chapeau prune, lunettes rondes, robe verte à étoiles, les pattes sur le comptoir."""
+    ROUX, CREME, PATTE, OR_ = '#D87A36', '#F6E0BC', '#5E3524', '#D9B25C'
+    t = lambda d, f, w=6.5, x='': f'<path d="{d}" fill="{f}" stroke="{ENCRE_C}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
     l = lambda d, c, w, o=1: f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{o}"/>'
     n = [0]
 
-    def ombre(forme, d, c, o=.35):
+    def dans(forme, *taches):
+        """Des ombres et des lumières, découpées dans une forme."""
         n[0] += 1
-        return f'<clipPath id="ce{n[0]}"><path d="{forme}"/></clipPath><path d="{d}" clip-path="url(#ce{n[0]})" fill="{c}" opacity="{o}"/>'
-    br = lambda x, y, q=1: f'<path transform="translate({x} {y}) scale({q})" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill="#F0CC74"/>'
-    mir = lambda s_: f'<g transform="translate(376 0) scale(-1 1)">{s_}</g>'
-    s = ['<clipPath id="ce-c"><rect x="-10" y="-10" width="430" height="432"/></clipPath><g transform="translate(6 4)"><g filter="url(#doux)"><g clip-path="url(#ce-c)">']
-    # la queue
-    q = 'M136 436 C80 434 36 402 30 350 C27 312 4 292 12 254 C17 232 34 234 50 244 C90 262 116 304 116 350 C117 384 134 404 160 420Z'
-    s += [t(q, 'url(#c-queue)', 2.4), ombre(q, 'M60 430 C96 420 104 380 96 330 C92 304 80 284 64 270 L130 280 L170 440Z', '#8A3A18', .28)]
-    s.append(t('M29 338 C25 308 4 290 12 254 C17 232 34 234 50 244 C76 256 96 280 107 308 L96 304 L91 322 L80 308 L71 330 L60 312 L50 336 L41 318Z', CREME, 1.8))
-    s += [l('M30 262 Q32 284 44 300 M46 256 Q56 272 72 284', '#D8B894', 1.6, .8), l('M44 356 Q52 390 84 410 M62 348 Q66 376 90 394', '#B85A24', 2, .7)]
-    # robe, bras gauche (posé sur le comptoir)
-    robe = 'M146 272 C122 280 114 306 112 346 C110 386 114 414 108 438 H268 C262 404 260 376 258 346 C256 306 248 280 226 272 Q186 262 146 272Z'
-    s += [t(robe, 'url(#c-robe)', 2.4), ombre(robe, 'M226 270 C240 320 236 400 246 440 H272 V268Z M112 392 Q186 410 262 392 L262 402 Q186 422 110 402Z', '#12361F', .4)]
-    s += [l('M150 398 Q146 418 144 436 M186 402 V436 M222 398 Q228 418 230 436', '#1E5232', 2, .8)]
-    # col : pelage et liseré d'or
-    s += [t('M150 262 L160 304 Q186 326 212 304 L222 262Z', CREME, 1.8), t('M152 250 L156 282 Q186 300 216 282 L220 250Z', ROUX, 1.6)]
-    s += [ombre('M152 250 L156 282 Q186 300 216 282 L220 250Z', 'M150 250 H222 V268 Q186 288 150 268Z', '#7A3010', .45)]
-    s += [l('M172 300 l4 9 l5 -7 l5 10 l5 -10 l5 7 l4 -9', '#D8B894', 1.4, .9)]
-    s += [l('M147 270 L158 306 Q186 331 214 306 L225 270', TRAIT, 7), l('M147 270 L158 306 Q186 331 214 306 L225 270', '#E8BC5C', 4.4), l('M148 270 L159 304 Q186 328 213 304', '#FFE9A8', 1.2, .8)]
-    # ceinture
-    s += [t('M112 372 Q186 390 259 372 L261 388 Q186 406 111 388Z', '#6A3C24', 2), l('M114 376 Q186 393 257 376', '#A8704A', 1.4, .8)]
-    # pendentif
-    s += [l('M160 276 Q172 312 186 330 Q200 312 212 276', '#5A3018', 2), f'<ellipse cx="186" cy="339" rx="9" ry="11" fill="url(#g-laiton)" stroke="{TRAIT}" stroke-width="1.6"/><ellipse cx="186" cy="339" rx="4.6" ry="6.4" fill="#FFE08A" stroke="#8A5A1E" stroke-width="1"/><circle cx="184.6" cy="336.6" r="1.6" fill="#fff"/>']
-    s += [br(134, 316, 1.1), br(140, 354, .8), br(232, 322, 1.1), br(236, 356, .8), br(166, 356, .7), br(208, 360, .8), br(132, 414, 1), br(168, 420, .8), br(208, 416, 1), br(244, 420, .8)]
-    mg = 'M136 280 C104 286 88 326 88 366 C88 396 98 420 122 424 C142 427 160 424 172 416 C168 402 160 390 158 372 C156 342 152 304 136 280Z'
-    s += [t(mg, 'url(#c-manche)', 2.4), ombre(mg, 'M140 290 C132 330 140 380 128 426 H180 V290Z', '#12361F', .35), l('M104 332 Q100 360 106 386 M120 326 Q116 350 120 372', '#205636', 2, .8)]
-    s += [l('M122 424 C142 427 160 424 172 416 C168 404 163 396 160 384', '#E8BC5C', 4), br(112, 352, 1.1), br(126, 396, .9), br(110, 398, .7), br(134, 330, .8)]
-    # bras droit : il montre les livres
-    doigts = 'M342 318 Q338 308 341 299 M352 318 Q366 308 377 297 M353 322 Q374 314 389 307 M352 327 Q374 325 390 320'
-    s += [l(doigts, TRAIT, 15), t('M308 334 C316 318 332 308 348 306 C362 306 366 330 356 338 C346 346 334 350 324 352Z', BRUNP, 4), l(doigts, BRUNP, 11), t('M312 334 C320 320 334 311 348 309 C360 310 362 328 354 335 C344 343 334 346 325 348Z', BRUNP, 0, 'stroke-opacity="0"')]
-    s += [l('M358 311 Q367 304 375 296 M362 317 Q376 311 387 305 M362 324 Q377 322 388 318', '#8A5A44', 2, .8), l('M320 330 Q332 317 346 314', '#7A4A36', 3, .8)]
-    md = 'M234 280 C258 286 270 310 274 342 C288 338 300 328 310 316 L334 350 C338 384 312 412 280 411 C254 410 244 388 242 356Z'
-    s += [t(md, 'url(#c-manche)', 2.4), ombre(md, 'M274 342 C290 338 300 330 312 318 L320 330 C306 350 286 358 268 360 C250 352 240 320 236 290Z', '#4E9A68', .3), ombre(md, 'M244 372 Q276 404 334 356 V420 H240Z', '#12361F', .4)]
-    s += [l('M310 316 L334 350 C336 362 334 372 330 380', '#E8BC5C', 4), l('M274 342 Q268 352 258 358', '#1E5232', 2), br(262, 322, 1), br(292, 362, 1.1), br(270, 386, .9), br(312, 376, .8), br(252, 344, .7)]
-    # la patte posée sur le comptoir (elle dépasse du bas de la robe)
-    s.append('</g>')
-    griffe = 'M150 406 C168 398 192 400 208 410 C220 418 219 432 205 433 L152 433 C140 430 138 412 150 406Z'
-    s += ['<ellipse cx="182" cy="432" rx="38" ry="5" fill="#0A0406" opacity=".4" filter="url(#flou2)"/>', t(griffe, BRUNP, 2.2), l('M192 416 Q204 417 211 423 M184 423 Q196 424 204 429', '#8A5A44', 1.8), l('M156 409 Q174 403 192 407', '#8A5640', 2.4, .7)]
-    s += [l('M124 424 C142 424 160 422 172 416 C168 404 163 396 160 384', '#E8BC5C', 4)]
-    s.append('</g><g transform="rotate(-5 186 268)"><g filter="url(#doux)">')
-    # dessous du bord du chapeau, derrière la tête
-    s += [t('M34 178 C60 128 130 112 200 112 C280 110 336 112 354 126 C350 158 316 184 266 186 H116 C78 194 40 194 34 178Z', '#1C222C', 2.4)]
-    # tête : des joues touffues, un museau fin
-    tete = ('M186 268 C166 268 143 257 128 243 L112 247 L116 233 L96 231 L106 217 L88 205 C102 202 108 192 110 178 C112 148 134 122 186 118 '
-            'C238 122 260 148 262 178 C264 192 270 202 284 205 L266 217 L276 231 L256 233 L260 247 L244 243 C229 257 206 268 186 268Z')
-    s += [t(tete, 'url(#c-tete)', 2.6)]
-    joues = 'M84 206 C112 192 140 204 156 216 C168 224 178 219 186 208 C194 219 204 224 216 216 C232 204 260 192 288 206 V276 H84Z'
-    s += [f'<clipPath id="ce-t"><path d="{tete}"/></clipPath><g clip-path="url(#ce-t)"><path d="{joues}" fill="{CREME}"/><path d="M96 240 Q186 292 276 240 V284 H96Z" fill="#D8A880" opacity=".42"/>'
-          f'<path d="M96 110 H276 V152 Q190 134 96 172Z" fill="#7A2E10" opacity=".45"/>'
-          '<ellipse cx="130" cy="216" rx="16" ry="10" fill="#F08A7A" opacity=".6" filter="url(#flou2)"/><ellipse cx="242" cy="216" rx="16" ry="10" fill="#F08A7A" opacity=".6" filter="url(#flou2)"/></g>']
-    s += [t(tete, 'none', 2.6), l('M104 212 q8 2 14 0 M112 226 q8 1 13 -2 M268 212 q-8 2 -14 0 M260 226 q-8 1 -13 -2', '#C89A74', 1.8, .8), l('M118 176 l-6 5 M254 176 l6 5', '#B85A24', 2, .7)]
-    s.append('</g>')
-    # yeux rieurs, lunettes, museau : nets, sans filtre
-    s += [l('M138 188 Q152 171 166 188', TRAIT, 4), l('M206 188 Q220 171 234 188', TRAIT, 4), l('M139 186 l-6 -3 M143 180 l-5 -4.6 M233 186 l6 -3 M229 180 l5 -4.6', TRAIT, 2.2)]
-    s += [l('M142 158 Q152 152 162 157 M210 157 Q220 152 230 158', '#8A3E18', 3.4, .8)]
-    for x in (152, 220):
-        s.append(f'<circle cx="{x}" cy="184" r="24" fill="#FFF8E0" opacity=".14"/><circle cx="{x}" cy="184" r="24" fill="none" stroke="{TRAIT}" stroke-width="5"/><circle cx="{x}" cy="184" r="24" fill="none" stroke="#C8923E" stroke-width="2.8"/>' + l(f'M{x - 17} 173 Q{x - 12} 165 {x - 4} 163', '#FFF6D0', 2, .8))
-    s += [l('M176 182 Q186 174 196 182', TRAIT, 5), l('M176 182 Q186 174 196 182', '#C8923E', 2.8), l('M128 181 L113 176 M244 181 L259 176', TRAIT, 4), l('M128 181 L113 176 M244 181 L259 176', '#C8923E', 2.2)]
-    s += [t('M176 209 Q186 203 196 209 Q198 216 186 222 Q174 216 176 209Z', '#33202A', 1.6), '<ellipse cx="183" cy="210" rx="4" ry="1.8" fill="#fff" opacity=".6"/>', l('M186 222 V228 Q178 238 168 231 M186 228 Q194 238 204 231', TRAIT, 2.8)]
-    # chapeau : la calotte, les oreilles devant, puis le bord
-    s.append('<g filter="url(#feutre)">')
-    cal = 'M116 126 C122 86 136 54 158 32 C144 30 130 36 121 50 C113 56 106 46 113 36 C128 12 164 -2 190 10 C220 26 246 74 260 118 C214 104 160 106 116 122Z'
-    s += [t(cal, 'url(#c-chapeau)', 2.4), ombre(cal, 'M200 10 C216 40 226 80 222 124 H270 V10Z M158 32 C172 30 186 36 194 48 C180 40 166 40 152 44Z', '#12161E', .5), l('M150 62 Q168 54 188 62 M140 84 Q156 76 172 80', '#5A6674', 2.2, .7)]
-    s += [t('M121 106 C164 90 214 90 254 103 L261 119 C214 104 160 106 115 123Z', '#7A4A2E', 2), l('M124 108 C166 94 214 94 252 106', '#B07A50', 1.4, .8), '</g><g filter="url(#doux)">']
-    oreille = t('M126 140 C104 114 96 80 104 50 C132 62 160 92 170 126Z', ROUX, 2.4) + t('M130 134 C114 112 108 90 112 70 C132 82 148 102 156 122Z', '#F6DCC4', 1.4) + t('M102 66 C102 60 103 55 104 50 C113 54 121 59 129 66 C121 74 109 76 102 66Z', BRUNP, 1.4) + l('M126 124 L120 96 M134 124 L128 100 M142 122 L137 106', '#C89078', 1.6, .8)
-    s += [oreille, mir(oreille), '</g><g filter="url(#feutre)">']
-    bord = 'M34 178 C36 160 104 118 196 112 C268 108 344 110 354 126 C352 138 322 139 292 136 C258 131 224 131 188 135 C140 141 96 156 66 178 C50 189 34 190 34 178Z'
-    s += [t(bord, 'url(#c-chapeau)', 2.6), ombre(bord, 'M30 190 C70 150 140 128 200 126 C270 122 330 130 358 130 V150 H200 L60 196Z', '#12161E', .45), l('M48 170 C84 142 140 124 198 120 C256 116 306 116 338 124', '#6E7A88', 2.4, .75), '</g>']
-    s += [etoile(200, 106, 17, .12), etoile(110, 58, 10, -.2), '<circle cx="196" cy="100" r="2.4" fill="#fff" opacity=".7"/></g></g>']
+        return (f'<clipPath id="ce{n[0]}"><path d="{forme}"/></clipPath><g clip-path="url(#ce{n[0]})">'
+                + ''.join(f'<path d="{d}" fill="{c}" opacity="{o}"{" filter=" + chr(34) + "url(#c-fondu)" + chr(34) if fl else ""}/>' for d, c, o, fl in taches) + '</g>')
+    galon = lambda d, w=15: l(d, ENCRE_C, w + 10) + l(d, OR_, w) + l(d, '#F6DE98', w * .3, .8)
+    br = lambda x, y, q=1: f'<path transform="translate({x} {y}) scale({q})" d="M0 -16 Q1.6 -1.6 14 0 Q1.6 1.6 0 16 Q-1.6 1.6 -14 0 Q-1.6 -1.6 0 -16Z" fill="#EED489"/>'
+    pt = lambda x, y, q=3: f'<circle cx="{x}" cy="{y}" r="{q}" fill="#EED489" opacity=".85"/>'
+    couche = lambda f, x: f'<g filter="url(#{f})"><g transform="{ECH}">{x}</g></g>'
+    coupe = f'<clipPath id="ce-bord"><rect x="-50" y="600" width="1200" height="{BORD_C - 600}"/></clipPath>'
+
+    # ---- la queue
+    q = ('M88 1700 C60 1664 42 1636 46 1610 C52 1624 60 1634 70 1642 C50 1600 44 1560 52 1520 C58 1490 68 1462 72 1436 C74 1424 73 1412 68 1400 C76 1406 82 1414 84 1426 '
+         'C86 1390 66 1356 18 1341 C48 1320 82 1312 118 1322 C110 1317 102 1314 92 1312 C132 1310 168 1326 202 1354 C198 1342 194 1334 188 1326 C242 1352 274 1412 285 1480 C290 1530 288 1570 282 1610 L300 1700Z')
+    pointe = ('M0 1290 H310 V1462 C278 1456 256 1444 240 1428 C246 1450 246 1468 238 1486 C220 1472 206 1454 199 1434 C198 1466 190 1494 177 1516 C158 1496 147 1476 142 1454 '
+              'C138 1486 126 1512 109 1532 C101 1516 95 1502 92 1486 C88 1510 80 1528 68 1544 L20 1530Z')
+    queue = t(q, 'url(#c-queue)') + dans(q, ('M20 1500 C90 1560 90 1640 130 1710 H20Z', '#8E3C1A', .45, 1), ('M90 1640 C150 1690 220 1690 300 1660 V1720 H80Z', '#8E3C1A', .4, 1), ('M150 1520 C190 1560 200 1600 196 1650 C226 1620 236 1560 226 1500Z', '#FFB868', .5, 1),
+                                          (pointe, CREME, 1, 0), ('M18 1341 C74 1352 108 1404 104 1462 C100 1500 86 1530 68 1544 L10 1530 V1330Z', '#A88474', .55, 1), ('M150 1330 C220 1360 250 1410 258 1470 L300 1480 V1320Z', '#FFF6DE', .6, 1))
+    queue += l('M142 1454 C138 1486 126 1512 109 1532 C101 1516 95 1502 92 1486 M199 1434 C198 1466 190 1494 177 1516 C158 1496 147 1476 142 1454 M240 1428 C246 1450 246 1468 238 1486 C220 1472 206 1454 199 1434', '#B86A3A', 3, .5)
+    queue += l('M96 1356 C116 1376 126 1396 130 1420 M150 1342 C176 1362 192 1388 200 1412 M118 1570 C122 1604 134 1640 156 1668 M212 1540 C216 1574 210 1610 198 1640', '#8A5A40', 3, .4) + t(q, 'none')
+
+    # ---- la patte droite, posée au loin
+    md2 = 'M748 1534 L812 1506 C836 1554 868 1588 906 1608 C922 1616 932 1626 936 1641 C902 1640 874 1660 861 1700 L776 1704 C768 1662 742 1650 720 1620Z'
+    pd = ('M876 1688 C880 1664 896 1650 922 1648 C952 1644 980 1652 1002 1668 C1026 1686 1040 1702 1036 1714 C1034 1723 1026 1723 1020 1717 C1021 1731 1010 1736 996 1732 C980 1728 968 1718 957 1706 '
+          'C960 1720 957 1734 944 1735 C924 1735 902 1716 890 1704 C881 1697 875 1694 876 1688Z')
+    bras_d = t(md2, 'url(#c-manche)') + dans(md2, ('M720 1560 C770 1580 800 1640 800 1710 H700Z', '#17402E', .5, 1), ('M812 1506 C836 1554 868 1588 930 1622 L900 1640 C850 1620 810 1580 790 1530Z', '#6AA878', .4, 1))
+    bras_d += l('M768 1580 C790 1572 806 1566 822 1566 M772 1604 C790 1600 804 1596 818 1596', '#1E4E38', 5, .8) + l('M822 1690 C832 1652 862 1624 908 1613', OR_, 10) + br(806, 1626, .95) + pt(846, 1616) + pt(776, 1642) + pt(840, 1660, 2.4)
+    patte_d = f'<ellipse cx="960" cy="1728" rx="86" ry="13" fill="#1A0A06" opacity=".4" filter="url(#c-fondu)"/>' + t('M850 1698 C858 1664 884 1644 920 1641 L934 1654 L888 1702Z', '#E89A62', 5)
+    patte_d += t(pd, 'url(#c-patte)') + l('M954 1706 C946 1693 937 1685 926 1681 M1020 1717 C1013 1700 1001 1686 986 1677 M994 1730 C990 1714 981 1702 968 1693', ENCRE_C, 5) + l('M900 1664 C922 1656 948 1656 970 1663', '#A8705A', 5, .55)
+
+    # ---- le corps
+    robe = 'M480 1306 C446 1326 418 1338 394 1350 L436 1480 L446 1610 L432 1704 H786 C772 1664 744 1642 722 1614 C750 1560 762 1500 750 1420 L734 1338 C716 1326 700 1320 684 1316Z'
+    corps = t(robe, 'url(#c-robe)') + dans(robe, ('M440 1530 C530 1590 680 1584 764 1510 L740 1624 H430Z', '#143A2A', .5, 1), ('M430 1640 H790 V1710 H430Z', '#143A2A', .4, 1), ('M396 1350 C450 1400 466 1500 452 1620 H420 L380 1360Z', '#143A2A', .45, 1), ('M500 1430 C560 1420 700 1440 730 1500 C680 1540 560 1540 500 1500Z', '#5E9E72', .4, 1))
+    corps += l('M560 1666 V1690 M640 1668 L646 1690 M712 1650 L724 1690', '#143A2A', 5, .7)
+    corps += ''.join(br(*b) for b in ((561, 1473, 1.15), (520, 1514, .9), (694, 1454, 1.1), (570, 1546, .6), (604, 1688, .6))) + ''.join(pt(*b) for b in ((500, 1451, 4), (486, 1413, 4), (476, 1386, 3), (590, 1458, 3), (604, 1516, 4), (676, 1510, 4), (707, 1528, 4), (536, 1601, 3), (604, 1598, 3), (694, 1590, 3), (664, 1588, 4), (548, 1580, 2.6)))
+    corps += l('M606 1488 L668 1540 M666 1476 L618 1542 M643 1546 V1614 M626 1558 L643 1580 L662 1556', '#2A1810', 9, .35) + l('M606 1486 L668 1538 M666 1474 L618 1540 M643 1544 V1612 M626 1556 L643 1578 L662 1554', OR_, 6)
+    ceint = 'M430 1586 C520 1646 640 1642 724 1604 L727 1634 C640 1668 510 1670 430 1616Z'
+    corps += t(ceint, '#8A5A3A') + l('M438 1602 C520 1654 640 1652 720 1616', '#C08A5E', 4, .7)
+    col = 'M484 1280 C490 1318 502 1356 520 1404 C562 1406 610 1416 634 1456 C646 1424 664 1406 688 1402 C688 1372 678 1346 662 1326 C650 1312 642 1298 640 1276Z'
+    corps += t(col, CREME, 5) + dans(col, ('M470 1270 H660 V1318 C620 1352 540 1350 490 1310Z', '#A8705A', .5, 1), ('M480 1270 C486 1310 480 1330 470 1336 L508 1366 C524 1340 522 1300 520 1270Z', ROUX, .95, 0), ('M640 1360 C660 1370 670 1390 660 1420 L700 1420 V1340Z', '#D8AE88', .5, 1))
+    corps += l('M628 1386 l-8 -14 M634 1398 l12 -20 M622 1396 l-6 20', '#C89A74', 3, .7)
+    corps += galon('M477 1312 C494 1344 507 1374 516 1411 C562 1412 610 1420 635 1467 C646 1434 667 1413 695 1407 C695 1376 687 1344 671 1318', 17)
+
+    # ---- la manche courte de droite
+    cd = 'M700 1322 C742 1336 762 1366 785 1420 C801 1456 820 1484 840 1505 C828 1513 814 1511 806 1516 C796 1532 776 1543 752 1548 C757 1500 755 1450 743 1410 C735 1380 720 1350 700 1322Z'
+    corps_d = t(cd, 'url(#c-manche)') + dans(cd, ('M700 1330 C750 1380 780 1470 762 1560 H740 V1330Z', '#143A2A', .45, 1), ('M740 1340 C780 1390 800 1450 836 1500 L810 1500 C786 1460 764 1400 730 1350Z', '#78B486', .5, 1))
+    corps_d += galon('M834 1504 C820 1506 808 1508 801 1516 C790 1529 774 1537 756 1541', 11) + br(787, 1462, .95) + br(769, 1494, .7) + pt(745, 1404) + pt(790, 1432, 2.6)
+
+    # ---- le bras gauche, appuyé sur le comptoir
+    mg = 'M296 1516 C268 1566 250 1620 256 1664 C264 1712 330 1750 396 1768 C430 1766 462 1752 488 1734 L450 1716 C470 1682 492 1664 526 1657 C500 1632 472 1610 446 1596 L450 1530Z'
+    bras_g = f'<ellipse cx="400" cy="1760" rx="140" ry="16" fill="#1A0A06" opacity=".45" filter="url(#c-fondu)"/>' + t(mg, 'url(#c-manche)')
+    bras_g += dans(mg, ('M240 1560 C290 1640 290 1700 400 1780 H240Z', '#143A2A', .5, 1), ('M290 1540 C340 1560 420 1560 460 1590 L440 1540 L300 1500Z', '#143A2A', .6, 1), ('M340 1640 C380 1620 440 1620 480 1650 C440 1680 410 1720 390 1750 C350 1720 330 1680 340 1640Z', '#62A074', .45, 1), ('M420 1768 C450 1740 470 1720 488 1734 V1780Z', '#102E22', .6, 1))
+    bras_g += l('M442 1600 C404 1600 366 1606 334 1622 M430 1614 C404 1620 388 1630 374 1642', '#1E4E38', 6, .8) + l('M392 1758 C410 1718 440 1662 510 1648', OR_, 11) + br(404, 1668, 1.15) + pt(316, 1652, 4) + pt(360, 1636, 3) + pt(368, 1724, 4.4) + pt(312, 1608, 3) + pt(330, 1702, 3)
+    pg = ('M492 1716 C493 1690 510 1673 536 1672 C566 1667 602 1668 628 1681 C650 1696 663 1717 661 1733 C659 1743 651 1743 645 1738 C648 1752 637 1759 624 1755 C621 1764 608 1766 596 1759 '
+          'C580 1750 560 1745 540 1745 C518 1745 495 1740 492 1716Z')
+    patte_g = f'<ellipse cx="584" cy="1756" rx="86" ry="12" fill="#1A0A06" opacity=".45" filter="url(#c-fondu)"/>' + t('M446 1722 C460 1690 488 1665 524 1660 L540 1680 L504 1740Z', '#E89A62', 5)
+    patte_g += t(pg, 'url(#c-patte)') + l('M624 1755 C617 1737 604 1724 586 1716 M645 1738 C639 1719 625 1703 608 1696', ENCRE_C, 5) + l('M514 1690 C540 1680 572 1678 600 1686', '#A8705A', 5.5, .55)
+    cg = 'M400 1340 C372 1370 340 1420 310 1464 C296 1484 282 1500 266 1516 C286 1536 312 1541 328 1529 C340 1520 347 1508 348 1494 C352 1532 368 1553 396 1559 C420 1563 440 1571 455 1588 C464 1540 470 1480 463 1440 C456 1400 436 1366 400 1340Z'
+    manche_g = t(cg, 'url(#c-manche)') + dans(cg, ('M420 1350 C450 1400 460 1500 440 1590 H480 V1340Z', '#143A2A', .4, 1), ('M396 1346 C360 1390 320 1460 280 1510 L310 1510 C350 1450 390 1400 420 1370Z', '#78B486', .5, 1), ('M340 1500 C370 1540 420 1540 460 1570 V1600 H340Z', '#143A2A', .3, 1))
+    manche_g += galon('M273 1513 C291 1529 313 1533 327 1521 C340 1511 345 1499 347 1480 C351 1522 367 1545 396 1551 C420 1555 438 1562 451 1576', 12)
+    manche_g += l('M348 1482 C350 1462 370 1462 370 1476 C370 1488 354 1488 356 1478 M344 1480 C338 1464 322 1470 326 1482 C330 1490 340 1486 336 1480', OR_, 5) + br(386, 1406, 1) + br(424, 1516, 1.2) + pt(374, 1464, 4) + pt(434, 1433, 3) + pt(312, 1486, 3) + pt(396, 1528, 3) + pt(412, 1370, 3)
+
+    # ---- la tête : dessous du chapeau, oreille du fond, visage
+    dessous = 'M170 1150 C176 1184 236 1199 340 1200 L430 1040 L700 940 L930 942 C952 952 956 976 944 1002 C916 1052 858 1082 780 1106 L600 1010Z'
+    tete0 = t(dessous, 'url(#c-dessous)')
+    od = 'M656 866 C690 836 728 806 756 789 C774 802 787 842 787 900 C789 950 777 1000 750 1046 L680 1000Z'
+    odi = 'M706 926 C716 884 736 842 763 814 C776 842 782 880 780 930 C776 980 763 1008 746 1028 L700 980Z'
+    tete0 += t(od, 'url(#c-oreille)') + t(odi, '#E8D2BC', 4) + dans(odi, ('M690 900 C720 900 740 960 740 1040 H680Z', '#A88474', .5, 1)) + t('M704 940 L728 896 L727 916 L742 884 L744 908 L752 892 C756 940 750 990 742 1010 L700 990Z', CREME, 3.4)
+    tete = ('M372 1050 C373 1090 362 1118 334 1147 L354 1149 C344 1160 328 1171 314 1178 C324 1193 342 1205 372 1212 L348 1222 C384 1257 440 1281 516 1297 C570 1307 620 1305 664 1291 '
+            'C730 1271 784 1236 813 1181 L790 1179 C804 1171 816 1161 826 1148 C804 1138 790 1120 778 1098 C774 1040 750 980 690 946 L540 926 L400 1000Z')
+    joues = 'M290 1196 C344 1184 388 1159 430 1158 C474 1160 520 1178 560 1160 C580 1151 590 1145 597 1136 C606 1160 621 1174 640 1184 L690 1176 C702 1160 724 1146 752 1140 C782 1136 808 1146 850 1144 V1330 H290Z'
+    visage = t(tete, 'url(#c-tete)') + dans(tete, ('M360 1000 C360 1110 330 1160 300 1190 H430 C400 1140 400 1080 440 1020Z', '#A84A1C', .4, 1), (joues, CREME, 1, 0), ('M330 1216 C420 1280 560 1296 700 1262 C760 1246 800 1210 830 1160 V1330 H330Z', '#B88868', .5, 1),
+                                               ('M360 1080 C460 1062 560 1010 640 976 C700 954 740 960 790 1010 V900 H360Z', '#8A3412', .5, 1), ('M560 1040 C600 1000 640 1010 660 1050 C640 1090 600 1090 560 1040Z', '#F8B068', .55, 1),
+                                               ('M410 1182 a40 20 0 1 0 80 0 a40 20 0 1 0 -80 0Z', '#EE8A74', .5, 1), ('M742 1172 a32 18 0 1 0 64 0 a32 18 0 1 0 -64 0Z', '#EE8A74', .5, 1))
+    visage += t(tete, 'none') + l('M340 1206 C356 1212 372 1212 384 1206 M360 1150 C352 1160 342 1168 332 1174', ENCRE_C, 4, .6)
+    visage += l('M632 982 C634 996 640 1006 646 1014 M646 976 C648 990 650 1002 654 1010 M660 980 C660 990 660 998 662 1006', '#8A3E18', 4, .7) + l('M598 1268 C616 1277 638 1274 652 1263', '#A87A5C', 5, .8)
+
+    # ---- le chapeau
+    cal = ('M244 796 C280 799 306 780 326 752 C350 716 384 676 412 664 C430 657 452 666 476 682 C540 716 590 762 632 818 C656 850 678 884 698 914 L480 954 L450 902 C430 882 402 868 386 862 '
+           'C390 840 392 820 390 800 C360 804 334 818 308 823 C282 827 254 818 244 796Z')
+    calotte = t(cal, 'url(#c-chapeau)') + dans(cal, ('M386 790 C410 760 420 760 426 750 C412 800 430 860 470 910 L380 880Z', '#2A2032', .6, 1), ('M250 800 C300 812 340 790 372 750 L396 800 C350 804 320 826 280 830Z', '#2A2032', .5, 1), ('M470 690 C540 730 600 800 660 880 L620 860 C570 790 520 740 450 700Z', '#A892AC', .5, 1))
+    calotte += l('M392 798 C382 780 378 762 382 744 M402 792 C408 776 416 766 426 754 M396 740 C392 726 394 716 398 708', '#2E2236', 5, .85) + br(546, 776, .9).replace('#EED489', '#C89A5E') + pt(570, 790, 3) + pt(528, 762, 2.4)
+    og = 'M334 1034 C308 980 298 900 311 836 C326 820 346 826 362 838 C410 862 450 880 472 908 C488 930 498 948 502 962 L440 1014Z'
+    ogi = 'M378 1016 C342 982 320 912 326 858 C336 848 354 864 374 881 C406 908 426 946 435 982 L402 1014Z'
+    oreille = t(og, 'url(#c-oreille)') + dans(og, ('M306 960 C320 1000 330 1030 350 1040 L300 1050Z', '#8A3412', .5, 1)) + t(ogi, '#E4CDBA', 4) + dans(ogi, ('M330 850 C390 880 430 940 440 1000 L410 1000 C400 940 370 900 326 880Z', '#9A7668', .5, 1))
+    oreille += t('M392 1020 L352 994 L374 992 L344 968 L370 966 L356 928 C388 934 420 952 438 980 L420 1016Z', '#FFF2D8', 3.6)
+    bande_ = 'M450 902 C500 870 560 850 610 847 C634 848 652 856 664 868 L696 912 C620 912 540 930 482 956 C474 932 464 914 450 902Z'
+    ruban = t(bande_, '#A56C3E') + dans(bande_, ('M450 940 C540 890 620 890 700 900 V960 H450Z', '#5A3018', .45, 1)) + l('M470 902 C520 878 570 864 612 861 M486 930 C530 912 570 902 600 898', '#D8A068', 3.4, .6)
+    bord = ('M169 1150 C184 1120 250 1076 330 1030 C420 968 520 926 640 911 C760 902 884 911 938 944 C952 953 956 966 950 977 C936 957 900 943 850 941 C760 934 680 954 600 983 '
+            'C520 1014 440 1044 370 1066 C300 1088 218 1112 169 1150Z')
+    aile = t(bord, 'url(#c-chapeau)') + dans(bord, ('M169 1150 C280 1090 420 1070 560 1010 C660 960 780 930 950 970 V1000 H160Z', '#A08CA6', .3, 1), ('M160 1160 C200 1110 280 1060 380 1010 L330 1010 L150 1130Z', '#2A2032', .4, 1), ('M440 950 C540 914 640 906 760 910 L700 930 C620 934 540 950 470 980Z', '#2A2032', .35, 1))
+    aile += l('M200 1122 C280 1082 440 1032 560 984 C660 948 760 926 850 929 C890 932 916 940 934 950', '#C0AEC6', 4, .5)
+
+    s = [coupe, couche('doux', f'<g clip-path="url(#ce-bord)">{queue}{bras_d}{corps}{corps_d}</g>'), couche('doux', patte_d + bras_g + patte_g + manche_g),
+         couche('doux', tete0 + visage), couche('feutre', calotte), couche('doux', oreille + ruban), couche('feutre', aile), f'<g transform="{ECH}">{etoile_facettes(578, 884, 62, -.12)}{regard(l, t)}</g>']
     return ''.join(s)
+
+
+def regard(l, t):
+    """Les yeux, les lunettes, la truffe et le sourire : nets, sans texture."""
+    s = ''
+    yeux = (('M474 1122 C480 1096 500 1086 526 1089 C550 1092 562 1116 567 1149 C542 1160 504 1156 486 1138Z', 521, 1122, 27, 36, 'M466 1108 C482 1086 508 1078 532 1084 C550 1090 562 1110 567 1140', 'M480 1096 L460 1086 M474 1106 L454 1102 M490 1088 L476 1074'),
+            ('M664 1130 C663 1098 680 1081 702 1079 C724 1080 734 1096 730 1118 C727 1137 706 1147 690 1145 C676 1145 666 1141 664 1130Z', 689, 1113, 23, 33, 'M660 1120 C663 1092 684 1076 705 1076 C720 1077 730 1086 735 1097', 'M728 1088 L745 1077 M733 1097 L750 1090 M718 1080 L730 1066'))
+    for k, (blanc, x, y, a, b, paup, cils) in enumerate(yeux):
+        s += (f'<clipPath id="ce-o{k}"><path d="{blanc}"/></clipPath><path d="{blanc}" fill="#FFFBF0"/><g clip-path="url(#ce-o{k})"><ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="#3E1E12"/><ellipse cx="{x}" cy="{y + b * .5:.0f}" rx="{a * .7:.0f}" ry="{b * .4:.0f}" fill="#7A3E20"/>'
+              f'<ellipse cx="{x}" cy="{y - 2}" rx="{a * .66:.0f}" ry="{b * .68:.0f}" fill="#1E0E0A"/><path d="{paup}" fill="none" stroke="#8A6A60" stroke-width="20" opacity=".28"/></g>'
+              f'<circle cx="{x + 6}" cy="{y - 12}" r="{8.5 - k}" fill="#fff"/><circle cx="{x - 9}" cy="{y + 14}" r="4" fill="#fff" opacity=".75"/>' + l(paup, ENCRE_C, 9.5) + l(cils, ENCRE_C, 5.5))
+    s += l('M489 1041 C508 1025 536 1024 553 1035', '#6A2E14', 9) + l('M671 1032 C686 1017 706 1017 720 1029', '#6A2E14', 9)
+    for x, y, a, b in ((519, 1124, 71, 72), (713, 1111, 63, 67)):
+        s += f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="#FFF6DC" opacity=".05"/><ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="none" stroke="{ENCRE_C}" stroke-width="10.5"/><ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="none" stroke="#A86E34" stroke-width="4.4"/>'
+        s += l(f'M{x - a + 14} {y - 26} C{x - a + 20} {y - 46} {x - 34} {y - b + 16} {x - 18} {y - b + 12}', '#FFF6DC', 5, .75)
+    for d in ('M589 1126 C604 1110 633 1107 651 1119', 'M449 1116 C428 1113 408 1110 388 1105'):
+        s += l(d, ENCRE_C, 9.5) + l(d, '#A86E34', 3.8)
+    s += t('M621 1185 C625 1172 644 1172 660 1174 C673 1171 681 1178 679 1190 C675 1203 664 1209 652 1209 C638 1207 624 1199 621 1185Z', '#3A1E18', 4) + '<ellipse cx="646" cy="1182" rx="13" ry="4.4" fill="#fff" opacity=".6"/>'
+    return s + l('M652 1209 L648 1227 M567 1215 C584 1241 620 1249 648 1227 C660 1236 676 1236 685 1228 C697 1216 695 1196 680 1181', ENCRE_C, 7) + l('M562 1217 C565 1213 569 1211 573 1212', ENCRE_C, 6)
+
+
+def paupieres():
+    """Les paupières fermées, posées un instant par-dessus les yeux : Célestine cligne des yeux."""
+    l = lambda d, c, w: f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+    return (f'<g transform="{ECH}"><ellipse cx="515" cy="1116" rx="65" ry="55" fill="#E48E48"/><ellipse cx="710" cy="1106" rx="55" ry="54" fill="#E48E48"/><path d="M468 1140 C500 1164 548 1162 572 1142 C566 1164 540 1168 519 1167 C496 1167 474 1156 468 1140Z" fill="#F9E4BF"/>'
+            + l('M470 1122 C488 1146 540 1148 564 1128 M480 1134 L464 1144 M496 1142 L486 1156', ENCRE_C, 8.5) + l('M662 1118 C676 1138 714 1138 732 1116 M722 1128 L736 1138 M708 1134 L716 1148', ENCRE_C, 8.5) + '</g>')
 
 
 # ------------------------------------------------------------------ le comptoir
@@ -453,16 +516,16 @@ def comptoir():
     v = lambda x0, x1, y0, y1: (lambda s_, t: (x0 + (x1 - x0) * t, y0 + (y1 - y0) * s_))
     s = [f'<rect width="{LK}" height="{HK}" fill="#3A2014"/><g filter="url(#planche)">']
     # le plateau : trois longues planches, puis le chant
-    for k, (y0, y1) in enumerate(((0, 9), (9, 20), (20, 36))):
+    for k, (y0, y1) in enumerate(((0, 13), (13, 32), (32, 58))):
         s.append(bois(q(-10, 766, y0, y1), ton('#B87A48', (.94, 1.02, 1.1)[k]), r, 6, k > 0, .5, .8))
-    s.append(bois(q(-10, 766, 36, 62), '#96602F' if False else '#965E36', r, 9, True, .3, .9))
-    s.append(bois(q(-10, 766, 62, 72), '#6E4226', r, 3, True, 0, .6))
-    s.append('<rect x="-10" y="36" width="776" height="3" fill="#E8B880" opacity=".6"/>')
+    s.append(bois(q(-10, 766, 58, 80), '#965E36', r, 8, True, .3, .9))
+    s.append(bois(q(-10, 766, 80, 88), '#6E4226', r, 3, True, 0, .6))
+    s.append('<rect x="-10" y="58" width="776" height="3" fill="#E8B880" opacity=".6"/>')
     # traverse haute et montants
-    s.append(bois(q(-10, 766, 72, 108), '#85532F', r, 8, True, .4, .8))
+    s.append(bois(q(-10, 766, 88, 122), '#85532F', r, 8, True, .4, .8))
     s.append('</g>')
     # les deux niches : fond de lambris, côtés, tablette
-    for y0, y1 in ((108, 352), (378, 630)):
+    for y0, y1 in ((122, 356), (380, 632)):
         s.append('<g filter="url(#planche)">')
         n = 9
         for k in range(n):
@@ -476,7 +539,7 @@ def comptoir():
         s.append('<g filter="url(#planche)">' + bois(q(18, 738, y1, y1 + 26), '#A46C40', r, 8, True, .4, .8) + f'<rect x="18" y="{y1 + 1}" width="720" height="2.6" fill="#F0C48A" opacity=".55"/></g>')
     s.append('<g filter="url(#planche)">')
     for x0, x1 in ((-4, 26), (730, 760)):
-        s.append(bois(v(x0, x1, 72, 700), '#8E5932', r, 7, True, .3, .8))
+        s.append(bois(v(x0, x1, 88, 700), '#8E5932', r, 7, True, .3, .8))
     s.append(bois(q(-10, 766, 656, 676), '#7A4A2A', r, 5, True, .3, .8) + bois(q(-10, 766, 676, 704), '#5E3620', r, 6, True, 0, .7) + '</g>')
     s.append(f'<rect width="{LK}" height="{HK}" fill="url(#c-coin)" style="mix-blend-mode:multiply"/>')
     return ''.join(s)
@@ -660,14 +723,6 @@ LIVRES = {'constellation': ('#25407E', d_constellation, ('CONSTELLATION',), 88),
           'conte-oriental': ('#1C6A74', d_oriental, ('CONTE', 'ORIENTAL'), 44)}
 
 
-def livre_couche(c, c2, w=128, e=26):
-    """Un livre couché, vu de trois quarts : le plat, le dos et la tranche."""
-    return (f'<path d="M10 {e + 14} L30 6 H{w} L{w - 14} {e + 14}Z" fill="{c}" {TL}/><path d="M22 {e + 9} L36 11 H{w - 8} L{w - 20} {e + 9}Z" fill="none" stroke="{OR}" stroke-width="1.6"/>'
-            f'<path d="M{w - 14} {e + 14} L{w} 6 V24 L{w - 14} {e + 34}Z" fill="#F0DDB4" {TL}/><path d="M{w - 13} {e + 20} L{w} 12 M{w - 13} {e + 26} L{w} 18" stroke="#B89A6A" stroke-width="1"/>'
-            f'<path d="M10 {e + 14} H{w - 14} V{e + 19} H16 V{e + 30} H{w - 14} V{e + 35} H10 Q5 {e + 24} 10 {e + 14}Z" fill="{c2}" {TL}/><path d="M17 {e + 19} H{w - 14} V{e + 30} H17Z" fill="#F6E6C4" {TL}/><path d="M18 {e + 22.6} H{w - 15} M18 {e + 26.4} H{w - 15}" stroke="#C8AC7C" stroke-width="1"/>'
-            + ec((w + 10) / 2, 24, 1.3))
-
-
 def pile_comptoir():
     """Trois gros livres empilés, à droite du comptoir. 170 x 120."""
     s = '<ellipse cx="86" cy="112" rx="76" ry="7" fill="#0A0406" opacity=".5" filter="url(#flou2)"/><g filter="url(#cuir)">'
@@ -685,9 +740,11 @@ def defs_():
     d = R.defs()[:-len('</defs>')]
     return (d + M.relief('planche', 235, .8, .8, .1, '.05 .22', 1.9, .6, graine=4) + M.relief('cuir', 235, .4, .8, .12, '.5', 1.5, .55, graine=12)
             + M.relief('doux', 235, .5, 1.6, .05, '.09', 2.4, .5, graine=7, el=56) + M.relief('feutre', 235, .5, 1.5, .16, '.35', 2.4, .6, graine=8, el=54)
-            + lin('c-queue', ((0, '#F6A050'), (.55, '#E8823A'), (1, '#B8501F')), .6, 1) + lin('c-robe', ((0, '#3E8A5A'), (.5, '#2F7148'), (1, '#215636')), .7, 1)
-            + lin('c-manche', ((0, '#48966A'), (1, '#27623E')), .5, 1) + lin('c-chapeau', ((0, '#4E5A6A'), (.6, '#36404E'), (1, '#262E3A')), .7, 1)
-            + '<radialGradient id="c-tete" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#F6A254"/><stop offset=".6" stop-color="#E9853C"/><stop offset="1" stop-color="#C8602A"/></radialGradient>'
+            + lin('c-queue', ((0, '#E8924A'), (.55, '#D87832'), (1, '#AA4E1F')), .4, 1) + lin('c-robe', ((0, '#467E5C'), (.5, '#326A4C'), (1, '#224E38')), .4, 1)
+            + lin('c-manche', ((0, '#4A8462'), (1, '#285C42')), .4, 1) + lin('c-chapeau', ((0, '#77627A'), (.55, '#5A4A60'), (1, '#41344A')), .6, 1) + lin('c-dessous', ((0, '#2E2438'), (1, '#41344C')), 1, 0)
+            + lin('c-patte', ((0, '#7A4A34'), (1, '#4A281C')), .3, 1) + lin('c-oreille', ((0, '#4A2A1C'), (.3, '#6A3A20'), (.52, '#D8773A'), (1, '#C8622A')), .15, 1)
+            + '<radialGradient id="c-tete" cx=".55" cy=".45" r=".7"><stop offset="0" stop-color="#EA954E"/><stop offset=".6" stop-color="#DA7C36"/><stop offset="1" stop-color="#C05E26"/></radialGradient>'
+            + '<filter id="c-fondu" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>'
             + lin('g-etoile', ((0, '#FFF6C0'), (.5, '#FFD766'), (1, '#E8A030')))
             + '<linearGradient id="c-ombre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E0604" stop-opacity=".75"/><stop offset="1" stop-color="#0E0604" stop-opacity="0"/></linearGradient>'
             + M.rad('c-nuit', 378, 420, 620, [(0, '#FFF6E6', 1), (.45, '#F0D8C0', 1), (.8, '#B08E88', 1), (1, '#7A5C66', 1)])
@@ -695,14 +752,14 @@ def defs_():
 
 
 def morceaux():
-    m = {'salle': (LS, HS, salle()), 'renarde': (LC, HC, celestine()), 'comptoir': (LK, HK, comptoir()), 'enseigne': (560, 170, enseigne()), 'plaque': (330, 56, plaque()),
-         'pile': (176, 122, f'<g transform="translate(6 0)">{pile_comptoir()}</g>'), 'livre-pose': (136, 68, '<ellipse cx="66" cy="60" rx="58" ry="5" fill="#0A0406" opacity=".5" filter="url(#flou2)"/><g filter="url(#cuir)">' + livre_couche('#6A4A9A', '#46306E') + '</g>')}
+    m = {'salle': (LS, HS, salle()), 'renarde': (LC, HC, celestine()), 'paupieres': (LC, HC, paupieres()), 'comptoir': (LK, HK, comptoir()), 'enseigne': (560, 170, enseigne()), 'plaque': (330, 56, plaque()),
+         'pile': (176, 122, f'<g transform="translate(6 0)">{pile_comptoir()}</g>')}
     for n, (c, d, l, ty) in LIVRES.items():
         m['livre-' + n] = (170, 200, livre(n, c, d, l, ty))
     return m
 
 
-ECHELLES = {'salle': 1.5, 'comptoir': 1.5, 'renarde': 1.7, 'enseigne': 1.6, 'plaque': 1.8, 'pile': 1.6, 'livre-pose': 1.6}
+ECHELLES = {'salle': 1.5, 'comptoir': 1.5, 'renarde': 1.8, 'paupieres': 1.8, 'enseigne': 1.6, 'plaque': 1.8, 'pile': 1.6}
 
 
 def ecrire():
