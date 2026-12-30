@@ -340,6 +340,22 @@ def lanternes():
     return s
 
 
+def pancarte(r):
+    """« Tous les livres » : une petite pancarte de bois pendue au plafond, devant les rayonnages du fond."""
+    x0, x1, y0, y1 = 460, 628, 456, 531
+    f = f'M{x0 + 10} {y0} H{x1 - 10} Q{x1 - 8} {y0 + 8} {x1} {y0 + 10} V{y1 - 10} Q{x1 - 8} {y1 - 8} {x1 - 10} {y1} H{x0 + 10} Q{x0 + 8} {y1 - 8} {x0} {y1 - 10} V{y0 + 10} Q{x0 + 8} {y0 + 8} {x0 + 10} {y0}Z'
+    s = ''.join(f'<path d="M{x} -4 V{y0 + 6}" stroke="#1C1110" stroke-width="3.4"/><path d="M{x} -4 V{y0 + 6}" stroke="#A8804C" stroke-width="1.4" stroke-dasharray="4 2"/>' for x in (x0 + 24, x1 - 24))
+    s += f'<path d="{f}" transform="translate(0 6)" fill="#0E0604" opacity=".5" filter="url(#flou4)"/><clipPath id="c-pan"><path d="{f}"/></clipPath><g filter="url(#planche)"><g clip-path="url(#c-pan)">'
+    m_ = (y0 + y1) / 2
+    for a, b, c in ((y0 - 2, m_, '#B07A48'), (m_, y1 + 2, '#A26C3E')):
+        s += bois(lambda u, t, a=a, b=b: (x0 - 2 + (x1 - x0 + 4) * u, a + (b - a) * t), c, r, 7, True, .3, .8)
+    s += f'</g><path d="{f}" fill="none" stroke="{TRAIT}" stroke-width="2.8" stroke-linejoin="round"/></g>'
+    s += f'<path d="M{x0 + 14} {y0 + 5.5} H{x1 - 14} M{x0 + 14} {y1 - 5.5} H{x1 - 14}" stroke="#F0D49A" stroke-width="1.3" opacity=".6"/>'
+    s += ''.join(f'<circle cx="{x}" cy="{y0 + 8}" r="3.6" fill="#2A1A14" stroke="{TRAIT}" stroke-width="1"/>' for x in (x0 + 24, x1 - 24))
+    c = (x0 + x1) / 2
+    return s + texte('TOUS', c, y0 + 34, 24, '#FFF0CC', ecart=1.8) + texte('LES LIVRES', c, y0 + 60, 24, '#FFF0CC', 146, ecart=1.8)
+
+
 def lumiere_salle():
     R_ = f'<rect width="{LS}" height="{HS}" '
     s = [R_ + 'fill="url(#c-nuit)" style="mix-blend-mode:multiply"/>', '<g style="mix-blend-mode:soft-light">']
@@ -355,7 +371,7 @@ def salle():
     r = random.Random(41)
     s = [f'<rect width="{LS}" height="{HS}" fill="#2A1810"/>', charpente(r), biblio_fond(r), arc(ZB - 62, 254, HT + 4, 168, 24, 0, r, '#7A4C2E'), plancher(r)]
     s += [biblio_cote(G, r), biblio_cote(D, r), echelle(-1, r), echelle(1, r)]
-    s += [arc(830, 288, 490, 282, 38, 50, r), corbeaux(r), lumiere_salle(), guirlandes(r), lanternes()]
+    s += [arc(830, 288, 490, 282, 38, 50, r), corbeaux(r), lumiere_salle(), pancarte(random.Random(17)), guirlandes(r), lanternes()]
     return ''.join(s)
 
 
