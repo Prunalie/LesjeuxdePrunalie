@@ -4025,3 +4025,7 @@ button.tvx-th { position: relative; padding: 0; font: inherit; cursor: zoom-in; 
   font-size: .78rem; line-height: 1.5; opacity: .92; pointer-events: none;
 }
 .toolbar .toolbar-name[hidden] { display: none; }
+
+/* Courrier : « Voir les messages plus anciens » et le « + N » des cadeaux déjà récupérés. */
+.mail-older { display: block; margin: 12px auto 4px; }
+.mail-gift-more { display: grid; place-items: center; min-width: 48px; font-weight: 700; opacity: .75; }

@@ -11840,11 +11840,14 @@
 
   async function openMail() {
     if (maintBlocked('mail')) return;
+    mailShown = MAIL_PAGE;
+    mailKeep = new Set(state.mails.filter((m) => !m.read || (hasGift(m) && !m.claimed)).map((m) => m.id));
     renderMail();
     showScreen('mail');
     // On recharge les messages : ils ont pu changer sur un autre appareil.
     try {
       state.mails = await db.listMail(state.player.key);
+      for (const m of state.mails) if (!m.read || (hasGift(m) && !m.claimed)) mailKeep.add(m.id);
       renderMail();
     } catch (e) { /* on garde ceux déjà chargés */ }
     // Ouvrir la boîte marque les messages comme lus (les cadeaux restent à récupérer).
@@ -11859,6 +11862,9 @@
   $('#homeMail').addEventListener('click', openMail);
   $('#mailBack').addEventListener('click', goHome);
 
+  const MAIL_PAGE = 20;
+  let mailShown = MAIL_PAGE; // messages déjà lus affichés (les plus récents)
+  let mailKeep = new Set(); // non lus ou à récupérer à l'ouverture : ils restent affichés même une fois récupérés
   function renderMail() {
     renderPoints();
     const gifts = state.mails.filter((m) => hasGift(m) && !m.claimed).length;
@@ -11868,8 +11874,15 @@
     all.textContent = gifts ? `📬 Tout lire et tout récupérer (${gifts} cadeau${gifts > 1 ? 'x' : ''})` : '📬 Tout marquer comme lu';
     const list = $('#mailList');
     list.innerHTML = '';
-    const mails = [...state.mails].sort((a, b) => (b.created || 0) - (a.created || 0));
-    $('#mailEmpty').hidden = mails.length > 0;
+    const sorted = [...state.mails].sort((a, b) => (b.created || 0) - (a.created || 0));
+    $('#mailEmpty').hidden = sorted.length > 0;
+    // Pas tout d'un coup : avec des centaines de messages (et les images de leurs cadeaux), la page plantait sur téléphone
+    // avant qu'on puisse récupérer quoi que ce soit. Les cadeaux à récupérer et les messages non lus sont toujours là ;
+    // les autres arrivent par paquets de 20 (« Voir les messages plus anciens »).
+    const urgent = (m) => mailKeep.has(m.id) || !m.read || (hasGift(m) && !m.claimed);
+    let room = mailShown;
+    const mails = sorted.filter((m) => urgent(m) || room-- > 0);
+    const hiddenOld = sorted.length - mails.length;
     for (const m of mails) {
       const el = document.createElement('article');
       el.className = 'mail-item' + (m.read ? '' : ' unread');
@@ -11903,14 +11916,25 @@
         const gift = el.querySelector('.mail-gift');
         gift.hidden = false;
         gift.innerHTML = '';
-        for (const id of known) {
+        // Cadeau déjà récupéré : quelques vignettes suffisent.
+        const shownIds = m.claimed ? known.slice(0, 4) : known;
+        for (const id of shownIds) {
           const img = state.images.get(id);
           const item = document.createElement('div');
           item.className = 'mail-gift-item';
           item.innerHTML = '<div class="env-item-img"><img alt=""></div><span></span>';
-          item.querySelector('img').src = img.url;
+          const im = item.querySelector('img');
+          im.loading = 'lazy';
+          im.decoding = 'async';
+          im.src = img.url;
           item.querySelector('span').textContent = img.name + (counts[id] > 1 ? ` ×${counts[id]}` : '');
           gift.appendChild(item);
+        }
+        if (shownIds.length < known.length) {
+          const more = document.createElement('div');
+          more.className = 'mail-gift-item mail-gift-more';
+          more.textContent = `+ ${known.length - shownIds.length}`;
+          gift.appendChild(more);
         }
       }
       const parts = [];
@@ -11947,6 +11971,14 @@
         renderMail();
       });
       list.appendChild(el);
+    }
+    if (hiddenOld > 0) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'btn btn-ghost mail-older';
+      more.textContent = `Voir les messages plus anciens (${hiddenOld})`;
+      more.addEventListener('click', () => { mailShown += MAIL_PAGE; renderMail(); });
+      list.appendChild(more);
     }
   }
 
