@@ -406,8 +406,18 @@
           let fresh;
           try { fresh = await all(q.where('read', '==', false)); } catch (e) { return all(q); } // requête refusée : on relit tout
           const freshIds = new Set(fresh.map((m) => m.id));
+          // Cadeaux pas encore récupérés d'après la copie : relus sur le serveur (récupérer passe par une transaction,
+          // qui ne met pas à jour la copie de l'appareil ; sans ça, un cadeau déjà récupéré revenait en boucle).
+          const toCheck = cached.filter((m) => !freshIds.has(m.id) && !m.claimed && (m.reward || (m.stickers && m.stickers.length) || m.sticker)).map((m) => m.id);
+          const checked = new Map();
+          try {
+            for (let i = 0; i < toCheck.length; i += 30) {
+              for (const d of await all(rooms.where(firebase.firestore.FieldPath.documentId(), 'in', toCheck.slice(i, i + 30)))) checked.set(d.id, d);
+            }
+          } catch (e) { /* hors ligne : on garde la copie */ }
+          const gone = new Set(toCheck.filter((id) => checked.size && !checked.has(id))); // supprimés entre-temps
           // Un message non lu dans la copie mais plus dans la liste du serveur a été lu ailleurs.
-          return [...fresh, ...cached.filter((m) => !freshIds.has(m.id)).map((m) => (m.read ? m : { ...m, read: true }))];
+          return [...fresh, ...cached.filter((m) => !freshIds.has(m.id) && !gone.has(m.id)).map((m) => checked.get(m.id) || (m.read ? m : { ...m, read: true }))];
         },
         listPlayers: () => all(rooms.where('type', '==', 'player')),
         getSettings: async () => {
@@ -438,7 +448,7 @@
               if (!d.exists || d.data().claimed) return false;
               tx.set(ref, { claimed: true, read: true }, { merge: true });
               return true;
-            });
+            }).then((ok) => { ref.get({ source: 'server' }).catch(() => {}); return ok; }); // met à jour la copie de l'appareil
           } catch (e) {
             console.warn('Transaction impossible, lecture directe', e);
             const d = await ref.get({ source: 'server' });
