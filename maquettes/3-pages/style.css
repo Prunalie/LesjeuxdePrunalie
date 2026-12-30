@@ -1018,7 +1018,7 @@ a { text-decoration: none; }
 .cel-bulle { z-index: 3; top: auto; right: 3%; bottom: calc(100% + 13.5cqh); max-width: 36cqw; padding: 9px 11px; font-size: clamp(13px, 4cqw, 17px); }
 .cel-bulle::before, .cel-bulle::after { content: ""; position: absolute; left: -15px; bottom: 15px; border: 0 solid transparent; border-width: 5px 16px 13px 0; border-right-color: #5A3E3A; }
 .cel-bulle::after { left: -10px; bottom: 18px; border-width: 3px 13px 9px 0; border-right-color: #FFF8EF; }
-.cel-pile { position: absolute; z-index: 4; right: 2%; bottom: calc(100% - 4.4cqh); height: 13.4cqh; width: auto; }
+.cel-pile { position: absolute; z-index: 4; right: 3%; bottom: calc(100% - 4.2cqh); height: 9.6cqh; width: auto; }
 /* toucher les bibliothèques, n'importe où, ouvre tous les livres : Célestine et sa bulle laissent passer le doigt */
 .cel-biblio { all: unset; cursor: pointer; position: absolute; z-index: 1; inset: 0; transition: background .15s; }
 .cel-biblio:hover { background: rgba(255,226,150,.05); }

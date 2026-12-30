@@ -724,71 +724,26 @@ LIVRES = {'constellation': ('#25407E', d_constellation, ('CONSTELLATION',), 88),
 
 
 def pile_comptoir():
-    """Quatre beaux livres anciens empilés un peu de travers, le dos vers nous. 230 x 200."""
-    PI = math.radians(23)
+    """Trois livres tout simples, empilés un peu de travers, le dos vers nous. 220 x 140."""
+    PI = math.radians(20)
     si, co = math.sin(PI), math.cos(PI)
-    X0, Y0 = 114, 160
-
-    def livre_(l, p, e, h, ang, c, titre, embleme, dx=0):
-        """l = longueur du dos, p = profondeur, e = épaisseur, h = hauteur où il est posé, ang = de combien il est tourné."""
-        an = math.radians(ang)
-        def Q(x, y, z_):
-            xx, yy = x * math.cos(an) - y * math.sin(an) + dx, x * math.sin(an) + y * math.cos(an)
-            return X0 + xx, Y0 + yy * si - (h + z_) * co
-        a, b, t = l / 2, p / 2, 3.2
-        k = f'stroke="{TRAIT}" stroke-width="2" stroke-linejoin="round"'
-        s = poly([Q(-a - 3, -b, 0), Q(a + 5, -b, 0), Q(a + 7, b + 6, 0), Q(-a - 5, b + 6, 0)], '#0A0406', 'opacity=".5" filter="url(#flou2)"')
-        sg = -1 if ang > 0 else 1                     # le petit côté que l'on voit
-        X = sg * a
-        # plat du dessous, tranche des pages, plat du dessus
-        s += poly([Q(-a, -b, t), Q(a, -b, t), Q(a, b, t), Q(-a, b, t)], ton(c, .7), k)
-        s += poly([Q(X, -b, 0), Q(X, b, 0), Q(X, b, t), Q(X, -b, t)], ton(c, .6), k)
-        Xi = sg * (a - 4)
-        s += poly([Q(Xi, -b + 4, t), Q(Xi, b - 3, t), Q(Xi, b - 3, e - t), Q(Xi, -b + 4, e - t)], '#F4E2BC', k)
-        for q in range(1, 6):
-            z_ = t + (e - 2 * t) * q / 6
-            (x0, y0), (x1, y1) = Q(Xi, -b + 5, z_), Q(Xi, b - 4, z_)
-            s += f'<path d="M{x0:.1f} {y0:.1f} L{x1:.1f} {y1:.1f}" stroke="{("#C4A472", "#DCC494")[q % 2]}" stroke-width="1"/>'
-        s += poly([Q(Xi, -b + 4, e - t), Q(Xi, b - 3, e - t), Q(Xi, b - 3, e - t - 4), Q(Xi, -b + 4, e - t - 4)], '#6A4422', 'opacity=".35"')
-        s += poly([Q(X, -b, e - t), Q(X, b, e - t), Q(X, b, e), Q(X, -b, e)], ton(c, .78), k)
+    k = f'stroke="{TRAIT}" stroke-width="2.2" stroke-linejoin="round"'
+    s, h = '<ellipse cx="110" cy="122" rx="98" ry="10" fill="#0A0406" opacity=".5" filter="url(#flou4)"/><g filter="url(#cuir)">', 0
+    for l, p, e, ang, c, dx in ((172, 96, 31, 3, '#8E3A40', 0), (152, 88, 28, -7, '#3A6A6C', 4), (134, 80, 25, 6, '#A9743C', -5)):
+        an, a, b, t = math.radians(ang), l / 2, p / 2, 3.4
+        Q = lambda x, y, z_: (110 + dx + x * math.cos(an) - y * math.sin(an), 106 + (x * math.sin(an) + y * math.cos(an)) * si - (h + z_) * co)
+        X = -a if ang > 0 else a                    # le petit côté que l'on voit
+        Xi = X * (1 - 4 / a)
+        s += poly([Q(-a - 2, -b, 0), Q(a + 4, -b, 0), Q(a + 5, b + 5, 0), Q(-a - 4, b + 5, 0)], '#0A0406', 'opacity=".45" filter="url(#flou2)"')
+        s += poly([Q(X, -b, 0), Q(X, b, 0), Q(X, b, e), Q(X, -b, e)], ton(c, .62), k)
+        s += poly([Q(Xi, -b + 4, t), Q(Xi, b - 3, t), Q(Xi, b - 3, e - t), Q(Xi, -b + 4, e - t)], '#EFDDB8', k)
+        s += poly([Q(-a, -b, e), Q(a, -b, e), Q(a, b, e), Q(-a, b, e)], ton(c, 1.22), k)
         i = uid('p')
-        s += f'<linearGradient id="{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{ton(c, 1.4)}"/><stop offset="1" stop-color="{ton(c, 1.02)}"/></linearGradient>'
-        s += poly([Q(-a, -b, e), Q(a, -b, e), Q(a, b, e), Q(-a, b, e)], f'url(#{i})', k)
-        # filets et emblème sur le plat
-        for m_, w, cc in ((8, 1.8, OR), (12, .9, OR2)):
-            s += poly([Q(-a + m_, -b + m_, e), Q(a - m_, -b + m_, e), Q(a - m_, b - m_, e), Q(-a + m_, b - m_, e)], 'none', f'stroke="{cc}" stroke-width="{w}" stroke-linejoin="round"')
-        (ox, oy), (ux, uy), (vx, vy) = Q(0, 0, e), Q(1, 0, e), Q(0, 1, e)
-        if embleme:
-            s += f'<g transform="matrix({ux - ox:.3f} {uy - oy:.3f} {vx - ox:.3f} {vy - oy:.3f} {ox:.1f} {oy:.1f})">{embleme}</g>'
-        for sx in (-1, 1):                              # coins de laiton
-            s += poly([Q(sx * a, -b, e), Q(sx * (a - 13), -b, e), Q(sx * a, -b + 13, e)], 'url(#g-laiton)', f'stroke="{TRAIT}" stroke-width="1.2" stroke-linejoin="round"')
-        # le dos arrondi, ses nerfs dorés, la pièce de titre
-        j = uid('p')
-        s += f'<linearGradient id="{j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ton(c, .92)}"/><stop offset=".35" stop-color="{ton(c, 1.34)}"/><stop offset="1" stop-color="{ton(c, .46)}"/></linearGradient>'
-        n = 8
-        arr = lambda x, q: Q(x, b + 6 * math.sin(math.pi * q / n), e * (1 - q / n))
-        s += poly([arr(-a, q) for q in range(n + 1)] + [arr(a, q) for q in range(n, -1, -1)], f'url(#{j})', k)
-        for x in (-a + 7, -a + l * .24, a - l * .24, a - 7):
-            pp = [arr(x, q) for q in range(n + 1)]
-            d = 'M' + ' L'.join(f'{u:.1f} {v:.1f}' for u, v in pp)
-            s += f'<path d="{d}" fill="none" stroke="{TRAIT}" stroke-width="6.4"/><path d="{d}" fill="none" stroke="{OR2}" stroke-width="4.2"/><path d="{d}" fill="none" stroke="#FFEFB4" stroke-width="1.2" opacity=".8" transform="translate(-.9 0)"/>'
-        l0 = l * .2
-        s += poly([arr(-l0, 1.4), arr(l0, 1.4), arr(l0, 6.6), arr(-l0, 6.6)], ton(c, .42), f'stroke="{OR}" stroke-width="1.3" stroke-linejoin="round"')
-        (ox, oy), (ux, uy) = arr(0, 4), arr(1, 4)
-        s += f'<g transform="matrix({ux - ox:.4f} {uy - oy:.4f} 0 1 {ox:.1f} {oy:.1f})">{texte(titre, 0, e * .15, e * .42, "#FFE9A8", l0 * 1.74, ombre=None, espace=.03)}</g>'
-        for x in (-l * .335, l * .335):
-            x_, y_ = arr(x, 4)
-            s += ec(x_, y_, e / 30)
-        return s, Q
-    et = f'<path d="M0 -22 L5 -6 L22 0 L5 6 L0 22 L-5 6 L-22 0 L-5 -6Z" fill="{OR}" stroke="#7A541C" stroke-width="1"/><circle r="29" fill="none" stroke="{OR}" stroke-width="1.6"/>' + ''.join(ec(37 * sx, 18 * sy, .9) for sx in (-1, 1) for sy in (-1, 1))
-    s = '<ellipse cx="116" cy="178" rx="104" ry="12" fill="#0A0406" opacity=".55" filter="url(#flou4)"/><g filter="url(#cuir)">'
-    h = 0
-    for l, p, e, ang, c, titre, emb, dx in ((184, 112, 36, 5, '#93313F', 'CONTES', '', 0), (166, 104, 31, -9, '#2C6A72', 'ASTRES', '', 5), (150, 98, 28, 8, '#B87A34', 'HERBIER', '', -4), (128, 88, 25, -13, '#5E4290', 'RÊVES', et, 3)):
-        d, Q = livre_(l, p, e, h, ang, c, titre, emb, dx)
-        s += d
-        if titre == 'HERBIER':                           # un ruban marque-page
-            x, y = Q(-l / 2 + 4, 14, e * .45)
-            s += f'<path d="M{x:.1f} {y:.1f} q-9 6 -8 20 q1 12 -4 23 l7 -4 l5 6 q5 -14 3 -26 q-1 -12 5 -17Z" fill="#C8394A" stroke="{TRAIT}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x - 5:.1f} {y + 9:.1f} q-2 10 0 18" stroke="#F08A90" stroke-width="1.5" fill="none" opacity=".8"/>'
+        s += f'<linearGradient id="{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ton(c, 1.05)}"/><stop offset=".35" stop-color="{ton(c, 1.2)}"/><stop offset="1" stop-color="{ton(c, .62)}"/></linearGradient>'
+        arr = lambda x, q: Q(x, b + 5 * math.sin(math.pi * q / 8), e * (1 - q / 8))
+        s += poly([arr(-a, q) for q in range(9)] + [arr(a, q) for q in range(8, -1, -1)], f'url(#{i})', k)
+        for x in (-l * .3, l * .3):                 # deux filets dorés, rien de plus
+            s += '<path d="M' + ' L'.join('{:.1f} {:.1f}'.format(*arr(x, q)) for q in range(9)) + f'" fill="none" stroke="{OR2}" stroke-width="3.4"/>'
         h += e
     return s + '</g>'
 
@@ -812,7 +767,7 @@ def defs_():
 
 def morceaux():
     m = {'salle': (LS, HS, salle()), 'renarde': (LC, HC, celestine()), 'paupieres': (LC, HC, paupieres()), 'comptoir': (LK, HK, comptoir()), 'enseigne': (560, 170, enseigne()), 'plaque': (330, 56, plaque()),
-         'pile': (230, 196, pile_comptoir())}
+         'pile': (220, 140, pile_comptoir())}
     for n, (c, d, l, ty) in LIVRES.items():
         m['livre-' + n] = (170, 200, livre(n, c, d, l, ty))
     return m
