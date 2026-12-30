@@ -934,9 +934,6 @@ def fond_gauche(r):
             a = 186 + (q * 27 + k * 17) % 66
             s.append(f'<path d="M{a} {y0 + 2:.1f} v{F_ * 13 / z0:.1f}" stroke="#5E4E48" stroke-width=".8" opacity=".6"/>')
     s.append('</g></g>')
-    # rampe, plantes sur les marches, lanternes
-    s.append(tige('M190 786 L212 626 M190 786 V812 M197 736 V768 M204 684 V712 M212 626 V652', 2.4, '#2A2430', 2))
-    s.append(g_(228, 668, .5, pot_fleuri(r, ('#A08AD8', '#C8B0F0'))))
     s.append(lierre([(182, 470), (206, 462), (226, 476), (246, 470)], r, 1.3, 7, 13) + lierre([(190, 474), (186, 510), (194, 548)], r, .9, 6, 7))
     return ''.join(s)
 
