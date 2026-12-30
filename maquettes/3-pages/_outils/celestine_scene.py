@@ -177,6 +177,25 @@ NIV = (150, 244, 338, 432, 526)          # dessus des tablettes
 PAS = 94
 
 
+def porte_placard(m, a0, a1, h0, h1, d, c, bouton, r):
+    """Une jolie porte de placard fermée : cadre mouluré, panneau à fronton cintré, petite étoile sculptée, bouton de laiton."""
+    w, k = a1 - a0, m.k((a0 + a1) / 2, d)
+    s = boite(m, a0, a1, h0, h1, d - 4, d, ton(c, 1.06), 1.1)
+    b = min(11, w * .17)
+    def cintre(e, dd):
+        x0, x1, y0, y1 = a0 + b + e, a1 - b - e, h0 + b + e, h1 - b - e - 9
+        cr = [((x0 + x1) / 2 - (x1 - x0) / 2 * math.cos(math.pi * q / 14), y1 + 9 * math.sin(math.pi * q / 14)) for q in range(15)]
+        return [m(x0, y0, dd)] + [m(x, y, dd) for x, y in cr] + [m(x1, y0, dd)]
+    s += poly(cintre(0, d), ton(c, .66), f'stroke="{ton(c, .36)}" stroke-width="1.5" stroke-linejoin="round"')
+    s += poly(cintre(b * .38, d + .4), ton(c, 1.12), f'stroke="{ton(c, .5)}" stroke-width="1" stroke-linejoin="round"')
+    q = cintre(b * .38, d + .5)
+    s += f'<path d="M' + ' L'.join(f'{x:.1f} {y + .9:.1f}' for x, y in q[1:-1]) + f'" fill="none" stroke="{ton(c, 1.6)}" stroke-width="1" opacity=".7"/>'
+    s += face(m, (a0 + a1) / 2, (h0 + h1) / 2 + 2, d + .8, f'<path d="M0 -13 L2.6 -2.6 L13 0 L2.6 2.6 L0 13 L-2.6 2.6 L-13 0 L-2.6 -2.6Z" fill="{ton(c, 1.45)}" stroke="{ton(c, .5)}" stroke-width="1.4"/>', min(1, w / 62))
+    x, y = m(a1 - b * .5 if bouton > 0 else a0 + b * .5, (h0 + h1) / 2 + 4, d + 3)
+    s += f'<circle cx="{x:.1f}" cy="{y + 1:.1f}" r="{3.9 * k:.1f}" fill="#1A0C06" opacity=".5"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{3.3 * k:.1f}" fill="url(#g-laiton)" stroke="{TRAIT}" stroke-width=".8"/><circle cx="{x - k:.1f}" cy="{y - k:.1f}" r="{k:.1f}" fill="#FFF2C0"/>'
+    return s
+
+
 def biblio_fond(r):
     x0, x1 = -W + PROF, W - PROF
     pignon = pts([C(-W, 0), C(-W, HT), C(0, HT + 212), C(W, HT), C(W, 0)])
@@ -208,14 +227,16 @@ def biblio_fond(r):
     for k in range(4):
         a = x0 + w * k
         s.append(boite(C, a - 8, a + 8, 146, HT - 6, 0, 56, ton(BRUN, .95)) + rect(C, a - 4, a + 4, 156, HT - 16, 56.3, ton(BRUN, .75), f'stroke="{ton(BRUN, .5)}" stroke-width=".8"'))
-    # meuble bas à portes
-    s.append(boite(C, x0, x1, 0, 142, 0, 58, ton(BRUN, .9)))
+    # le bas : des placards fermés, au même nu que les étagères
+    s.append(boite(C, x0, x1, 0, 142, 48, 50, ton(BRUN, .84)) + boite(C, x0, x1, 0, 13, 48, 54, ton(BRUN, .6)))
     for k in range(6):
-        a0, a1 = x0 + (x1 - x0) * k / 6 + 4, x0 + (x1 - x0) * (k + 1) / 6 - 4
-        s.append(R.panneau(C, a0, a1, 12, 134, 58.4, ton(BRUN, 1.0)))
-        x, y = C(a1 - 9 if k % 2 == 0 else a0 + 9, 76, 60)
-        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="url(#g-laiton)" stroke="{TRAIT}" stroke-width=".7"/>')
-    s.append(boite(C, x0 - 2, x1 + 2, 142, 151, 0, 66, CLAIR) + '</g>')
+        t = k // 2
+        a0 = x0 + w * t + 9 + (k % 2) * (w - 18) / 2
+        s.append(porte_placard(C, a0 + 1.5, a0 + (w - 18) / 2 - 1.5, 17, 138, 54, ton(BRUN, .98), 1 if k % 2 == 0 else -1, r))
+    for k in range(4):
+        a = x0 + w * k
+        s.append(boite(C, a - 8, a + 8, 0, 144, 50, 56, ton(BRUN, .95)))
+    s.append(boite(C, x0 - 2, x1 + 2, 140, 150, 50, 57, ton(BRUN, 1.08)) + '</g>')
     return ''.join(s)
 
 
@@ -239,16 +260,16 @@ def biblio_cote(m, r):
                 s.append(rangee(m, a0, a1, h, 78, 8, 42, r, 18, 32, f))
     s.append('<g filter="url(#planche)">')
     s.append(boite(m, A0, A1, HT - 8, HT + 6, 0, 58, ton(BRUN, .85)))
-    # meuble bas, plus profond : on y pose des piles de livres
-    s.append(boite(m, A0, A1, 0, 142, 0, 92, ton(BRUN, .88)))
-    for k in range(5):
-        q0 = ZN + (ZB - PROF - ZN) * k / 5
-        a0, a1 = z(q0 + 6, q0 + (ZB - PROF - ZN) / 5 - 6)
-        s.append(R.panneau(m, a0, a1, 14, 132, 92.4, ton(BRUN, .96)))
-    s.append(boite(m, A0, A1, 142, 152, 0, 100, CLAIR) + '</g>')
-    for q, n, e in ((1150, 2, .86), (880, 3, 1.18)):
-        x, y = m(z(q, q)[0], 152, 62)
-        s.append(g_(x, y, e, livres_empiles(r, n)))
+    # le bas : des placards fermés, au même nu que les étagères
+    s.append(boite(m, A0, A1, 0, 142, 48, 50, ton(BRUN, .8)) + boite(m, A0, A1, 0, 13, 48, 54, ton(BRUN, .58)))
+    for q0, q1 in ((1204, 1322), (1020, 1188), (836, 1004), (ZN, 820)):
+        a0, a1 = z(q0 + 2, q1 - 2)
+        c = ton(BRUN, .98 * (f_z(q0) + .08))
+        for u in ((1, 0) if g else (0, 1)):
+            b0, b1 = a0 + (a1 - a0) * u / 2, a0 + (a1 - a0) * (u + 1) / 2
+            s.append(porte_placard(m, b0 + 1.5, b1 - 1.5, 17, 138, 54, c, 1 if u == 0 else -1, r))
+        s.append(boite(m, *z(q1, q1 + 16), 0, 144, 50, 56, ton(BRUN, .94 * f_z(q0))) if q1 < 1322 else '')
+    s.append(boite(m, A0, A1, 140, 150, 50, 57, ton(BRUN, 1.0)) + '</g>')
     return ''.join(s)
 
 
@@ -275,27 +296,6 @@ def echelle(sg, r):
         (x0, y0), (x1, y1) = M_(0, z), M_(1, z)
         s += tige(f'M{x0:.1f} {y0:.1f} L{x1:.1f} {y1:.1f}', w, '#A46A3C', 1.35)
     return s + '</g>'
-
-
-def livres_empiles(r, n):
-    """Quelques livres couchés les uns sur les autres (origine : au milieu, en bas)."""
-    s, yy = '', 0
-    k0 = r.randrange(4)
-    for k in range(n):
-        w, h, c = ((46, 13, '#9A3A44'), (42, 11, '#B8843E'), (44, 13, '#35558A'), (38, 11, '#7E5A9A'), (44, 12, '#3E7A56'))[(k + k0) % 5]
-        q = r.uniform(-3, 3)
-        s += (f'<rect x="{-w / 2 + q:.1f}" y="{yy - h}" width="{w}" height="{h}" rx="1.5" fill="{c}" {T_}/><rect x="{w / 2 + q - 7:.1f}" y="{yy - h + 2}" width="7.6" height="{h - 4}" fill="#F0DDB8" stroke="{TRAIT}" stroke-width=".7"/>'
-              f'<path d="M{-w / 2 + q + 5:.1f} {yy - h} v{h} M{-w / 2 + q + 9:.1f} {yy - h} v{h}" stroke="#E0B45E" stroke-width="1.2"/><path d="M{-w / 2 + q + 2:.1f} {yy - h + 2:.1f} h{w - 12}" stroke="{ton(c, 1.5)}" stroke-width="1" opacity=".7"/>')
-        yy -= h
-    return s
-
-
-def tabouret(r):
-    x, y = P(170, 0, 1230)
-    s = R.ombre(34, 7) + tige('M-15 -84 L-24 -2 M15 -84 L24 -2 M-5 -84 L-8 4 M7 -84 L11 4', 5, '#8A5632') + tige('M-21 -34 L21 -34', 3.4, '#8A5632')
-    s += f'<ellipse cx="0" cy="-86" rx="29" ry="8" fill="#A87044" {T_}/><path d="M-29 -86 V-80 Q0 -68 29 -80 V-86 Q0 -74 -29 -86Z" fill="#7A4A2C" {T_}/>'
-    s += f'<g transform="translate(0 -88)">{livres_empiles(r, 4)}</g>'
-    return g_(x, y, .94, s)
 
 
 # ------------------------------------------------------------------ guirlandes, étoiles, lanternes
@@ -354,7 +354,7 @@ def lumiere_salle():
 def salle():
     r = random.Random(41)
     s = [f'<rect width="{LS}" height="{HS}" fill="#2A1810"/>', charpente(r), biblio_fond(r), arc(ZB - 62, 254, HT + 4, 168, 24, 0, r, '#7A4C2E'), plancher(r)]
-    s += [biblio_cote(G, r), biblio_cote(D, r), echelle(-1, r), echelle(1, r), tabouret(r)]
+    s += [biblio_cote(G, r), biblio_cote(D, r), echelle(-1, r), echelle(1, r)]
     s += [arc(830, 288, 490, 282, 38, 50, r), corbeaux(r), lumiere_salle(), guirlandes(r), lanternes()]
     return ''.join(s)
 
@@ -724,13 +724,72 @@ LIVRES = {'constellation': ('#25407E', d_constellation, ('CONSTELLATION',), 88),
 
 
 def pile_comptoir():
-    """Trois gros livres empilés, à droite du comptoir. 170 x 120."""
-    s = '<ellipse cx="86" cy="112" rx="76" ry="7" fill="#0A0406" opacity=".5" filter="url(#flou2)"/><g filter="url(#cuir)">'
-    for x, y, w, c in ((6, 78, 150, '#8E3440'), (16, 48, 138, '#2F6470'), (24, 18, 128, '#A8683A')):
-        s += (f'<path d="M{x} {y} L{x + 14} {y - 12} H{x + w} L{x + w - 10} {y}Z" fill="{ton(c, 1.2)}" {TL}/>'
-              f'<path d="M{x + 18} {y + 4} H{x + w - 8} V{y + 26} H{x + 18}Z" fill="#F6E6C4" {TL}/><path d="M{x + 26} {y + 10} H{x + w - 9} M{x + 26} {y + 15} H{x + w - 9} M{x + 26} {y + 20} H{x + w - 9}" stroke="#C8AC7C" stroke-width="1"/>'
-              f'<path d="M{x} {y} H{x + w - 6} V{y + 5.4} H{x + 24} Q{x + 18} {y + 15} {x + 24} {y + 24.6} H{x + w - 6} V{y + 30} H{x} Q{x - 6} {y + 15} {x} {y}Z" fill="{c}" {TL}/>'
-              + ''.join(f'<path d="M{x + q} {y + 1} q-4 14 0 28" stroke="{OR}" stroke-width="2.4" fill="none"/>' for q in (5, 14)) + f'<path d="M{x + 3} {y + 2} H{x + w - 8}" stroke="{ton(c, 1.6)}" stroke-width="1.2" opacity=".7"/>')
+    """Quatre beaux livres anciens empilés un peu de travers, le dos vers nous. 230 x 200."""
+    PI = math.radians(23)
+    si, co = math.sin(PI), math.cos(PI)
+    X0, Y0 = 114, 160
+
+    def livre_(l, p, e, h, ang, c, titre, embleme, dx=0):
+        """l = longueur du dos, p = profondeur, e = épaisseur, h = hauteur où il est posé, ang = de combien il est tourné."""
+        an = math.radians(ang)
+        def Q(x, y, z_):
+            xx, yy = x * math.cos(an) - y * math.sin(an) + dx, x * math.sin(an) + y * math.cos(an)
+            return X0 + xx, Y0 + yy * si - (h + z_) * co
+        a, b, t = l / 2, p / 2, 3.2
+        k = f'stroke="{TRAIT}" stroke-width="2" stroke-linejoin="round"'
+        s = poly([Q(-a - 3, -b, 0), Q(a + 5, -b, 0), Q(a + 7, b + 6, 0), Q(-a - 5, b + 6, 0)], '#0A0406', 'opacity=".5" filter="url(#flou2)"')
+        sg = -1 if ang > 0 else 1                     # le petit côté que l'on voit
+        X = sg * a
+        # plat du dessous, tranche des pages, plat du dessus
+        s += poly([Q(-a, -b, t), Q(a, -b, t), Q(a, b, t), Q(-a, b, t)], ton(c, .7), k)
+        s += poly([Q(X, -b, 0), Q(X, b, 0), Q(X, b, t), Q(X, -b, t)], ton(c, .6), k)
+        Xi = sg * (a - 4)
+        s += poly([Q(Xi, -b + 4, t), Q(Xi, b - 3, t), Q(Xi, b - 3, e - t), Q(Xi, -b + 4, e - t)], '#F4E2BC', k)
+        for q in range(1, 6):
+            z_ = t + (e - 2 * t) * q / 6
+            (x0, y0), (x1, y1) = Q(Xi, -b + 5, z_), Q(Xi, b - 4, z_)
+            s += f'<path d="M{x0:.1f} {y0:.1f} L{x1:.1f} {y1:.1f}" stroke="{("#C4A472", "#DCC494")[q % 2]}" stroke-width="1"/>'
+        s += poly([Q(Xi, -b + 4, e - t), Q(Xi, b - 3, e - t), Q(Xi, b - 3, e - t - 4), Q(Xi, -b + 4, e - t - 4)], '#6A4422', 'opacity=".35"')
+        s += poly([Q(X, -b, e - t), Q(X, b, e - t), Q(X, b, e), Q(X, -b, e)], ton(c, .78), k)
+        i = uid('p')
+        s += f'<linearGradient id="{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{ton(c, 1.4)}"/><stop offset="1" stop-color="{ton(c, 1.02)}"/></linearGradient>'
+        s += poly([Q(-a, -b, e), Q(a, -b, e), Q(a, b, e), Q(-a, b, e)], f'url(#{i})', k)
+        # filets et emblème sur le plat
+        for m_, w, cc in ((8, 1.8, OR), (12, .9, OR2)):
+            s += poly([Q(-a + m_, -b + m_, e), Q(a - m_, -b + m_, e), Q(a - m_, b - m_, e), Q(-a + m_, b - m_, e)], 'none', f'stroke="{cc}" stroke-width="{w}" stroke-linejoin="round"')
+        (ox, oy), (ux, uy), (vx, vy) = Q(0, 0, e), Q(1, 0, e), Q(0, 1, e)
+        if embleme:
+            s += f'<g transform="matrix({ux - ox:.3f} {uy - oy:.3f} {vx - ox:.3f} {vy - oy:.3f} {ox:.1f} {oy:.1f})">{embleme}</g>'
+        for sx in (-1, 1):                              # coins de laiton
+            s += poly([Q(sx * a, -b, e), Q(sx * (a - 13), -b, e), Q(sx * a, -b + 13, e)], 'url(#g-laiton)', f'stroke="{TRAIT}" stroke-width="1.2" stroke-linejoin="round"')
+        # le dos arrondi, ses nerfs dorés, la pièce de titre
+        j = uid('p')
+        s += f'<linearGradient id="{j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ton(c, .92)}"/><stop offset=".35" stop-color="{ton(c, 1.34)}"/><stop offset="1" stop-color="{ton(c, .46)}"/></linearGradient>'
+        n = 8
+        arr = lambda x, q: Q(x, b + 6 * math.sin(math.pi * q / n), e * (1 - q / n))
+        s += poly([arr(-a, q) for q in range(n + 1)] + [arr(a, q) for q in range(n, -1, -1)], f'url(#{j})', k)
+        for x in (-a + 7, -a + l * .24, a - l * .24, a - 7):
+            pp = [arr(x, q) for q in range(n + 1)]
+            d = 'M' + ' L'.join(f'{u:.1f} {v:.1f}' for u, v in pp)
+            s += f'<path d="{d}" fill="none" stroke="{TRAIT}" stroke-width="6.4"/><path d="{d}" fill="none" stroke="{OR2}" stroke-width="4.2"/><path d="{d}" fill="none" stroke="#FFEFB4" stroke-width="1.2" opacity=".8" transform="translate(-.9 0)"/>'
+        l0 = l * .2
+        s += poly([arr(-l0, 1.4), arr(l0, 1.4), arr(l0, 6.6), arr(-l0, 6.6)], ton(c, .42), f'stroke="{OR}" stroke-width="1.3" stroke-linejoin="round"')
+        (ox, oy), (ux, uy) = arr(0, 4), arr(1, 4)
+        s += f'<g transform="matrix({ux - ox:.4f} {uy - oy:.4f} 0 1 {ox:.1f} {oy:.1f})">{texte(titre, 0, e * .15, e * .42, "#FFE9A8", l0 * 1.74, ombre=None, espace=.03)}</g>'
+        for x in (-l * .335, l * .335):
+            x_, y_ = arr(x, 4)
+            s += ec(x_, y_, e / 30)
+        return s, Q
+    et = f'<path d="M0 -22 L5 -6 L22 0 L5 6 L0 22 L-5 6 L-22 0 L-5 -6Z" fill="{OR}" stroke="#7A541C" stroke-width="1"/><circle r="29" fill="none" stroke="{OR}" stroke-width="1.6"/>' + ''.join(ec(37 * sx, 18 * sy, .9) for sx in (-1, 1) for sy in (-1, 1))
+    s = '<ellipse cx="116" cy="178" rx="104" ry="12" fill="#0A0406" opacity=".55" filter="url(#flou4)"/><g filter="url(#cuir)">'
+    h = 0
+    for l, p, e, ang, c, titre, emb, dx in ((184, 112, 36, 5, '#93313F', 'CONTES', '', 0), (166, 104, 31, -9, '#2C6A72', 'ASTRES', '', 5), (150, 98, 28, 8, '#B87A34', 'HERBIER', '', -4), (128, 88, 25, -13, '#5E4290', 'RÊVES', et, 3)):
+        d, Q = livre_(l, p, e, h, ang, c, titre, emb, dx)
+        s += d
+        if titre == 'HERBIER':                           # un ruban marque-page
+            x, y = Q(-l / 2 + 4, 14, e * .45)
+            s += f'<path d="M{x:.1f} {y:.1f} q-9 6 -8 20 q1 12 -4 23 l7 -4 l5 6 q5 -14 3 -26 q-1 -12 5 -17Z" fill="#C8394A" stroke="{TRAIT}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x - 5:.1f} {y + 9:.1f} q-2 10 0 18" stroke="#F08A90" stroke-width="1.5" fill="none" opacity=".8"/>'
+        h += e
     return s + '</g>'
 
 
@@ -753,13 +812,13 @@ def defs_():
 
 def morceaux():
     m = {'salle': (LS, HS, salle()), 'renarde': (LC, HC, celestine()), 'paupieres': (LC, HC, paupieres()), 'comptoir': (LK, HK, comptoir()), 'enseigne': (560, 170, enseigne()), 'plaque': (330, 56, plaque()),
-         'pile': (176, 122, f'<g transform="translate(6 0)">{pile_comptoir()}</g>')}
+         'pile': (230, 196, pile_comptoir())}
     for n, (c, d, l, ty) in LIVRES.items():
         m['livre-' + n] = (170, 200, livre(n, c, d, l, ty))
     return m
 
 
-ECHELLES = {'salle': 1.5, 'comptoir': 1.5, 'renarde': 1.8, 'paupieres': 1.8, 'enseigne': 1.6, 'plaque': 1.8, 'pile': 1.6}
+ECHELLES = {'salle': 1.5, 'comptoir': 1.5, 'renarde': 1.8, 'paupieres': 1.8, 'enseigne': 1.6, 'plaque': 1.8, 'pile': 1.8}
 
 
 def ecrire():

@@ -1007,7 +1007,7 @@ a { text-decoration: none; }
 .cel-retour { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 5; top: 10px; left: 10px; width: 44px; height: 44px; border-radius: 50%;
   display: grid; place-items: center; background: rgba(42,24,16,.88); border: 2px solid var(--or); box-shadow: 0 3px 8px rgba(0,0,0,.5); }
 .cel-retour svg { width: 24px; height: 24px; fill: none; stroke: var(--or-clair); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.cel-retour:focus-visible, .cel-tous:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; }
+.cel-retour:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 2px; }
 .cel-enseigne { position: absolute; z-index: 3; top: -6px; left: 50%; transform: translateX(-50%); margin: 0; width: min(68cqw, 52cqh); }
 .cel-enseigne img, .cel-plaque img { display: block; width: 100%; height: auto; }
 .cel-perso { position: absolute; z-index: 2; left: 3%; bottom: calc(100% - 4.1cqh); height: 37.5cqh; aspect-ratio: 420 / 458; transform-origin: 50% 91%; animation: cel-respire 4.6s ease-in-out infinite; }
@@ -1018,10 +1018,15 @@ a { text-decoration: none; }
 .cel-bulle { z-index: 3; top: auto; right: 3%; bottom: calc(100% + 13.5cqh); max-width: 36cqw; padding: 9px 11px; font-size: clamp(13px, 4cqw, 17px); }
 .cel-bulle::before, .cel-bulle::after { content: ""; position: absolute; left: -15px; bottom: 15px; border: 0 solid transparent; border-width: 5px 16px 13px 0; border-right-color: #5A3E3A; }
 .cel-bulle::after { left: -10px; bottom: 18px; border-width: 3px 13px 9px 0; border-right-color: #FFF8EF; }
-.cel-tous { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 4; right: 3%; bottom: calc(100% - 5cqh); width: 25cqw; min-height: 44px; display: flex; flex-direction: column; align-items: center; }
-.cel-tous img { display: block; height: 8.4cqh; width: auto; transition: transform .15s; }
-.cel-tous span { margin-top: -1.1cqh; padding: 2px 8px 3px; border-radius: 6px; background: #FBEBC8; border: 1.5px solid #5A3220; color: #4A2412; font: 800 11px/1.2 var(--chiffres); white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
-.cel-tous:hover img, .cel-tous:active img { transform: translateY(-3px); }
+.cel-pile { position: absolute; z-index: 4; right: 2%; bottom: calc(100% - 4.4cqh); height: 13.4cqh; width: auto; }
+/* toucher les bibliothèques, n'importe où, ouvre tous les livres : Célestine et sa bulle laissent passer le doigt */
+.cel-biblio { all: unset; cursor: pointer; position: absolute; z-index: 1; inset: 0; transition: background .15s; }
+.cel-biblio:hover { background: rgba(255,226,150,.05); }
+.cel-biblio:active { background: rgba(255,226,150,.16); }
+.cel-biblio:focus-visible { box-shadow: inset 0 0 0 3px var(--or-clair); }
+.cel-perso, .cel-bulle, .cel-enseigne { pointer-events: none; }
+.cel-eclat { opacity: 0; animation: cel-eclat 6s ease-in-out infinite; }
+@keyframes cel-eclat { 0%, 70%, 100% { opacity: 0; transform: scale(.3) rotate(-20deg); } 82% { opacity: .95; transform: scale(1) rotate(0); } }
 .cel-plaque { position: absolute; z-index: 3; top: 14.8%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: min(46cqw, 34cqh); }
 .cel-rayon { position: absolute; z-index: 2; left: 4%; right: 4%; height: 31.6%; bottom: 49.9%; display: flex; justify-content: space-evenly; align-items: flex-end; }
 .cel-rayon + .cel-rayon { bottom: 10.5%; }
@@ -1031,4 +1036,4 @@ a { text-decoration: none; }
 .cel-livre:focus-visible { outline: 3px solid var(--or-clair); outline-offset: 0; border-radius: 6px; }
 .cel-ruban { position: absolute; top: -6%; right: -11%; width: 47%; height: auto; transform: rotate(20deg); pointer-events: none; }
 .cel-ruban text { font: 800 16px var(--chiffres); fill: #FFF6E4; letter-spacing: .5px; }
-@media (prefers-reduced-motion: reduce) { .cel-perso, .cel-perso .cel-paupieres { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cel-perso, .cel-perso .cel-paupieres, .cel-eclat { animation: none; } }

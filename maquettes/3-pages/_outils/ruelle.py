@@ -100,6 +100,8 @@ def construire(g):
     lueurs = ''.join(f'<circle class="ru-lueur" style="animation-delay:{-d}s" cx="{x}" cy="{y}" r="{q}" fill="url(#cel-lum)"/>'
                      for x, y, q, d in ((118, 290, 84, 0), (638, 290, 84, 1.3), (170, 276, 30, .5), (242, 322, 24, 2), (572, 260, 30, 1), (530, 304, 26, 2.6)))
 
+    eclats = ''.join(f'<path class="cel-eclat" style="animation-delay:{-d}s;transform-origin:{x}px {y}px" d="M{x} {y - q} l{q * .22:.1f} {q * .78:.1f} l{q * .78:.1f} {q * .22:.1f} l{-q * .78:.1f} {q * .22:.1f} l{-q * .22:.1f} {q * .78:.1f} l{-q * .22:.1f} {-q * .78:.1f} l{-q * .78:.1f} {-q * .22:.1f} l{q * .78:.1f} {-q * .22:.1f}Z" fill="#FFF3C4"/>'
+                     for x, y, q, d in ((520, 408, 11, 0), (418, 340, 9, 1.7), (676, 430, 11, 3.1), (600, 560, 9, 4.2), (356, 420, 8, 2.4), (76, 560, 10, 5)))
     PAGE = [('mve68l2an7mb44', 'Loveuse', 'common', True), ('mve68nedmi6qd0', 'Canapé', 'common', True), ('mve68ilwn4r9q5', 'Table', 'rare', True),
             ('mve68fa8zgoaug', 'Armoire', 'epic', False), ('mve68rbpq91xj9', 'Tapis', 'common', True), ('mve68u7xurv2t3', 'Lit', 'rare', False),
             ('mve6oc8201rfvo', 'Chaise', 'common', True), ('mve6o46x6qgo02', 'Globe', 'common', True), ('mve6o8fh17i8gr', 'Lunette', 'common', True),
@@ -169,8 +171,9 @@ def construire(g):
   <div class="cel-salle">
     <svg class="cel-decor" viewBox="0 0 756 782" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs><radialGradient id="cel-lum"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".5"/><stop offset=".4" stop-color="#FFB850" stop-opacity=".2"/><stop offset="1" stop-color="#FF9A3A" stop-opacity="0"/></radialGradient></defs>
-      <image href="objets/celestine-salle.webp" width="756" height="782" preserveAspectRatio="none"/>{lueurs}
+      <image href="objets/celestine-salle.webp" width="756" height="782" preserveAspectRatio="none"/>{lueurs}{eclats}
     </svg>
+    <button class="cel-biblio" type="button" aria-label="Les bibliothèques : voir tous les livres" data-demo="Ouvre la bibliothèque : tous les livres de Célestine, rangés par collections."></button>
     <button class="cel-retour" type="button" data-retour aria-label="Retour à la ruelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
     <h2 class="cel-enseigne"><img src="objets/celestine-enseigne.webp" alt="La Boutique de Célestine, les livres changent à minuit" width="896" height="272"></h2>
   </div>
@@ -178,9 +181,7 @@ def construire(g):
     <img class="cel-bois" src="objets/celestine-comptoir.webp" alt="">
     <div class="cel-perso"><img src="objets/celestine.webp" alt="Célestine, la renarde libraire"><img class="cel-paupieres" src="objets/celestine-paupieres.webp" alt=""></div>
     <p class="bulle cel-bulle">Mes livres sont bien réveillés ce matin&nbsp;!</p>
-    <button class="cel-tous" type="button" data-demo="Ouvre la bibliothèque : tous les livres de Célestine, rangés par collections.">
-      <img src="objets/celestine-pile.webp" alt=""><span>Tous les livres</span>
-    </button>
+    <img class="cel-pile" src="objets/celestine-pile.webp" alt="">
     <h3 class="cel-plaque"><img src="objets/celestine-plaque.webp" alt="Livres du jour" width="594" height="101"></h3>
     {rayons}
   </div>
