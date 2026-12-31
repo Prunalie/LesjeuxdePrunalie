@@ -32,7 +32,7 @@
   <image href="objets/ruelle.webp" width="756" height="1344" preserveAspectRatio="none"/>
   <g aria-hidden="true"><circle class="ru-lueur" style="animation-delay:0s" cx="57" cy="760" r="58" fill="url(#ru-lum)"/><circle class="ru-lueur" style="animation-delay:-1.1s" cx="191" cy="654" r="40" fill="url(#ru-lum)"/><circle class="ru-lueur" style="animation-delay:-2.2s" cx="270" cy="653" r="40" fill="url(#ru-lum)"/><circle class="ru-lueur" style="animation-delay:-0.6s" cx="485" cy="653" r="40" fill="url(#ru-lum)"/><circle class="ru-lueur" style="animation-delay:-1.7s" cx="565" cy="654" r="40" fill="url(#ru-lum)"/><circle class="ru-lueur" style="animation-delay:-2.8s" cx="699" cy="760" r="58" fill="url(#ru-lum)"/><g class="ru-zz"><text x="436" y="496">z</text><text x="445" y="484">z</text><text x="456" y="470">z</text></g></g>
   <a class="ru-zone" href="#vue-celestine" data-ouvrir="vue-celestine" role="button" aria-label="Entrer : La Boutique de Célestine, livres du jour"><polygon points="252,556 504,556 504,852 252,852"/><g transform="translate(458 560) rotate(6)"><rect x="-47" y="-17" width="94" height="33" rx="9" fill="#C0394F" stroke="#FFF3D6" stroke-width="2.4"/><text y="6.5" text-anchor="middle" class="ru-pastille">Nouveau</text></g></a>
-  <a class="ru-zone" href="#vue-tapissier" data-ouvrir="vue-tapissier" role="button" aria-label="Entrer : Le Tapissier, motifs pour murs et sols"><polygon points="0,634 192,560 196,820 208,860 150,940 122,1006 0,1100"/><circle cx="172" cy="548" r="17" fill="#C0394F" stroke="#FFF3D6" stroke-width="2.4"/><text x="172" y="555" text-anchor="middle" class="ru-pastille">2</text></a>
+  <a class="ru-zone" href="#vue-motifs" data-ouvrir="vue-motifs" role="button" aria-label="Entrer : La Boutique de motifs, tissus pour murs et sols"><polygon points="0,634 192,560 196,820 208,860 150,940 122,1006 0,1100"/><circle cx="172" cy="548" r="17" fill="#C0394F" stroke="#FFF3D6" stroke-width="2.4"/><text x="172" y="555" text-anchor="middle" class="ru-pastille">2</text></a>
   <a class="ru-zone" href="#vue-brocanteur" data-ouvrir="vue-brocanteur" role="button" aria-label="Entrer : Le Brocanteur, dénicher un objet"><polygon points="756,634 564,560 560,820 548,860 606,950 652,1026 756,1100"/></a>
 </svg>
 </section>
@@ -99,28 +99,34 @@
   </div>
 </div>
 
-<section class="vue vue-boutique vue-tapissier" id="vue-tapissier" hidden aria-label="Le Tapissier">
-  <div class="vue-tete"><button class="vue-retour" type="button" data-retour>‹ La ruelle</button><div class="vue-titre"><span><b>Le Tapissier</b><small>motifs pour murs, sols et murets</small></span></div></div>
-  <div class="tap-scene" aria-hidden="true"><span class="rouleau" style="--c:#F7A8B8;--c2:#fff"></span><span class="rouleau" style="--c:#7FB0E0;--c2:#FFF8EF"></span><span class="rouleau" style="--c:#E6B85C;--c2:#9E3346"></span><span class="rouleau" style="--c:#8FAE8B;--c2:#FFF8EF"></span><span class="rouleau" style="--c:#B58AD6;--c2:#fff"></span><span class="rouleau" style="--c:#C8693E;--c2:#FFE3A3"></span><span class="rouleau" style="--c:#26335E;--c2:#E6B85C"></span><span class="echantillons"></span></div>
-  <p class="vue-note">Les motifs se posent partout : murs, sols et murets. Touche « Essayer » pour le voir dans ta pièce.</p>
-  <div class="motifs-grille"><article class="carte motif-carte"><div class="motif-apercu" style="background:repeating-linear-gradient(45deg,#F2C6D0 0 9px,#F7A8B8 9px 12px)"></div>
-      <b>Fleurs poudrées</b><span class="motif-prix">120 🪙</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Fleurs poudrées » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:repeating-linear-gradient(90deg,#26335E 0 10px,#E6B85C 10px 12px)"></div>
-      <b>Rayures nuit</b><span class="motif-a-toi">À toi ✓</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Rayures nuit » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:conic-gradient(#FFF8EF 25%,#C99A64 0 50%,#FFF8EF 0 75%,#C99A64 0) 0 0/24px 24px"></div>
-      <b>Damier crème</b><span class="motif-prix">90 🪙</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Damier crème » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:radial-gradient(#FFD76A 2px,transparent 3px) 0 0/16px 16px,#2A1B3D"></div>
-      <b>Pluie d’étoiles</b><span class="motif-prix">150 🪙</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Pluie d’étoiles » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:radial-gradient(circle at 50% 100%,#8FAE8B 0 9px,#6E9A6A 9px 10px,transparent 11px) 0 0/20px 12px,#FFF8EF"></div>
-      <b>Écailles sauge</b><span class="motif-prix">110 🪙</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Écailles sauge » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:repeating-linear-gradient(90deg,#C99A64 0 18px,#A8794C 18px 20px)"></div>
-      <b>Parquet miel</b><span class="motif-a-toi">À toi ✓</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Parquet miel » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:radial-gradient(#F7A8B8 3px,transparent 4px) 0 0/14px 14px,#FFF8EF"></div>
-      <b>Pois roses</b><span class="motif-prix">80 🪙</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Pois roses » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article><article class="carte motif-carte"><div class="motif-apercu" style="background:conic-gradient(from 45deg,#C8693E 25%,#D9804E 0 50%,#C8693E 0 75%,#D9804E 0) 0 0/22px 22px"></div>
-      <b>Tomettes</b><span class="motif-prix">100 🪙</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « Tomettes » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article></div>
+<section class="vue vue-celestine vue-motifs" id="vue-motifs" hidden aria-label="La Boutique de motifs">
+  <div class="cel-salle">
+    <svg class="cel-decor" viewBox="0 0 756 782" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <image href="objets/motifs-salle.webp" width="756" height="782" preserveAspectRatio="none"/>
+      <circle class="ru-lueur" cx="118" cy="290" r="84" fill="url(#cel-lum)"/><circle class="ru-lueur" style="animation-delay:-1.3s" cx="638" cy="290" r="84" fill="url(#cel-lum)"/>
+    </svg>
+    <button class="cel-retour" type="button" data-retour aria-label="Retour à la ruelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+    <h2 class="cel-enseigne"><img src="objets/motifs-enseigne.webp" alt="Boutique de motifs" width="896" height="230"></h2>
+  </div>
+  <div class="cel-comptoir">
+    <div class="mot-etal" tabindex="0" role="group" aria-label="L’étal de tissus, à faire glisser">
+      <div class="mot-rangs"><img class="mot-planches" src="objets/motifs-etal.webp" alt=""><div class="mot-rang"><button class="mot-tissu" type="button" data-tissu="Vichy cerise" data-prix="80" aria-label="Vichy cerise, 80 pièces"><img src="objets/motifs-tissu-vichy-cerise.webp" alt="" width="413" height="326"><span>Vichy cerise</span></button><button class="mot-tissu" type="button" data-tissu="Toile de Jouy" data-prix="150" aria-label="Toile de Jouy, 150 pièces"><img src="objets/motifs-tissu-toile-de-jouy.webp" alt="" width="413" height="326"><span>Toile de Jouy</span></button><button class="mot-tissu" type="button" data-tissu="Velours mousse" data-prix="110" aria-label="Velours mousse, 110 pièces"><img src="objets/motifs-tissu-velours-mousse.webp" alt="" width="413" height="326"><span>Velours mousse</span></button><button class="mot-tissu" type="button" data-tissu="Étoiles douces" data-prix="120" aria-label="Étoiles douces, 120 pièces"><img src="objets/motifs-tissu-etoiles-douces.webp" alt="" width="413" height="326"><span>Étoiles douces</span></button></div><div class="mot-rang"><button class="mot-tissu" type="button" data-tissu="Carreaux d’antan" data-prix="100" aria-label="Carreaux d’antan, 100 pièces"><img src="objets/motifs-tissu-carreaux-d-antan.webp" alt="" width="413" height="326"><span>Carreaux d’antan</span></button><button class="mot-tissu" type="button" data-tissu="Lin naturel" data-prix="80" aria-label="Lin naturel, 80 pièces"><img src="objets/motifs-tissu-lin-naturel.webp" alt="" width="413" height="326"><span>Lin naturel</span></button><button class="mot-tissu" type="button" data-tissu="Petits pois" data-prix="90" aria-label="Petits pois, 90 pièces"><img src="objets/motifs-tissu-petits-pois.webp" alt="" width="413" height="326"><span>Petits pois</span></button><button class="mot-tissu" type="button" data-tissu="Oiseaux d’or" data-prix="150" aria-label="Oiseaux d’or, 150 pièces"><img src="objets/motifs-tissu-oiseaux-d-or.webp" alt="" width="413" height="326"><span>Oiseaux d’or</span></button></div><div class="mot-rang"><button class="mot-tissu" type="button" data-tissu="Fleurs poudrées" data-prix="120" aria-label="Fleurs poudrées, 120 pièces"><img src="objets/motifs-tissu-fleurs-poudrees.webp" alt="" width="413" height="326"><span>Fleurs poudrées</span></button><button class="mot-tissu a-toi" type="button" data-tissu="Rayures nuit" data-prix="0" aria-label="Rayures nuit, déjà à toi"><img src="objets/motifs-tissu-rayures-nuit.webp" alt="" width="413" height="326"><svg class="mot-coche" viewBox="0 0 40 34" aria-hidden="true"><path d="M5 18 L15 28 L35 5" fill="none" stroke="#5A3410" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 L15 28 L35 5" fill="none" stroke="#FFD98A" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Rayures nuit</span></button><button class="mot-tissu" type="button" data-tissu="Patchwork rustique" data-prix="130" aria-label="Patchwork rustique, 130 pièces"><img src="objets/motifs-tissu-patchwork-rustique.webp" alt="" width="413" height="326"><span>Patchwork rustique</span></button><button class="mot-tissu" type="button" data-tissu="Fleurs champêtres" data-prix="120" aria-label="Fleurs champêtres, 120 pièces"><img src="objets/motifs-tissu-fleurs-champetres.webp" alt="" width="413" height="326"><span>Fleurs champêtres</span></button></div></div>
+    </div>
+    <img class="mot-plateau" src="objets/motifs-plateau.webp" alt="">
+    <div class="cel-perso mot-souris"><img src="objets/motifs-souris.webp" alt="La souris couturière"><img class="cel-paupieres" src="objets/motifs-paupieres.webp" alt=""></div>
+    <p class="bulle cel-bulle mot-bulle">Touche un tissu pour l’essayer chez toi&nbsp;!</p>
+    <img class="cel-pile" src="objets/motifs-bobines.webp" alt="">
+    <h3 class="cel-plaque mot-plaque"><img src="objets/motifs-plaque.webp" alt="Nos tissus" width="594" height="101"></h3>
+  </div>
 </section>
+
+<div class="feuille-voile" id="feuille-tissu" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fm-titre">
+    <div class="mot-fiche"><img id="fm-image" src="" alt=""><div><h2 id="fm-titre"></h2><p class="vue-note">Pour tes murs, tes sols et tes murets.</p><p class="mot-prix" id="fm-prix"></p></div></div>
+    <div class="mot-actions"><button type="button" class="btn-bord" id="fm-essayer">Essayer</button><button type="button" class="btn-or" id="fm-acheter"></button></div>
+    <button type="button" class="btn-bord mot-fermer" data-fermer>Fermer</button>
+  </div>
+</div>
 
 <section class="vue vue-boutique vue-brocanteur" id="vue-brocanteur" hidden aria-label="Le Brocanteur">
   <div class="vue-tete"><button class="vue-retour" type="button" data-retour>‹ La ruelle</button><div class="vue-titre"><span><b>Le Brocanteur</b><small>dis-lui ce que tu cherches</small></span></div></div>
@@ -186,6 +192,18 @@
   const livres = () => document.querySelectorAll('[data-livre2]').forEach((e) => { e.innerHTML = Livres2.dessine({ design: 'medaillon', c1: e.dataset.c1, c2: e.dataset.c2, nom: e.dataset.livre2 }); });
   livres();
   document.fonts?.load('700 20px Cinzel').then(livres, () => {});
+
+  // l'étal de tissus : toucher un rouleau ouvre sa fiche
+  const $ = (i) => document.getElementById(i);
+  document.querySelectorAll('[data-tissu]').forEach((b) => b.addEventListener('click', () => {
+    const n = b.dataset.tissu, prix = +b.dataset.prix;
+    $('fm-image').src = b.querySelector('img').src; $('fm-titre').textContent = n;
+    $('fm-prix').textContent = prix ? prix + ' 🪙' : 'À toi ✓';
+    $('fm-essayer').dataset.demo = 'Essaie « ' + n + ' » dans ta pièce : murs, sols ou murets.';
+    $('fm-acheter').textContent = prix ? 'Acheter' : 'Le poser';
+    $('fm-acheter').dataset.demo = prix ? 'Achète « ' + n + ' » pour ' + prix + ' pièces. Le motif est à toi pour toujours.' : 'Ouvre ta pièce pour poser « ' + n + ' ».';
+    $('feuille-tissu').hidden = false; $('fm-essayer').focus();
+  }));
 }
 </script>
 </body>

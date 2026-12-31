@@ -2,7 +2,7 @@
 
 Le décor est une image (objets/ruelle.webp) dessinée en perspective par ruelle_scene.py ; ici, la page :
 les zones à toucher par-dessus le décor, et l'intérieur des trois boutiques (Célestine et ses livres,
-le Tapissier, le Brocanteur). L'intérieur de Célestine est dessiné par celestine_scene.py. Appelé par generer.py : ruelle.construire(globals()).
+la Boutique de motifs, le Brocanteur). Les intérieurs sont dessinés par celestine_scene.py et motifs_scene.py. Appelé par generer.py : ruelle.construire(globals()).
 """
 
 ENCRE = '#3A2620'          # contours brun foncé
@@ -39,7 +39,7 @@ def ruelle_svg():
   <image href="objets/ruelle.webp" width="756" height="1344" preserveAspectRatio="none"/>
   <g aria-hidden="true">{lueurs}<g class="ru-zz"><text x="436" y="496">z</text><text x="445" y="484">z</text><text x="456" y="470">z</text></g></g>
   {boutique('celestine', 'La Boutique de Célestine', 'livres du jour', '252,556 504,556 504,852 252,852', nouveau)}
-  {boutique('tapissier', 'Le Tapissier', 'motifs pour murs et sols', '0,634 192,560 196,820 208,860 150,940 122,1006 0,1100', deux)}
+  {boutique('motifs', 'La Boutique de motifs', 'tissus pour murs et sols', '0,634 192,560 196,820 208,860 150,940 122,1006 0,1100', deux)}
   {boutique('brocanteur', 'Le Brocanteur', 'dénicher un objet', '756,634 564,560 560,820 548,860 606,950 652,1026 756,1100', '')}
 </svg>"""
 
@@ -116,17 +116,14 @@ def construire(g):
         return f'<div class="{cls}">{img(O + i + ".webp", "", n)}{rare}<span class="objet-nom">{n}{etat}</span></div>'
     gauche = ''.join(case(*x) for x in PAGE[:6]); droite = ''.join(case(*x) for x in PAGE[6:])
 
-    MOTIFS = [('Fleurs poudrées', 'repeating-linear-gradient(45deg,#F2C6D0 0 9px,#F7A8B8 9px 12px)', '120 🪙'),
-              ('Rayures nuit', 'repeating-linear-gradient(90deg,#26335E 0 10px,#E6B85C 10px 12px)', 'À toi ✓'),
-              ('Damier crème', 'conic-gradient(#FFF8EF 25%,#C99A64 0 50%,#FFF8EF 0 75%,#C99A64 0) 0 0/24px 24px', '90 🪙'),
-              ('Pluie d’étoiles', 'radial-gradient(#FFD76A 2px,transparent 3px) 0 0/16px 16px,#2A1B3D', '150 🪙'),
-              ('Écailles sauge', 'radial-gradient(circle at 50% 100%,#8FAE8B 0 9px,#6E9A6A 9px 10px,transparent 11px) 0 0/20px 12px,#FFF8EF', '110 🪙'),
-              ('Parquet miel', 'repeating-linear-gradient(90deg,#C99A64 0 18px,#A8794C 18px 20px)', 'À toi ✓'),
-              ('Pois roses', 'radial-gradient(#F7A8B8 3px,transparent 4px) 0 0/14px 14px,#FFF8EF', '80 🪙'),
-              ('Tomettes', 'conic-gradient(from 45deg,#C8693E 25%,#D9804E 0 50%,#C8693E 0 75%,#D9804E 0) 0 0/22px 22px', '100 🪙')]
-    motifs = ''.join(f'''<article class="carte motif-carte"><div class="motif-apercu" style="background:{bg}"></div>
-      <b>{n}</b><span class="{"motif-a-toi" if "✓" in p else "motif-prix"}">{p}</span>
-      <button class="btn-bord motif-essayer" type="button" data-demo="Essaie « {n} » dans ta pièce : murs, sols ou murets.">👁 Essayer</button></article>''' for n, bg, p in MOTIFS)
+    MOTIFS = [('vichy-cerise', 'Vichy cerise', 80), ('toile-de-jouy', 'Toile de Jouy', 150), ('velours-mousse', 'Velours mousse', 110), ('etoiles-douces', 'Étoiles douces', 120),
+              ('carreaux-d-antan', 'Carreaux d’antan', 100), ('lin-naturel', 'Lin naturel', 80), ('petits-pois', 'Petits pois', 90), ('oiseaux-d-or', 'Oiseaux d’or', 150),
+              ('fleurs-poudrees', 'Fleurs poudrées', 120), ('rayures-nuit', 'Rayures nuit', 0), ('patchwork-rustique', 'Patchwork rustique', 130), ('fleurs-champetres', 'Fleurs champêtres', 120)]
+    COCHE = '<svg class="mot-coche" viewBox="0 0 40 34" aria-hidden="true"><path d="M5 18 L15 28 L35 5" fill="none" stroke="#5A3410" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18 L15 28 L35 5" fill="none" stroke="#FFD98A" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    def tissu(cle, n, prix):
+        return (f'<button class="mot-tissu{"" if prix else " a-toi"}" type="button" data-tissu="{n}" data-prix="{prix}" aria-label="{n}, {f"{prix} pièces" if prix else "déjà à toi"}">'
+                f'<img src="objets/motifs-tissu-{cle}.webp" alt="" width="413" height="326">{"" if prix else COCHE}<span>{n}</span></button>')
+    etal = ''.join(f'<div class="mot-rang">{"".join(tissu(*m) for m in MOTIFS[k:k + 4])}</div>' for k in (0, 4, 8))
 
     CHAISES = [('mve6oc8201rfvo', 'Chaise constellation', 'Constellation', 'common', '80 🪙', '×2'),
                ('mvfrzl8myxn4ey', 'Fauteuil pomme', 'Verger', 'rare', '1 ⭐', ''),
@@ -223,12 +220,34 @@ def construire(g):
   </div>
 </div>
 
-<section class="vue vue-boutique vue-tapissier" id="vue-tapissier" hidden aria-label="Le Tapissier">
-  {tete('tapissier', 'Le Tapissier', 'motifs pour murs, sols et murets')}
-  <div class="tap-scene" aria-hidden="true">{''.join(f'<span class="rouleau" style="--c:{c1};--c2:{c2}"></span>' for c1, c2 in (('#F7A8B8', '#fff'), ('#7FB0E0', '#FFF8EF'), ('#E6B85C', '#9E3346'), ('#8FAE8B', '#FFF8EF'), ('#B58AD6', '#fff'), ('#C8693E', '#FFE3A3'), ('#26335E', '#E6B85C')))}<span class="echantillons"></span></div>
-  <p class="vue-note">Les motifs se posent partout : murs, sols et murets. Touche « Essayer » pour le voir dans ta pièce.</p>
-  <div class="motifs-grille">{motifs}</div>
+<section class="vue vue-celestine vue-motifs" id="vue-motifs" hidden aria-label="La Boutique de motifs">
+  <div class="cel-salle">
+    <svg class="cel-decor" viewBox="0 0 756 782" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <image href="objets/motifs-salle.webp" width="756" height="782" preserveAspectRatio="none"/>
+      <circle class="ru-lueur" cx="118" cy="290" r="84" fill="url(#cel-lum)"/><circle class="ru-lueur" style="animation-delay:-1.3s" cx="638" cy="290" r="84" fill="url(#cel-lum)"/>
+    </svg>
+    <button class="cel-retour" type="button" data-retour aria-label="Retour à la ruelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button>
+    <h2 class="cel-enseigne"><img src="objets/motifs-enseigne.webp" alt="Boutique de motifs" width="896" height="230"></h2>
+  </div>
+  <div class="cel-comptoir">
+    <div class="mot-etal" tabindex="0" role="group" aria-label="L’étal de tissus, à faire glisser">
+      <div class="mot-rangs"><img class="mot-planches" src="objets/motifs-etal.webp" alt="">{etal}</div>
+    </div>
+    <img class="mot-plateau" src="objets/motifs-plateau.webp" alt="">
+    <div class="cel-perso mot-souris"><img src="objets/motifs-souris.webp" alt="La souris couturière"><img class="cel-paupieres" src="objets/motifs-paupieres.webp" alt=""></div>
+    <p class="bulle cel-bulle mot-bulle">Touche un tissu pour l’essayer chez toi&nbsp;!</p>
+    <img class="cel-pile" src="objets/motifs-bobines.webp" alt="">
+    <h3 class="cel-plaque mot-plaque"><img src="objets/motifs-plaque.webp" alt="Nos tissus" width="594" height="101"></h3>
+  </div>
 </section>
+
+<div class="feuille-voile" id="feuille-tissu" hidden>
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fm-titre">
+    <div class="mot-fiche"><img id="fm-image" src="" alt=""><div><h2 id="fm-titre"></h2><p class="vue-note">Pour tes murs, tes sols et tes murets.</p><p class="mot-prix" id="fm-prix"></p></div></div>
+    <div class="mot-actions"><button type="button" class="btn-bord" id="fm-essayer">Essayer</button><button type="button" class="btn-or" id="fm-acheter"></button></div>
+    <button type="button" class="btn-bord mot-fermer" data-fermer>Fermer</button>
+  </div>
+</div>
 
 <section class="vue vue-boutique vue-brocanteur" id="vue-brocanteur" hidden aria-label="Le Brocanteur">
   {tete('brocanteur', 'Le Brocanteur', 'dis-lui ce que tu cherches')}
@@ -250,11 +269,23 @@ def construire(g):
   const livres = () => document.querySelectorAll('[data-livre2]').forEach((e) => { e.innerHTML = Livres2.dessine({ design: 'medaillon', c1: e.dataset.c1, c2: e.dataset.c2, nom: e.dataset.livre2 }); });
   livres();
   document.fonts?.load('700 20px Cinzel').then(livres, () => {});
+
+  // l'étal de tissus : toucher un rouleau ouvre sa fiche
+  const $ = (i) => document.getElementById(i);
+  document.querySelectorAll('[data-tissu]').forEach((b) => b.addEventListener('click', () => {
+    const n = b.dataset.tissu, prix = +b.dataset.prix;
+    $('fm-image').src = b.querySelector('img').src; $('fm-titre').textContent = n;
+    $('fm-prix').textContent = prix ? prix + ' 🪙' : 'À toi ✓';
+    $('fm-essayer').dataset.demo = 'Essaie « ' + n + ' » dans ta pièce : murs, sols ou murets.';
+    $('fm-acheter').textContent = prix ? 'Acheter' : 'Le poser';
+    $('fm-acheter').dataset.demo = prix ? 'Achète « ' + n + ' » pour ' + prix + ' pièces. Le motif est à toi pour toujours.' : 'Ouvre ta pièce pour poser « ' + n + ' ».';
+    $('feuille-tissu').hidden = false; $('fm-essayer').focus();
+  }));
 }
 </script>''')
     (ICI / 'p3-village.html').write_text(h.replace('href="boutique.html"', 'href="p3-village.html"'), encoding='utf-8')
 
-    # pièces détachées réutilisables ; Célestine et ses livres sont dans objets/celestine*.webp ; les devantures de face sont dans objets/devanture-*.webp
+    # pièces détachées réutilisables ; Célestine et ses livres sont dans objets/celestine*.webp, la souris et ses tissus dans objets/motifs-*.webp ; les devantures de face sont dans objets/devanture-*.webp
     dos = ICI / 'svg' / 'ruelle'; dos.mkdir(parents=True, exist_ok=True)
     def svg_seul(nom, w, h, contenu):
         (dos / nom).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{contenu}</svg>\n', encoding='utf-8')

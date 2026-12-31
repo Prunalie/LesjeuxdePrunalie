@@ -1043,7 +1043,7 @@ ECRANS = [
     ('p2-village.html', 'Proposition 2 · Mon village', 'La place du marché : 3 cabanes, on entre dans chacune.'),
     ('p3-concours.html', 'Proposition 3 · Concours', '4 onglets : Concours, Potions, Mon manoir, Mon village.'),
     ('p3-potions.html', 'Proposition 3 · Salle des potions', 'La cheminée, la chouette et sa bourse, le chaudron, les étagères de potions.'),
-    ('p3-village.html', 'Proposition 3 · La ruelle des boutiques', 'Célestine et ses livres, le Tapissier, le Brocanteur.'),
+    ('p3-village.html', 'Proposition 3 · La ruelle des boutiques', 'Célestine et ses livres, la Boutique de motifs, le Brocanteur.'),
     ('palmares.html', '8 · Palmarès', 'Podium d’hier, tes chiffres, historique.'),
 ]
 

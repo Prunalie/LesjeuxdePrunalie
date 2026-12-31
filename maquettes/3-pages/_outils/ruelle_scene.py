@@ -768,7 +768,7 @@ def mur_du_fond(m, v0, v1, h0, papier, raie, bois_):
     return ''.join(s) + boite(m, v0 - 60, v1 + 60, h0 + 34, h0 + 38, -77, -72, ton(bois_, 1.25), .8)
 
 
-def vit_tapissier(m, v0, v1, h0, h1, r):
+def vit_motifs(m, v0, v1, h0, h1, r):
     """Les tissus bien rangés : une rangée de rouleaux debout, trois piles pliées devant."""
     f = vu(m, v0, v1)
     s = [mur_du_fond(m, v0, v1, h0, '#F2D29A', '#E8BE84', '#8E5A36')]
@@ -1118,7 +1118,7 @@ def maisons_cotes(r):
         s.append(fenetre(m, sg * z2, 342, 456, r, 37, 41, bac=mauve if g else geran, allumee=False) + fenetre(m, sg * z2, 524, 640, r, 37, 41, balcon=True))
         s.append(fenetre(m, sg * z1, 706, 822, r, 37, 41, bac=geran) + '</g>')
     s.append(lierre([(0, 268), (24, 262), (40, 284), (38, 320), (30, 344)], r, 1.0, 8, 9) + lierre([(716, 0), (722, 40), (712, 92)], r, 1.2, 9, 11) + lierre([(6, 0), (30, 26), (48, 40)], r, 1.0, 9, 10))
-    s.append(boutique(G, 440, 1048, '#8E1C2A', ('LE TAPISSIER', (664, 1036)), vit_tapissier, r, (704, 1004), (566, 676), ((684, 696), (1014, 1048))))
+    s.append(boutique(G, 440, 1048, '#8E1C2A', ('BOUTIQUE DE MOTIFS', (664, 1036)), vit_motifs, r, (704, 1004), (566, 676), ((684, 696), (1014, 1048))))
     s.append(boutique(D, -1048, -440, '#1D4A8C', ('LE BROCANTEUR', (-1036, -664)), vit_brocanteur, r, (-1004, -704), (-676, -566), ((-1048, -1014), (-696, -684))))
     return ''.join(s)
 
@@ -1210,7 +1210,7 @@ def ecrire_devantures():
     m = Mur('plat')
     pil = lambda a, b: ((a, a + 22), (b - 22, b))
     for nom, a in (('celestine', (0, 262, '#1F5E40', ('CÉLESTINE', (36, 226)), vit_livres, random.Random(3), (32, 160), (180, 232), pil(0, 262))),
-                   ('tapissier', (0, 380, '#8E1C2A', ('LE TAPISSIER', (70, 310)), vit_tapissier, random.Random(4), (120, 348), (34, 98), pil(0, 380))),
+                   ('motifs', (0, 380, '#8E1C2A', ('BOUTIQUE DE MOTIFS', (40, 340)), vit_motifs, random.Random(4), (120, 348), (34, 98), pil(0, 380))),
                    ('brocanteur', (0, 380, '#1D4A8C', ('LE BROCANTEUR', (60, 320)), vit_brocanteur, random.Random(5), (32, 260), (282, 346), pil(0, 380)))):
         w, h = a[1] + 32, 322
         corps = boutique(m, *a)

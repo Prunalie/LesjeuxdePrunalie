@@ -596,7 +596,7 @@ def texte(t, cx, y, corps, fill, maxi=None, fichier='cinzel-latin-700-normal.wof
     return (f'<path d="{d}" {tr(0, ecart)} fill="{ombre}" opacity=".75"/>' if ombre else '') + f'<path d="{d}" {tr(0, 0)} fill="{fill}"/>'
 
 
-def enseigne():
+def enseigne(titre='LA BOUTIQUE DE CÉLESTINE', maxi=448):
     """Le panneau de bois pendu à ses chaînes. 560 x 144."""
     r = random.Random(8)
     forme = 'M34 46 H526 Q532 57 546 59 V76 Q538 82 546 88 V105 Q532 107 526 118 H34 Q28 107 14 105 V88 Q22 82 14 76 V59 Q28 57 34 46Z'
@@ -608,7 +608,7 @@ def enseigne():
     for y0, y1, c in ((44, 69, '#96603A'), (69, 95, '#8C5834'), (95, 120, '#845230')):
         s.append(bois(lambda a, t: (10 + 540 * a, y0 + (y1 - y0) * t), c, r, 9, True, .6, .9))
     s.append(f'</g><path d="{forme}" fill="none" stroke="{TRAIT}" stroke-width="3.4" stroke-linejoin="round"/></g><path d="M40 50.5 H520" fill="none" stroke="#E8B47C" stroke-width="1.8" opacity=".6"/>')
-    s.append(texte('LA BOUTIQUE DE CÉLESTINE', 280, 95, 38, '#FFE8B8', 448, ecart=2.2))
+    s.append(texte(titre, 280, 95, 38, '#FFE8B8', maxi, ecart=2.2))
     for x, y, q in ((37, 82, 1.3), (523, 82, 1.3)):
         s.append(f'<path transform="translate({x} {y}) scale({q})" d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8Z" fill="#FFE6A8"/>')
     for x in (86, 474):
@@ -616,14 +616,14 @@ def enseigne():
     return ''.join(s)
 
 
-def plaque():
+def plaque(titre='LIVRES DU JOUR', maxi=236):
     """« Livres du jour », en laiton et bois clair. 330 x 56."""
     r = random.Random(3)
     f = 'M22 8 H308 Q310 18 322 20 V36 Q310 38 308 48 H22 Q20 38 8 36 V20 Q20 18 22 8Z'
     s = f'<path d="{f}" transform="translate(0 3)" fill="#120A08" opacity=".5" filter="url(#flou2)"/><clipPath id="c-pl"><path d="{f}"/></clipPath><g filter="url(#planche)"><g clip-path="url(#c-pl)">' + bois(lambda a, t: (4 + 322 * a, 6 + 44 * t), '#CE9458', r, 10, False, .3, .7)
     s += f'</g><path d="{f}" fill="none" stroke="{TRAIT}" stroke-width="2.8" stroke-linejoin="round"/></g><path d="M28 13 H302 Q305 22 316 24 V32 Q305 34 302 43 H28 Q25 34 14 32 V24 Q25 22 28 13Z" fill="none" stroke="#7A4A22" stroke-width="1.3"/>'
     s += ''.join(f'<circle cx="{x}" cy="28" r="3.6" fill="url(#g-laiton)" stroke="{TRAIT}" stroke-width="1"/>' for x in (26, 304))
-    return s + texte('LIVRES DU JOUR', 165, 37, 25, '#4A2412', 236, ombre='#FFE2B0', ecart=1.1)
+    return s + texte(titre, 165, 37, 25, '#4A2412', maxi, ombre='#FFE2B0', ecart=1.1)
 
 
 # ------------------------------------------------------------------ les livres du jour

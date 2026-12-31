@@ -779,7 +779,7 @@ a { text-decoration: none; }
 .ruelle { background: #2A1B3D; }
 
 /* Célestine : la boutique */
-.vue-brocanteur, .vue-tapissier, .vue-livre { padding-bottom: 20px; }
+.vue-brocanteur, .vue-livre { padding-bottom: 20px; }
 .bulle { position: absolute; right: 10px; top: 14px; max-width: 150px; margin: 0; padding: 10px 12px; border-radius: 16px;
   background: #FFF8EF; color: #5A3E3A; font: 700 15px/1.2 var(--corps, serif); border: 2px solid #5A3E3A; }
 .bulle::after { content: ""; position: absolute; left: -10px; bottom: 16px; border: 8px solid transparent; border-right-color: #5A3E3A; border-left: 0; }
@@ -834,22 +834,6 @@ a { text-decoration: none; }
 .anim-resultat .btn-or { margin-top: 8px; width: 260px; }
 .anim-voile.fini .anim-etape { display: none; }
 .anim-voile.fini .anim-resultat { display: flex; }
-
-/* Le Tapissier */
-.tap-scene { position: relative; height: 120px; border-radius: 16px; overflow: hidden; display: flex; align-items: flex-end; gap: 8px; padding: 0 14px 16px;
-  background: linear-gradient(transparent 82%, #8A5A3A 82% 86%, #5A3520 86%), linear-gradient(#FFF8EF, #F2E2C4); border: 1.5px solid rgba(230,184,92,.55); }
-.rouleau { width: 22px; height: 78px; border-radius: 4px; border: 1.6px solid #3A2620; flex: none;
-  background: repeating-linear-gradient(160deg, var(--c) 0 8px, var(--c2) 8px 10px); box-shadow: inset -5px 0 0 rgba(0,0,0,.15); }
-.rouleau:nth-child(even) { height: 92px; }
-.echantillons { margin-left: auto; width: 70px; height: 46px; border: 1.6px solid #3A2620; border-radius: 3px;
-  background: conic-gradient(#E9D3B0 25%, #8A5A3A 0 50%, #E9D3B0 0 75%, #8A5A3A 0) 0 0 / 23px 23px; transform: skewX(-12deg); }
-.motifs-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.motif-carte { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-.motif-apercu { aspect-ratio: 1; border-radius: 10px; border: 2px solid #3A2620; box-shadow: 0 0 0 1.5px rgba(230,184,92,.5); }
-.motif-carte b { font: 700 15px/1.1 var(--corps, serif); color: var(--or-clair); }
-.motif-prix { font: 800 13px var(--chiffres); color: var(--texte); }
-.motif-a-toi { font: 800 13px var(--chiffres); color: #7FD1A3; }
-.motif-essayer { min-height: 44px; font-size: 14px; }
 
 /* Le Brocanteur */
 .bro-scene { position: relative; height: 210px; border-radius: 16px; overflow: hidden; border: 1.5px solid rgba(230,184,92,.55);
@@ -1039,3 +1023,31 @@ a { text-decoration: none; }
 .cel-ruban { position: absolute; top: -6%; right: -11%; width: 47%; height: auto; transform: rotate(20deg); pointer-events: none; }
 .cel-ruban text { font: 800 16px var(--chiffres); fill: #FFF6E4; letter-spacing: .5px; }
 @media (prefers-reduced-motion: reduce) { .cel-perso, .cel-perso .cel-paupieres, .cel-eclat { animation: none; } }
+
+/* La Boutique de motifs : même pièce que chez Célestine ; en bas, un étal de rouleaux de tissu que l'on fait glisser */
+.mot-plateau { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 17.4%; box-shadow: 0 6px 10px rgba(16,6,4,.55); }
+.mot-etal { position: absolute; inset: 17% 0 0 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+.mot-etal::-webkit-scrollbar { display: none; }
+.mot-etal:focus-visible { outline: 3px solid var(--or-clair); outline-offset: -3px; }
+.mot-rangs { position: relative; width: max-content; height: 100%; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.mot-planches { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.mot-rang { position: relative; display: flex; padding: 0 2cqw; }
+.mot-tissu { all: unset; box-sizing: border-box; cursor: pointer; position: relative; flex: none; width: 29.5cqw; height: 100%; scroll-snap-align: start; scroll-margin-left: 2cqw; -webkit-tap-highlight-color: transparent; }
+.mot-tissu img { position: absolute; left: 50%; bottom: 13%; height: 88%; width: auto; max-width: none; transform: translateX(-50%); transform-origin: 30% 100%; transition: transform .16s; }
+.mot-tissu:hover img, .mot-tissu:active img { transform: translateX(-50%) translateY(-3%) scale(1.04); }
+.mot-tissu:focus-visible { outline: 3px solid var(--or-clair); outline-offset: -4px; border-radius: 10px; }
+.mot-tissu span { position: absolute; z-index: 1; left: 50%; bottom: 2%; transform: translateX(-50%); display: grid; place-items: center; width: max-content; max-width: 25.5cqw; min-height: 24px; padding: 2px 9px 3px; border-radius: 3px;
+  background: radial-gradient(circle at 5px 5px, #7A5230 1.6px, transparent 2px), radial-gradient(circle at calc(100% - 5px) 5px, #B08A58 1.4px, transparent 1.8px), linear-gradient(#FBEBCB, #EBD0A0); border: 1.6px solid #4A2A1A;
+  box-shadow: 0 2px 4px rgba(16,6,4,.5); color: #3A1F12; font: 800 clamp(11px, 3cqw, 14px)/1.08 var(--chiffres); text-align: center; text-wrap: balance; }
+.mot-tissu.a-toi span { padding: 3px 15px; border-radius: 0; background: linear-gradient(#FFE9B0, #F0C978); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%); border: 0; }
+.mot-coche { position: absolute; z-index: 1; right: 12%; top: 38%; width: 22%; height: auto; }
+.mot-souris { left: 2%; aspect-ratio: 420 / 470; height: 38.5cqh; bottom: calc(100% - 3.9cqh); transform-origin: 50% 92%; }
+.mot-bulle { left: calc(2cqw + 28.4cqh); bottom: calc(100% + 10.4cqh); max-width: calc(9.4em + 26px); }
+.vue-motifs .cel-pile { height: 9cqh; bottom: calc(100% - 4.2cqh); }
+.mot-plaque { z-index: 3; top: 14.8%; }
+.mot-fiche { display: flex; align-items: center; gap: 14px; }
+.mot-fiche img { flex: none; width: 128px; height: auto; }
+.mot-fiche h2 { margin: 0; } .mot-fiche .vue-note { margin: 4px 0; }
+.mot-prix { margin: 0; font: 800 20px var(--chiffres); color: var(--or-clair); }
+.mot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 10px; }
+.mot-actions button { width: 100%; min-height: 48px; } .mot-fermer { width: 100%; min-height: 44px; }
