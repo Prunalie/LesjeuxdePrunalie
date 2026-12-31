@@ -4621,7 +4621,23 @@
   // ---------------------------------------------------------------------------
   // Boutique : acheter et ouvrir des enveloppes
   // ---------------------------------------------------------------------------
-  const stickersOf = (envId) => [...state.images.values()].filter((img) => img.envelope === envId);
+  // Objets d'une enveloppe : un index (enveloppe → objets) refait au plus toutes les 2 secondes, ou si le catalogue change
+  // de taille. Avant, chaque appel parcourait les ~1 400 objets, des centaines de fois par écran (boutique lente).
+  let envIndex = { at: 0, images: null, size: -1, map: new Map() };
+  function envIndexMap() {
+    const now = Date.now();
+    if (envIndex.images !== state.images || envIndex.size !== state.images.size || now - envIndex.at > 2000) {
+      const map = new Map();
+      for (const img of state.images.values()) {
+        if (!img.envelope) continue;
+        const l = map.get(img.envelope);
+        if (l) l.push(img); else map.set(img.envelope, [img]);
+      }
+      envIndex = { at: now, images: state.images, size: state.images.size, map };
+    }
+    return envIndex.map;
+  }
+  const stickersOf = (envId) => (envIndexMap().get(envId) || []).slice();
   // Ordre des enveloppes (Atelier et boutique) : champ « order », sinon date de création.
   function sortEnvelopes(list) {
     const key = (e) => (Number.isFinite(e.order) ? e.order : Infinity);
@@ -4689,7 +4705,19 @@
   };
   // Le dimanche, toutes les enveloppes sont à prix réduit (réglable dans Paramétrage).
   const allNormalDay = (day = today()) => setting('sundayAllNormal') && new Date(day + 'T12:00:00').getDay() === 0;
+  // Les enveloppes du jour ne changent pas d'un appel à l'autre : gardées 2 secondes (elles étaient recalculées pour
+  // chaque prix affiché, des centaines de fois à l'ouverture de la boutique).
+  const dailyMemo = new Map(); // clé → { at, val }
   function dailyEnvelopeIds(day = today(), ignoreSunday = false) {
+    const key = `${day}|${ignoreSunday}|${state.envelopes.length}|${state.images.size}|${trialView()}`;
+    const m = dailyMemo.get(key);
+    if (m && Date.now() - m.at < 2000) return m.val;
+    const val = dailyEnvelopeIdsNow(day, ignoreSunday);
+    if (dailyMemo.size > 20) dailyMemo.clear();
+    dailyMemo.set(key, { at: Date.now(), val });
+    return val;
+  }
+  function dailyEnvelopeIdsNow(day, ignoreSunday) {
     const shop = liveEnvelopes().filter((env) => stickersOf(env.id).length);
     const n = setting('dailyEnvCount');
     if (!n || shop.length <= n || (!ignoreSunday && allNormalDay(day))) return new Set(shop.map((e) => e.id));
