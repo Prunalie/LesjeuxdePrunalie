@@ -20,14 +20,12 @@ const Livres2 = (() => {
   const profond = (c, f) => { const t = rgb(c), m = (t[0] + t[1] + t[2]) / 3; return hex(t.map((v) => (m + (v - m) * (1 + f * 0.7)) * (1 - f))); };
   const encreSur = (c) => (lum(c) > 0.3 ? visible(profond(c, 0.72), c, 5) : visible(clair(c, 0.92), c, 2.8));
   const encreOr = (or, c) => (contraste(or, c) >= 3 ? or : encreSur(c));      // le nom prend la couleur 2 si elle se lit bien
-  // Rend c assez visible sur fond : on l'éclaircit ou on la fonce, du côté qui demande le moins de changement.
+  // Rend c assez visible sur fond : une couleur plus claire que le fond est éclaircie, une plus sombre est foncée ;
+  // si ça ne suffit pas, on essaie l'autre sens.
   function visible(c, fond, mini) {
     if (contraste(c, fond) >= mini) return c;
-    for (let f = 0.06; f <= 1; f += 0.06) {
-      const h = clair(c, f), b = profond(c, f * 0.95);
-      const okH = contraste(h, fond) >= mini, okB = contraste(b, fond) >= mini;
-      if (okH || okB) return okH ? h : b;
-    }
+    const sens = lum(c) >= lum(fond) ? [clair, profond] : [profond, clair];
+    for (const vers of sens) for (let f = 0.06; f <= 0.96; f += 0.06) { const t = vers(c, f); if (contraste(t, fond) >= mini) return t; }
     return lum(fond) > 0.35 ? '#24101c' : '#ffffff';
   }
   // « Teinte cuir » : un peu plus profonde et plus soutenue, pour que les pastels ressemblent à de vraies reliures.
@@ -65,7 +63,7 @@ const Livres2 = (() => {
       for (let i = 1; i < n; i++) (m >> (i - 1)) & 1 ? li.push([mots[i]]) : li[li.length - 1].push(mots[i]);
       if (li.length > 4) continue;
       const tx = li.map((x) => x.join(' '));
-      const t = Math.min(maxi, h / (tx.length * 1.04), ...tx.map((x) => (l * 1.14) / largeur(x)));   // 14 % : on resserre un peu les longs mots
+      const t = Math.min(maxi, h / (tx.length * 1.04), ...tx.map((x) => (l * 1.2) / largeur(x)));   // 20 % : on resserre un peu les longs mots
       if (!mieux || t > mieux.t + 0.2) mieux = { t, tx };
     }
     return mieux;
@@ -140,15 +138,20 @@ const Livres2 = (() => {
         + `<path d="M${X} 63C${X + 12} 63 ${X + 17} 70.6 ${X + 36.4} 70.6Q${X + 42} 100 ${X + 36.4} 129.4C${X + 17} 129.4 ${X + 12} 137 ${X} 137C${X - 12} 137 ${X - 17} 129.4 ${X - 36.4} 129.4Q${X - 42} 100 ${X - 36.4} 70.6C${X - 17} 70.6 ${X - 12} 63 ${X} 63Z" fill="none" stroke="${or}" stroke-width="1.6"/>`
         + titre(o.nom, X, 100, 72, 48, et, { maxi: 17 }) + reflet;
     },
-    /* Le médaillon : un grand emblème rayonnant, comme une carte de conte. */
+    /* Le médaillon (design choisi) : un grand emblème rayonnant, et toute la reliure du dos dans la couleur 2. */
     medaillon(o, u) {
-      const or = visible(o.c2, o.c1, 1.8); let rayons = '';
-      for (let k = 0; k < 24; k++) { const a = (k / 24) * 6.2832, r = k % 2 ? 40 : 45; rayons += `M${(X + 34 * Math.cos(a)).toFixed(1)} ${(72 + 34 * Math.sin(a)).toFixed(1)}L${(X + r * Math.cos(a)).toFixed(1)} ${(72 + r * Math.sin(a)).toFixed(1)}`; }
-      const vol = (sx, sy) => `<path transform="translate(${sx > 0 ? 41 : 142} ${sy > 0 ? 18 : 183}) scale(${sx} ${sy})" d="M0 26V8Q0 0 8 0H26M4 20Q5 6 20 4M6 6Q14 6 14 13Q13 18 9 16" fill="none" stroke="${or}" stroke-width="1.8" stroke-linecap="round"/>`;
-      return corps(o.c1, o.c1, u) + `<defs>${metal(or, u)}</defs>` + nerfs(or, [34, 160]) + vol(1, 1) + vol(-1, 1) + `<path d="M41 60V176Q41 183 48 183H135Q142 183 142 176V60" fill="none" stroke="${or}" stroke-width="1.8"/>`
-        + `<path d="${rayons}" stroke="${or}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${X}" cy="72" r="30" fill="url(#${u}m)" stroke="${ENCRE}" stroke-width="2"/><circle cx="${X}" cy="72" r="25.4" fill="none" stroke="${fonce(or, 0.4)}" stroke-width="1.1" opacity=".7"/>`
-        + emb(o.e, X, 73, 1.75, visible(o.c1, or, 2)) + `<path d="M58 124H78M105 124H125" stroke="${or}" stroke-width="1.6"/>` + emb('eclat', X, 124, 0.5, or)
-        + titre(o.nom, X, 151, 88, 42, encreOr(or, o.c1), { sur: o.c1 }) + reflet;
+      const XM = 93;       // milieu du plat, à droite de la reliure
+      const or = visible(o.c2, o.c1, 1.8), dos = visible(o.c2, o.c1, 1.25); let rayons = '';
+      // la reliure : le dos et sa charnière, avec quatre nerfs en relief ton sur ton
+      const reliure = `<path d="M22 9H36V192H22Z" fill="${dos}"/><path d="M27 9V192" stroke="${ENCRE}" stroke-width="1.6"/><path d="M29.4 11V190" stroke="${clair(dos, 0.55)}" opacity=".7"/><path d="M33.4 10.5V190.5" stroke="${fonce(dos, 0.4)}" stroke-width="2" opacity=".55"/><path d="M36 9.5V191.5" stroke="${ENCRE}" stroke-width="1.8"/><path d="M38.2 11V190" stroke="${fonce(o.c1, 0.5)}" stroke-width="2.2" opacity=".35"/>`
+        + `<path d="M22 9H143Q150 9 150 16V185Q150 192 143 192H22" fill="none" stroke="${ENCRE}" stroke-width="2.6"/>`
+        + [30, 72, 122, 164].map((y) => `<path d="M6.2 ${y}H26.2V${y + 6}H6.2Z" fill="${fonce(dos, 0.2)}"/><path d="M6.2 ${y}H26.2" stroke="${clair(dos, 0.6)}" stroke-width="1.4"/><path d="M6.2 ${y + 6.4}H26.2" stroke="${fonce(dos, 0.55)}" stroke-width="1.2"/>`).join('');
+      for (let k = 0; k < 24; k++) { const a = (k / 24) * 6.2832, r = k % 2 ? 40 : 45; rayons += `M${(XM + 34 * Math.cos(a)).toFixed(1)} ${(72 + 34 * Math.sin(a)).toFixed(1)}L${(XM + r * Math.cos(a)).toFixed(1)} ${(72 + r * Math.sin(a)).toFixed(1)}`; }
+      const vol = (sx, sy) => `<path transform="translate(${sx > 0 ? 43 : 143} ${sy > 0 ? 18 : 183}) scale(${sx} ${sy})" d="M0 26V8Q0 0 8 0H26M4 20Q5 6 20 4M6 6Q14 6 14 13Q13 18 9 16" fill="none" stroke="${or}" stroke-width="1.8" stroke-linecap="round"/>`;
+      return corps(o.c1, dos, u) + reliure + `<defs>${metal(dos, u)}</defs>` + vol(1, 1) + vol(-1, 1) + `<path d="M43 60V176Q43 183 50 183H136Q143 183 143 176V60" fill="none" stroke="${or}" stroke-width="1.8"/>`
+        + `<path d="${rayons}" stroke="${or}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${XM}" cy="72" r="30" fill="url(#${u}m)" stroke="${ENCRE}" stroke-width="2"/><circle cx="${XM}" cy="72" r="25.4" fill="none" stroke="${fonce(dos, 0.4)}" stroke-width="1.1" opacity=".7"/>`
+        + emb(o.e, XM, 73, 1.75, visible(o.c1, dos, 2)) + `<path d="M60 124H80M106 124H126" stroke="${or}" stroke-width="1.6"/>` + emb('eclat', XM, 124, 0.5, or)
+        + titre(o.nom, XM, 151, 93, 43, encreOr(or, o.c1), { sur: o.c1 }) + reflet;
     },
     /* Le conte du soir : un petit paysage dans les tons de la couleur 1, la lune et les fenêtres dans la couleur 2. */
     paysage(o, u) {

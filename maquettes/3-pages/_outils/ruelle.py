@@ -88,6 +88,9 @@ def construire(g):
         return (f'<div class="vue-tete"><button class="vue-retour" type="button" {attr}>{libelle}</button>'
                 f'<div class="vue-titre"><span><b>{nom}</b><small>{sous}</small></span></div></div>')
 
+    # (clé, nom, nouveau) puis les 2 couleurs : la couverture et la reliure
+    TEINTES = {'constellation': ('#25407e', '#f0cc78'), 'champignons': ('#b23a48', '#f6dcc0'), 'chambre-de-fee': ('#7fb98e', '#f0a0b8'),
+               'sorciere': ('#6a4798', '#a6dc74'), 'cottage-anglais': ('#e8a0ad', '#fff2dc'), 'conte-oriental': ('#1f7680', '#f2a65a')}
     LIVRES = [('constellation', 'Constellation', True), ('champignons', 'Champignons', False), ('chambre-de-fee', 'Chambre de fée', False),
               ('sorciere', 'Sorcière', False), ('cottage-anglais', 'Cottage anglais', False), ('conte-oriental', 'Conte oriental', True)]
     RUBAN = ('<svg class="cel-ruban" viewBox="0 0 64 34" aria-hidden="true"><path d="M2 4 L56 2 L62 30 L10 31 L14 18Z" fill="#8A2032" transform="translate(1.5 2)" opacity=".55"/>'
@@ -95,7 +98,7 @@ def construire(g):
     def livre(cle, n, neuf):
         action = 'data-ouvrir="vue-livre"' if cle == 'constellation' else f'data-demo="Ouvre le livre « {n} » (même écran que Constellation)."'
         return (f'<button class="cel-livre" type="button" {action} aria-label="Ouvrir le livre {n}{", nouveau" if neuf else ""}">'
-                f'<img src="objets/celestine-livre-{cle}.webp" alt="" width="340" height="400">{RUBAN if neuf else ""}</button>')
+                f'<span data-livre2="{n}" data-c1="{TEINTES[cle][0]}" data-c2="{TEINTES[cle][1]}"></span>{RUBAN if neuf else ""}</button>')
     rayons = ''.join(f'<div class="cel-rayon">{"".join(livre(*l) for l in rang)}</div>' for rang in (LIVRES[:3], LIVRES[3:]))
     lueurs = ''.join(f'<circle class="ru-lueur" style="animation-delay:{-d}s" cx="{x}" cy="{y}" r="{q}" fill="url(#cel-lum)"/>'
                      for x, y, q, d in ((118, 290, 84, 0), (638, 290, 84, 1.3), (170, 276, 30, .5), (242, 322, 24, 2), (572, 260, 30, 1), (530, 304, 26, 2.6)))
@@ -239,6 +242,16 @@ def construire(g):
 </section>"""
     page('p3-village.html', 'Mon village · la ruelle', 'boutique', c)
     h = (ICI / 'p3-village.html').read_text(encoding='utf-8').replace('<body>', '<body class="ecran-unique page-village page-ruelle">')
+    # les livres du jour sont dessinés sur place, à partir de leurs 2 couleurs (une seconde fois quand la police est arrivée)
+    h = h.replace('<script src="app.js"></script>', '''<script src="app.js"></script>
+<script src="livres-2-couleurs.js"></script>
+<script>
+{
+  const livres = () => document.querySelectorAll('[data-livre2]').forEach((e) => { e.innerHTML = Livres2.dessine({ design: 'medaillon', c1: e.dataset.c1, c2: e.dataset.c2, nom: e.dataset.livre2 }); });
+  livres();
+  document.fonts?.load('700 20px Cinzel').then(livres, () => {});
+}
+</script>''')
     (ICI / 'p3-village.html').write_text(h.replace('href="boutique.html"', 'href="p3-village.html"'), encoding='utf-8')
 
     # pièces détachées réutilisables ; Célestine et ses livres sont dans objets/celestine*.webp ; les devantures de face sont dans objets/devanture-*.webp
