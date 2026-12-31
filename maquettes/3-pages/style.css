@@ -1041,8 +1041,8 @@ a { text-decoration: none; }
   box-shadow: 0 2px 4px rgba(16,6,4,.5); color: #3A1F12; font: 800 clamp(11px, 3cqw, 14px)/1.08 var(--chiffres); text-align: center; text-wrap: balance; }
 .mot-tissu.a-toi span { padding: 3px 15px; border-radius: 0; background: linear-gradient(#FFE9B0, #F0C978); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%); border: 0; }
 .mot-coche { position: absolute; z-index: 1; right: 12%; top: 38%; width: 22%; height: auto; }
-.mot-souris { left: 2%; aspect-ratio: 420 / 470; height: 38.5cqh; bottom: calc(100% - 3.9cqh); transform-origin: 50% 92%; }
-.mot-bulle { left: calc(2cqw + 28.4cqh); bottom: calc(100% + 10.4cqh); max-width: calc(9.4em + 26px); }
+.mot-souris { left: 1%; aspect-ratio: 420 / 426; height: 36cqh; bottom: calc(100% - 3.7cqh); transform-origin: 50% 90%; }
+.mot-bulle { left: calc(1cqw + 29.4cqh); bottom: calc(100% + 9.6cqh); max-width: calc(9.4em + 26px); }
 .vue-motifs .cel-pile { height: 9cqh; bottom: calc(100% - 4.2cqh); }
 .mot-plaque { z-index: 3; top: 14.8%; }
 .mot-fiche { display: flex; align-items: center; gap: 14px; }

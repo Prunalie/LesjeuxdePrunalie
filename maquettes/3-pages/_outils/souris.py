@@ -1,19 +1,22 @@
-"""La souris couturière de la Boutique de motifs : grandes oreilles, gros nœud, robe en patchwork rose et orange.
+"""La souris couturière de la Boutique de motifs, dans le même style que Célestine : de trois quarts, élégante et posée.
 
-Elle est dessinée en grand (1000 x 1120) puis réduite. Le bord du comptoir est à y = BORD : la robe et la queue s'arrêtent là,
-les bras et les pattes sont posés dessus. Appelé par motifs_scene.py.
+Foulard noué entre deux oreilles rondes, robe en patchwork vieux rose et terre cuite, mètre ruban au cou ; elle coud,
+l'aiguille à la main. Tracée en grand (mêmes repères que Célestine) puis réduite. Le bord du comptoir
+est à y = BORD : la robe et la queue s'arrêtent là, les bras sont posés dessus. Appelé par motifs_scene.py.
 """
 import math
 import random
 
 from salle import lisse, poly
 
-LM, HM = 420, 470
-ECH = 'scale(.42)'
-BORD = 1030
-ENCRE = '#3B1F1A'
-POIL, POIL_O, POIL_C, CREME = '#CBBBB1', '#9C877E', '#E8DCD3', '#F9EADC'
-ROSE, ROSE_V, ORANGE, ORANGE_V, PECHE = '#F29DB0', '#E8738F', '#F3A054', '#E67A34', '#FFE8D4'
+LM, HM = 420, 426
+ECH = 'translate(-4.8 -289) scale(.4)'
+BORD = 1688
+ENCRE = '#3B1F16'
+POIL, CREME, PEAU = '#B9A496', '#F4E5D3', '#D9A093'
+OMB = '#5E1F28'
+BRIQUE, TERRE, ROSE, OR_ = '#A94F55', '#C9703E', '#D48F98', '#D9B25C'
+INCLINE = 'rotate(-3 590 1300)'
 
 
 def t(d, f, w=6.5, x=''):
@@ -34,33 +37,39 @@ def dans(forme, *taches):
     return f'<clipPath id="so{_n[0]}"><path d="{forme}"/></clipPath><g clip-path="url(#so{_n[0]})">{c}</g>'
 
 
-# ------------------------------------------------------------------ les tissus de la robe
-def fleurette(x, y, q, c, coeur='#FFD978'):
-    return ''.join(f'<circle cx="{x + q * math.cos(k * 1.2566 - .3):.1f}" cy="{y + q * math.sin(k * 1.2566 - .3):.1f}" r="{q * .72:.1f}" fill="{c}"/>' for k in range(5)) + f'<circle cx="{x}" cy="{y}" r="{q * .56:.1f}" fill="{coeur}"/>'
+def rond(cx, cy, rx, ry, a=0, n=28):
+    """Une ellipse penchée, en chemin lisse."""
+    a = math.radians(a)
+    return lisse([(cx + rx * math.cos(k * 2 * math.pi / n) * math.cos(a) - ry * math.sin(k * 2 * math.pi / n) * math.sin(a),
+                   cy + rx * math.cos(k * 2 * math.pi / n) * math.sin(a) + ry * math.sin(k * 2 * math.pi / n) * math.cos(a)) for k in range(n)])
+
+
+# ------------------------------------------------------------------ les tissus de la robe : vieux rose, terre cuite, abricot, crème
+def fleurette(x, y, q, c, coeur='#E8C070'):
+    return ''.join(f'<circle cx="{x + q * math.cos(k * 1.2566 - .3):.1f}" cy="{y + q * math.sin(k * 1.2566 - .3):.1f}" r="{q * .7:.1f}" fill="{c}"/>' for k in range(5)) + f'<circle cx="{x}" cy="{y}" r="{q * .5:.1f}" fill="{coeur}"/>'
 
 
 def tissus():
-    feuille = lambda x, y, a: f'<ellipse cx="{x}" cy="{y}" rx="7" ry="3.2" transform="rotate({a} {x} {y})" fill="#9DB87A"/>'
+    feuille = lambda x, y, a: f'<ellipse cx="{x}" cy="{y}" rx="5.4" ry="2.4" transform="rotate({a} {x} {y})" fill="#8C9468"/>'
     m = lambda n, w, c, a=0: f'<pattern id="{n}" width="{w}" height="{w}" patternUnits="userSpaceOnUse" patternTransform="rotate({a})">{c}</pattern>'
     f = lambda w, c: f'<rect width="{w}" height="{w}" fill="{c}"/>'
-    return (m('t-vichy', 34, f(34, '#FFE6EA') + '<rect width="17" height="34" fill="#EE8AA2" opacity=".6"/><rect width="34" height="17" fill="#EE8AA2" opacity=".6"/>', 4)
-            + m('t-pois', 40, f(40, ORANGE) + ''.join(f'<circle cx="{x}" cy="{y}" r="5.6" fill="#FFF3E0"/>' for x, y in ((10, 10), (30, 30))), 8)
-            + m('t-pois-rose', 34, f(34, ROSE) + ''.join(f'<circle cx="{x}" cy="{y}" r="4.6" fill="#FFF6F0"/>' for x, y in ((8.5, 8.5), (25.5, 25.5))), -10)
-            + m('t-raies', 30, f(30, '#FFF0DA') + f'<rect width="15" height="30" fill="{ORANGE}"/>', -14)
-            + m('t-raies-rose', 26, f(26, '#FFF1EE') + f'<rect width="11" height="26" fill="{ROSE}"/>', 82)
-            + m('t-fleurs', 62, f(62, PECHE) + fleurette(17, 18, 7, '#EE7F98') + fleurette(47, 48, 7, '#F08C44') + feuille(30, 24, 25) + feuille(33, 53, -30) + feuille(56, 12, 60) + '<circle cx="48" cy="18" r="2.6" fill="#EE7F98"/><circle cx="15" cy="47" r="2.6" fill="#F08C44"/>', 6)
-            + m('t-fleurs-rose', 56, f(56, '#EC7F98') + fleurette(14, 15, 6, '#FFF3EC', '#F6B04C') + fleurette(42, 43, 6, '#FFF3EC', '#F6B04C') + '<circle cx="42" cy="14" r="2.6" fill="#FFD9DF"/><circle cx="14" cy="43" r="2.6" fill="#FFD9DF"/>', -8)
-            + m('t-uni-orange', 40, f(40, '#EE8C46') + '<path d="M0 10H40M0 30H40" stroke="#E07A34" stroke-width="1.6" opacity=".5"/>', 20)
-            + m('t-uni-rose', 40, f(40, '#F4AFBE') + '<path d="M10 0V40M30 0V40" stroke="#E790A4" stroke-width="1.6" opacity=".5"/>', -20))
+    return (m('t-vichy', 26, f(26, '#F3DDD6') + '<rect width="13" height="26" fill="#C56E7A" opacity=".5"/><rect width="26" height="13" fill="#C56E7A" opacity=".5"/>', 6)
+            + m('t-pois', 28, f(28, TERRE) + ''.join(f'<circle cx="{x}" cy="{y}" r="3" fill="#F6E2CA"/>' for x, y in ((7, 7), (21, 21))), 12)
+            + m('t-raies', 20, f(20, '#F3E1CB') + '<rect width="8" height="20" fill="#D98A54"/>', -12)
+            + m('t-fleurs', 46, f(46, '#F4E3D0') + fleurette(13, 13, 4.8, '#C9707E') + fleurette(35, 36, 4.8, '#D2834C') + feuille(22, 19, 25) + feuille(25, 40, -30) + feuille(41, 9, 60) + '<circle cx="35" cy="13" r="1.8" fill="#C9707E"/><circle cx="12" cy="35" r="1.8" fill="#D2834C"/>', 8)
+            + m('t-fleurs-rose', 40, f(40, '#C26C78') + fleurette(10, 11, 4, '#F6E2D6') + fleurette(30, 31, 4, '#F6E2D6') + '<circle cx="30" cy="10" r="1.7" fill="#EFC2BE"/><circle cx="10" cy="31" r="1.7" fill="#EFC2BE"/>', -8)
+            + m('t-rose', 30, f(30, ROSE) + '<path d="M0 8H30M0 23H30" stroke="#C47E88" stroke-width="1.2" opacity=".6"/>', 24)
+            + m('t-abricot', 30, f(30, '#E3A06C') + '<path d="M8 0V30M23 0V30" stroke="#D08C56" stroke-width="1.2" opacity=".6"/>', -18)
+            + m('t-foulard', 30, f(30, '#B4583A') + ''.join(f'<circle cx="{x}" cy="{y}" r="3.2" fill="#F6E2CA"/>' for x, y in ((7.5, 7.5), (22.5, 22.5))), 20))
 
 
 def couture(a, b, courbe=0):
-    """Une couture : le creux entre deux morceaux, et ses petits points crème de chaque côté."""
+    """Une couture discrète : le creux entre deux morceaux et une ligne de petits points crème."""
     (x0, y0), (x1, y1) = a, b
     d = math.hypot(x1 - x0, y1 - y0) or 1
     nx, ny = -(y1 - y0) / d, (x1 - x0) / d
     c = lambda e: f'M{x0 + nx * e:.1f} {y0 + ny * e:.1f} Q{(x0 + x1) / 2 + nx * (e + courbe):.1f} {(y0 + y1) / 2 + ny * (e + courbe):.1f} {x1 + nx * e:.1f} {y1 + ny * e:.1f}'
-    return l(c(0), '#8A3A34', 3.4, .75) + ''.join(f'<path d="{c(e)}" fill="none" stroke="#FFF6E6" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" opacity=".92"/>' for e in (-6.5, 6.5))
+    return l(c(0), '#6E2A2C', 3.4, .7) + f'<path d="{c(5.4)}" fill="none" stroke="#FBEBD6" stroke-width="2.2" stroke-dasharray="6.5 6" stroke-linecap="round" opacity=".8"/>'
 
 
 def patchwork(forme, grille, motifs, *ombres):
@@ -76,165 +85,168 @@ def patchwork(forme, grille, motifs, *ombres):
     return dans(forme, *s, *ombres)
 
 
-def maille(gauche, droite, ys, n, r, jeu=6, creux=0):
-    """Une grille un peu irrégulière entre deux bords (fonctions de y)."""
-    g = []
-    for i, y in enumerate(ys):
-        a, b = gauche(y), droite(y)
-        g.append([(a + (b - a) * j / n + (r.uniform(-jeu, jeu) if 0 < j < n else 0), y + creux * math.sin(math.pi * j / n) + (r.uniform(-jeu, jeu) if 0 < i < len(ys) - 1 else 0)) for j in range(n + 1)])
-    return g
+# ------------------------------------------------------------------ la tête
+TETE = ('M378 1052 C364 1086 356 1118 352 1142 C346 1156 338 1166 328 1174 C340 1182 354 1186 368 1186 C362 1196 356 1203 348 1209 C362 1215 376 1216 390 1213 '
+        'C432 1254 492 1284 556 1300 C602 1312 646 1312 682 1296 C730 1274 770 1238 792 1196 C800 1194 810 1190 818 1183 C810 1178 804 1172 801 1164 C806 1156 808 1148 808 1138 C800 1132 794 1122 791 1108 '
+        'C786 1040 752 976 688 944 L540 926 L402 1004Z')
 
 
-# ------------------------------------------------------------------ la souris
-OMB = '#8E2F3E'
-PENCHE = 'rotate(-4 494 660)'
-
-
-def rond(cx, cy, rx, ry, a=0, n=28):
-    """Une ellipse penchée, en chemin lisse."""
-    a = math.radians(a)
-    return lisse([(cx + rx * math.cos(k * 2 * math.pi / n) * math.cos(a) - ry * math.sin(k * 2 * math.pi / n) * math.sin(a),
-                   cy + rx * math.cos(k * 2 * math.pi / n) * math.sin(a) + ry * math.sin(k * 2 * math.pi / n) * math.cos(a)) for k in range(n)])
-
-
-def oreilles():
-    """Deux grandes oreilles bien rondes, plantées dans la tête, roses et duveteuses à l'intérieur."""
-    s = ''
-    for cx, cy, rx, ry, a, sg in ((262, 232, 146, 154, -20, 1), (738, 220, 138, 152, 20, -1)):
-        e = rond(cx, cy, rx, ry, a)
-        ix, iy = cx + 9 * sg, cy + 10
-        i_ = rond(ix, iy, rx * .74, ry * .75, a)
-        s += t(e, 'url(#m-poil)') + dans(e, (rond(cx + 50 * sg, cy + 110, 120, 70, a), '#6E5850', .5, 1), (f'M{cx - rx * sg} {cy + 20} C{cx - rx * sg} {cy - 110} {cx - 50 * sg} {cy - 160} {cx + 40 * sg} {cy - 150} L{cx + 30 * sg} {cy - 128} C{cx - 50 * sg} {cy - 130} {cx - 118 * sg} {cy - 80} {cx - 120 * sg} {cy + 20}Z', '#FFFFFF', .6, 1))
-        s += t(i_, 'url(#m-oreille)', 4.5) + dans(i_, (f'M{ix - 120 * sg} {iy} C{ix - 110 * sg} {iy - 100} {ix - 30 * sg} {iy - 130} {ix + 60 * sg} {iy - 110} L{ix + 40 * sg} {iy - 78} C{ix - 20 * sg} {iy - 92} {ix - 72 * sg} {iy - 60} {ix - 76 * sg} {iy + 10}Z', '#C9606C', .42, 1), (rond(ix + 14 * sg, iy + 20, 46, 60, a), '#FFE9E3', .6, 1))
-        x, y = cx + 74 * sg, cy + 108
-        for a_, b_, q, w in ((-70, -46, -30, 15), (-46, -80, -14, 17), (-14, -92, 4, 17), (14, -74, 18, 15)):
-            s += f'<path d="M{x + (22 - w) * sg:.0f} {y + 22} Q{x + (q - w) * sg:.0f} {y + b_ * .4:.0f} {x + a_ * sg:.0f} {y + b_} Q{x + (q + w) * sg:.0f} {y + b_ * .3:.0f} {x + (22 + w) * sg:.0f} {y + 18}Z" fill="#F6EAE1" stroke="#C99A92" stroke-width="2.4" stroke-linejoin="round"/>'
-        s += dans(e, (rond(cx + 78 * sg, cy + 136, 46, 26, a), POIL, .9, 1)) + t(e, 'none')
+def oreille(cx, cy, rx, ry, a, sg):
+    e = rond(cx, cy, rx, ry, a)
+    ix, iy = cx + 8 * sg, cy + 12
+    i_ = rond(ix, iy, rx * .76, ry * .78, a)
+    s = t(e, 'url(#m-poil)') + dans(e, (f'M{cx - rx * 1.2 * sg} {cy + ry * .1} C{cx - rx * 1.1 * sg} {cy + ry} {cx} {cy + ry * 1.2} {cx + rx * sg} {cy + ry} V{cy + ry * 1.5} H{cx - rx * 1.5 * sg}Z', '#5E4A42', .55, 1),
+                                        (f'M{cx - rx * sg} {cy} C{cx - rx * 1.02 * sg} {cy - ry * .8} {cx - rx * .3 * sg} {cy - ry * 1.05} {cx + rx * .4 * sg} {cy - ry * .95} L{cx + rx * .3 * sg} {cy - ry * .82} C{cx - rx * .3 * sg} {cy - ry * .86} {cx - rx * .84 * sg} {cy - ry * .5} {cx - rx * .86 * sg} {cy}Z', '#F2E6DB', .6, 1))
+    s += t(i_, 'url(#m-oreille)', 4.4) + dans(i_, (f'M{ix - rx * sg} {iy - ry * .1} C{ix - rx * .9 * sg} {iy - ry * .8} {ix - rx * .1 * sg} {iy - ry} {ix + rx * .6 * sg} {iy - ry * .75} L{ix + rx * .4 * sg} {iy - ry * .5} C{ix - rx * .1 * sg} {iy - ry * .64} {ix - rx * .5 * sg} {iy - ry * .36} {ix - rx * .5 * sg} {iy + ry * .2}Z', '#8E4A48', .5, 1),
+                                                    (rond(ix + rx * .16 * sg, iy + ry * .16, rx * .3, ry * .36, a), '#F0C6B8', .7, 1))
     return s
 
 
-TETE = ('M494 290 C584 288 652 334 684 414 C698 450 706 486 706 520 C716 526 726 528 738 528 C732 540 724 548 716 554 C724 560 732 564 742 566 C730 578 716 582 704 582 C700 592 692 602 680 612 '
-        'C634 650 566 668 502 668 C438 668 368 650 324 612 C312 602 304 592 300 582 C288 582 274 578 262 566 C272 564 280 560 288 554 C280 548 272 540 266 528 C278 528 288 526 298 520 C298 486 306 450 320 414 C350 334 404 292 494 290Z')
-
-
 def tete():
-    d = TETE
-    masque = 'M502 470 C482 500 470 540 438 556 C396 574 340 562 262 540 V700 H746 V540 C668 562 610 574 568 556 C536 540 522 500 502 470Z'
-    s = f'<ellipse cx="500" cy="694" rx="150" ry="34" fill="#5A1E2A" opacity=".45" filter="url(#m-fondu)"/>' + t(d, 'url(#m-poil)')
-    s += dans(d, (masque, CREME, 1, 1), (masque, CREME, .8, 0), ('M290 590 C366 652 440 672 508 672 C576 672 644 652 712 590 V700 H286Z', '#B89684', .55, 1), ('M300 430 C340 350 420 300 500 298 C580 300 660 350 700 430 C640 380 570 366 500 366 C430 366 360 380 300 430Z', '#7E6860', .42, 1),
-              ('M270 480 C300 520 300 570 330 610 L280 610Z', '#8E786E', .3, 1), ('M734 480 C704 520 704 570 676 610 L724 610Z', '#8E786E', .4, 1), ('M462 366 C490 356 526 358 546 368 C540 420 524 456 502 468 C480 456 466 420 462 366Z', '#F2E8E0', .6, 1),
-              '<ellipse cx="342" cy="580" rx="47" ry="28" fill="#F78E90" opacity=".66" filter="url(#m-fondu)"/><ellipse cx="662" cy="578" rx="43" ry="27" fill="#F78E90" opacity=".66" filter="url(#m-fondu)"/>')
-    return s + t(d, 'none') + l('M322 584 q-10 8 -22 8 M308 552 q-10 4 -20 2 M684 584 q10 8 22 8 M698 552 q10 4 20 2', '#8A7268', 4, .55)
+    joues = 'M290 1206 C352 1200 398 1174 444 1176 C486 1180 532 1196 574 1180 C602 1168 620 1152 630 1138 C638 1158 648 1170 662 1177 L702 1172 C716 1158 738 1150 764 1152 L850 1160 V1330 H290Z'
+    s = t(TETE, 'url(#m-tete)') + dans(TETE, ('M340 1010 C366 1100 346 1160 320 1190 H440 C408 1140 402 1080 440 1010Z', '#6E584C', .42, 1), (joues, CREME, 1, 0), ('M336 1214 C424 1284 566 1306 700 1270 C762 1246 802 1206 830 1160 V1340 H336Z', '#A67E68', .5, 1),
+                                       ('M360 1062 C440 1030 560 996 650 990 C720 986 770 1010 800 1060 V900 H360Z', '#6E584C', .5, 1), ('M560 1050 C600 1012 644 1020 660 1060 C644 1110 624 1130 600 1120 C576 1106 560 1080 560 1050Z', '#DCCDC0', .55, 1),
+                                       ('M610 1206 C620 1184 720 1176 742 1198 C752 1232 720 1256 676 1258 C634 1256 606 1236 610 1206Z', '#FFF8EC', .75, 1),
+                                       '<ellipse cx="446" cy="1198" rx="42" ry="20" fill="#E08478" opacity=".42" filter="url(#m-fondu)"/><ellipse cx="766" cy="1182" rx="30" ry="18" fill="#E08478" opacity=".42" filter="url(#m-fondu)"/>')
+    s += t(TETE, 'none') + l('M368 1186 q16 -1 27 -8 M352 1142 q12 0 20 -6 M801 1164 q-10 0 -17 -5', '#6E564A', 4, .5)
+    s += l('M606 1010 C608 1024 612 1034 618 1042 M622 1006 C624 1018 626 1028 630 1036 M638 1008 C638 1018 640 1026 642 1032', '#7E685C', 3.6, .55) + l('M622 1276 C638 1284 660 1281 674 1271', '#A87A5C', 5, .7)
+    return s
 
 
-def noeud():
-    """Un serre-tête rose et un vrai nœud de ruban, une coque à pois et une coque vichy."""
-    band = 'M280 420 C370 304 614 292 726 424 L712 452 C612 330 386 342 292 452Z'
-    s = dans(TETE, t(band, 'url(#t-uni-rose)', 5.5) + dans(band, ('M288 440 C384 356 606 346 716 440 V470 H288Z', OMB, .35, 1)) + l('M318 416 C392 324 602 314 690 410', '#FFF6E6', 3, .85, 'stroke-dasharray="9 8"')) + t(TETE, 'none')
-    g = 'M-10 -14 C-44 -62 -112 -92 -146 -72 C-166 -58 -152 -26 -147 0 C-143 28 -160 58 -140 72 C-108 90 -46 56 -10 16Z'
-    d = 'M10 -14 C40 -60 98 -92 130 -76 C150 -64 138 -30 134 -4 C131 24 146 52 128 66 C98 84 42 54 10 16Z'
-    p1, p2 = 'M-14 8 C-28 44 -52 74 -84 98 L-50 98 L-40 126 C-12 96 6 56 10 14Z', 'M-6 12 C2 48 18 76 42 98 L46 66 L74 68 C50 46 30 26 16 6Z'
-    b = t(p1, 'url(#t-vichy)', 6) + t(p2, 'url(#t-pois)', 6) + dans(p1, ('M-30 0 H14 V44 H-34Z', OMB, .55, 1)) + dans(p2, ('M-10 0 H24 V36 H-10Z', OMB, .55, 1))
-    for f_, tis, sg in ((g, 't-pois', 1), (d, 't-vichy', -1)):
-        b += t(f_, f'url(#{tis})', 6.5) + dans(f_, (f'M0 -30 C{-40 * sg} -34 {-84 * sg} -28 {-104 * sg} -10 C{-84 * sg} 4 {-40 * sg} 10 0 26Z', OMB, .55, 1), (f'M0 20 C{-50 * sg} 40 {-110 * sg} 40 {-160 * sg} 20 V100 H0Z', OMB, .3, 1), (f'M{-60 * sg} -56 C{-84 * sg} -72 {-118 * sg} -76 {-138 * sg} -62 C{-126 * sg} -44 {-100 * sg} -40 {-74 * sg} -38Z', '#FFFFFF', .5, 1))
-        b += l(f'M{-16 * sg} -8 C{-46 * sg} -26 {-70 * sg} -32 {-92 * sg} -30 M{-16 * sg} 8 C{-44 * sg} 18 {-66 * sg} 24 {-88 * sg} 24', '#A8434C', 4.4, .55)
-    b += t('M-20 -20 C-10 -28 12 -28 20 -20 C26 -8 26 10 20 21 C10 29 -10 29 -20 21 C-26 10 -26 -8 -20 -20Z', 'url(#t-uni-orange)', 6) + l('M-9 -17 C-12 -4 -12 6 -9 17 M9 -17 C12 -4 12 6 9 17', '#A8481C', 4, .7)
-    return s + f'<g transform="translate(352 312) rotate(-23) scale(.92)">{b}</g>'
+def foulard():
+    """Un foulard de coton à pois, noué sur le dessus de la tête."""
+    b = 'M320 1090 C388 1000 470 936 580 922 C680 914 766 958 830 1064 L822 1094 C756 1006 676 972 584 976 C492 984 424 1024 392 1072 C376 1094 354 1112 322 1124Z'
+    s = dans(TETE, t(b, 'url(#t-foulard)', 6) + dans(b, ('M360 1110 C420 1020 500 984 590 980 C690 976 760 1010 800 1080 L800 1030 C750 976 680 950 590 954 C490 960 410 1010 370 1090Z', OMB, .5, 1), ('M400 1010 C460 956 540 930 620 932 L610 944 C540 944 470 970 420 1020Z', '#F2B48A', .4, 1)))
+    s += dans(TETE, l('M340 1132 C372 1116 392 1100 408 1078 C440 1032 500 1000 586 990 C672 984 744 1016 806 1094', '#5E463A', 9, .32)) + t(TETE, 'none') + l('M470 950 C478 962 482 972 482 986 M700 944 C692 956 688 966 688 980', '#5E2418', 4.4, .6)
+    g = 'M530 936 C506 900 474 868 432 862 C428 884 444 910 474 930 C494 942 514 946 530 944Z'
+    d = 'M546 932 C548 890 570 850 612 834 C626 858 616 892 590 918 C576 932 560 940 546 942Z'
+    s += t(g, 'url(#t-foulard)', 6) + dans(g, ('M534 950 C500 930 470 916 440 900 L440 950Z', OMB, .45, 1)) + l('M522 932 C500 906 478 888 454 880', '#5E2418', 4, .55)
+    s += t(d, 'url(#t-foulard)', 6) + dans(d, ('M546 950 C570 924 596 900 622 850 L640 940Z', OMB, .45, 1)) + l('M552 930 C560 900 576 874 598 858', '#5E2418', 4, .55)
+    return s + t('M516 926 C522 910 552 906 564 918 C572 932 568 950 556 958 C540 964 520 960 514 946 C512 938 513 932 516 926Z', 'url(#t-foulard)', 6) + l('M530 916 C526 930 528 944 534 956 M550 914 C554 928 552 942 546 956', '#5E2418', 4, .6)
 
 
 def visage(ouverts=True):
     s = ''
-    for x, y, a, b, k in ((398, 502, 45, 54, -1), (598, 500, 42, 52, 1)):
-        h = lambda q: x + q * k
-        if ouverts:
-            s += f'<ellipse cx="{x}" cy="{y}" rx="{a + 4}" ry="{b + 4}" fill="{ENCRE}"/><ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="url(#m-oeil)"/>'
-            s += f'<path d="M{x - a * .74:.0f} {y + b * .26:.0f} Q{x} {y + b * 1.2:.0f} {x + a * .74:.0f} {y + b * .26:.0f} Q{x} {y + b * .7:.0f} {x - a * .74:.0f} {y + b * .26:.0f}Z" fill="#C08454" opacity=".8"/>'
-            s += f'<circle cx="{x + 13}" cy="{y - 20}" r="17.5" fill="#fff"/><circle cx="{x - 17}" cy="{y + 20}" r="8.4" fill="#fff" opacity=".95"/><circle cx="{x + 20}" cy="{y + 13}" r="4.6" fill="#fff" opacity=".75"/>'
-            s += l(f'M{h(-a)} {y - 20} C{h(-a + 8)} {y - b - 4} {h(-14)} {y - b - 9} {h(4)} {y - b - 7} C{h(24)} {y - b - 5} {h(a - 2)} {y - b + 14} {h(a + 5)} {y - 14}', ENCRE, 9)
-            s += l(f'M{h(a - 4)} {y - 38} Q{h(a + 12)} {y - 44} {h(a + 19)} {y - 58} M{h(a + 3)} {y - 20} Q{h(a + 18)} {y - 22} {h(a + 28)} {y - 33}', ENCRE, 6.5)
-        else:
-            s += l(f'M{h(-44)} {y + 8} Q{x} {y + 40} {h(44)} {y + 6}', ENCRE, 9.5) + l(f'M{h(38)} {y + 14} Q{h(50)} {y + 18} {h(60)} {y + 14} M{h(24)} {y + 23} Q{h(34)} {y + 34} {h(44)} {y + 36}', ENCRE, 6.5)
-        s += l(f'M{h(-22)} {y - b - 34} Q{h(6)} {y - b - 44} {h(30)} {y - b - 24}', '#8A7268', 8, .8)
-    s += t('M477 571 C480 559 494 558 503 562 C512 558 527 559 530 571 C530 585 514 596 503 600 C492 596 476 585 477 571Z', '#EF7F8B', 5) + '<ellipse cx="493" cy="570" rx="9" ry="4.6" fill="#fff" opacity=".8"/>'
-    s += '<path d="M493 620 V633 Q493 638 498 638 H502.4 V620Z M503.6 620 V638 H508 Q513 638 513 633 V620Z" fill="#FFFFFF" stroke="#3B1F1A" stroke-width="3.6" stroke-linejoin="round"/>'
-    s += l('M503 600 V613 M458 607 C463 627 492 631 503 613 C514 631 543 627 549 606', ENCRE, 6.6)
-    mo = 'M314 574 C268 560 230 558 192 566 M316 592 C270 592 230 602 198 618 M326 610 C288 620 256 638 232 660 M690 574 C736 560 774 558 810 566 M688 592 C734 592 772 602 804 618 M678 610 C716 620 748 638 770 660'
-    return s + l(mo, '#FFF8F0', 5.4, .85) + l(mo, '#7A645A', 2.6)
+    yeux = (('M474 1132 C482 1106 502 1096 528 1099 C552 1102 564 1126 568 1157 C544 1168 506 1165 487 1148Z', 523, 1131, 27, 35, 'M464 1122 C482 1097 508 1088 534 1094 C552 1100 564 1120 569 1150', 'M479 1107 L459 1099 M472 1117 L451 1115 M490 1098 L475 1085', 'M470 1134 C490 1160 544 1164 568 1140', 'M482 1148 L467 1160 M497 1156 L486 1171 M474 1138 L456 1144'),
+            ('M668 1140 C668 1108 685 1092 706 1090 C727 1091 736 1106 733 1128 C730 1147 710 1157 694 1155 C680 1155 670 1151 668 1140Z', 692, 1123, 23, 32, 'M663 1130 C667 1102 687 1086 708 1086 C723 1087 733 1096 738 1108', 'M731 1099 L748 1088 M736 1108 L753 1102 M722 1090 L734 1077', 'M664 1132 C680 1152 716 1150 734 1128', 'M722 1140 L735 1151 M734 1129 L750 1134 M708 1147 L715 1161'))
+    for k, (blanc, x, y, a, b, paup, cils, ferme, cf) in enumerate(yeux):
+        if not ouverts:
+            s += l(ferme, ENCRE, 9) + l(cf, ENCRE, 5.2)
+            continue
+        s += (f'<clipPath id="so-o{k}"><path d="{blanc}"/></clipPath><path d="{blanc}" fill="#FFFBF0"/><g clip-path="url(#so-o{k})"><ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="#4A2A16"/><ellipse cx="{x}" cy="{y + b * .42:.0f}" rx="{a * .76:.0f}" ry="{b * .48:.0f}" fill="#A8692E"/>'
+              f'<ellipse cx="{x}" cy="{y - 2}" rx="{a * .58:.0f}" ry="{b * .62:.0f}" fill="#1E0E0A"/><path d="{paup}" fill="none" stroke="#6E564A" stroke-width="24" opacity=".32"/></g>'
+              f'<circle cx="{x + 7}" cy="{y - 11}" r="{8.5 - k}" fill="#fff"/><circle cx="{x - 9}" cy="{y + 14}" r="3.8" fill="#fff" opacity=".75"/>' + l(paup, ENCRE, 9.5) + l(cils, ENCRE, 5.2))
+        s += l(('M482 1086 C500 1072 526 1068 548 1078', 'M680 1072 C694 1066 714 1066 726 1076')[k], '#8A6E60', 3.4, .6)
+    s += l('M480 1056 C500 1038 530 1036 550 1048', '#6E5446', 8, .95) + l('M676 1046 C692 1032 712 1032 728 1045', '#6E5446', 8, .95)
+    s += t('M650 1183 C653 1171 670 1170 682 1172 C694 1169 703 1175 701 1187 C697 1199 687 1206 677 1206 C664 1205 652 1197 650 1183Z', '#C8707A', 4.4) + '<ellipse cx="672" cy="1180" rx="10" ry="3.6" fill="#fff" opacity=".6"/>'
+    s += l('M677 1206 L674 1224 M604 1219 C620 1241 652 1245 674 1224 C686 1233 702 1232 711 1222', ENCRE, 6.6)
+    s += ''.join(f'<circle cx="{x}" cy="{y}" r="2.8" fill="#8A6A58" opacity=".7"/>' for x, y in ((590, 1194), (604, 1202), (586, 1207), (728, 1192), (738, 1200)))
+    mo = 'M584 1192 C526 1178 462 1178 398 1194 M578 1204 C522 1200 462 1212 408 1238 M582 1214 C538 1222 494 1242 458 1272 M732 1190 C776 1176 828 1170 882 1178 M740 1200 C788 1194 836 1201 880 1219 M734 1210 C774 1214 814 1231 846 1258'
+    return s + l(mo, '#FFF8EC', 4.4, .75) + l(mo, '#6E5446', 2.2, .85)
 
 
+# ------------------------------------------------------------------ la souris
 def souris():
-    r = random.Random(5)
-    lin = lambda a, b, y0, y1: (lambda y: a + (b - a) * (y - y0) / (y1 - y0))
     couche = lambda x, f='m-doux': f'<g filter="url(#{f})"><g transform="{ECH}">{x}</g></g>'
-    fin = lambda x: f'<g transform="translate(494 0) scale(.9 1) translate(-494 0)">{x}</g>'       # un petit corps sous une grosse tête
-    s = [f'<defs>{tissus()}</defs><clipPath id="so-bord"><rect x="-50" y="-50" width="1150" height="{BORD + 50}"/></clipPath>']
+    s = [f'<defs>{tissus()}</defs><clipPath id="so-bord"><rect x="-50" y="600" width="1200" height="{BORD - 600}"/></clipPath>']
 
-    # ---- la queue, qui s'enroule derrière elle, avec un petit nœud
-    q = 'M340 1010 C224 1052 106 1010 88 902 C72 806 130 742 186 772 C230 798 216 858 174 858 C146 858 136 830 152 814'
-    queue = l(q, ENCRE, 33) + l(q, '#E9A29E', 21) + l('M310 1006 C216 1036 114 996 98 900 C86 820 134 764 180 784', '#F8C9C2', 6, .8)
-    for x, y, a in ((268, 1020, 8), (210, 1014, 24), (158, 988, 42), (100, 900, 84), (102, 852, 104), (124, 806, 132)):
-        queue += f'<path d="M-3 -10 Q3 0 -3 10" transform="translate({x} {y}) rotate({a})" fill="none" stroke="#C47C7C" stroke-width="3" opacity=".7"/>'
-    queue += '<g transform="translate(120 954) rotate(58)">' + t('M-4 0 C-24 -30 -56 -34 -58 -12 C-60 0 -60 14 -56 22 C-46 34 -20 24 -4 6Z', 'url(#t-pois)', 5) + t('M4 0 C24 -30 56 -34 58 -12 C60 0 60 14 56 22 C46 34 20 24 4 6Z', 'url(#t-pois)', 5) + t('M-10 -9 Q0 -14 10 -9 Q13 2 10 12 Q0 17 -10 12 Q-13 2 -10 -9Z', ORANGE_V, 5) + '</g>'
+    # ---- la queue, fine et souple
+    q = 'M330 1690 C220 1716 118 1676 104 1580 C94 1500 150 1446 206 1466 C250 1484 246 1540 208 1546 C184 1548 172 1528 182 1512'
+    queue = l(q, ENCRE, 28) + l(q, '#C98E84', 17) + l('M310 1686 C220 1702 130 1668 114 1580 C106 1512 152 1462 200 1474', '#E8BCB0', 5, .7)
+    for x, y, a in ((262, 1700, 4), (206, 1692, 20), (158, 1664, 44), (122, 1622, 66), (106, 1574, 88), (116, 1520, 112), (150, 1478, 142), (232, 1488, 220), (232, 1530, 300)):
+        queue += f'<path d="M-2 -8 Q3 0 -2 8" transform="translate({x} {y}) rotate({a})" fill="none" stroke="#8E5650" stroke-width="2.6" opacity=".6"/>'
 
-    # ---- la robe
-    corsage = 'M404 660 C378 676 364 704 362 744 C360 800 364 846 358 888 L630 888 C624 846 628 800 626 744 C624 704 610 676 584 660Z'
-    jupe = 'M360 880 C334 926 284 976 250 1060 H738 C704 976 654 926 628 880 Q494 906 360 880Z'
-    robe = t(jupe, PECHE) + patchwork(jupe, maille(lin(358, 244, 880, 1050), lin(630, 744, 880, 1050), (880, 964, 1062), 6, r, 5, 14), ('pois', 'vichy', 'uni-orange', 'fleurs', 'pois-rose', 'raies', 'fleurs-rose', 'raies', 'pois-rose', 'uni-orange', 'fleurs', 'vichy'),
-                                     ('M352 880 Q494 908 636 880 L642 922 Q494 950 346 920Z', OMB, .4, 1), ('M660 896 C684 936 712 980 744 1060 L700 1060 C690 1000 660 940 640 900Z', OMB, .4, 1)) + t(jupe, 'none')
-    robe += ''.join(l(d, '#A8434C', 5, .4) for d in ('M414 908 C402 950 384 990 372 1030', 'M474 916 C470 956 464 1000 460 1030', 'M536 916 C540 956 548 1000 552 1030', 'M588 908 C604 950 620 990 632 1030'))
-    robe += t(corsage, PECHE) + patchwork(corsage, maille(lin(358, 352, 640, 900), lin(630, 636, 640, 900), (640, 776, 892), 4, r, 5, 6), ('raies-rose', 'fleurs', 'vichy', 'pois', 'uni-orange', 'pois-rose', 'raies', 'fleurs-rose'),
-                                          ('M350 640 H640 V738 C590 772 400 772 350 738Z', OMB, .5, 1), ('M350 720 C374 770 374 840 364 892 H340Z', OMB, .4, 1), ('M640 710 C610 770 612 836 626 892 H650Z', OMB, .5, 1), ('M440 790 C474 780 516 782 532 798 C524 838 462 846 438 830Z', '#FFFFFF', .22, 1)) + t(corsage, 'none')
-    ruban = 'M354 866 Q494 896 634 866 L638 896 Q494 928 350 896Z'
-    robe += t(ruban, ORANGE_V) + dans(ruban, ('M350 892 Q494 926 640 892 V940 H350Z', '#A8481C', .5, 1)) + l('M366 878 Q494 904 622 878', '#FFC48E', 5, .7)
+    # ---- la robe : corsage ajusté et jupe, en patchwork
+    robe = 'M484 1312 C450 1328 420 1340 396 1352 L438 1480 L450 1604 C440 1640 430 1670 424 1706 H800 C784 1664 750 1640 716 1604 C746 1556 760 1500 749 1420 L734 1340 C716 1328 700 1322 684 1318Z'
+    g = [[(384, 1300), (480, 1300), (580, 1300), (680, 1300), (770, 1300)], [(410, 1420), (498, 1430), (590, 1440), (676, 1430), (764, 1410)], [(430, 1514), (512, 1528), (594, 1534), (670, 1526), (766, 1504)], [(440, 1606), (520, 1626), (596, 1630), (664, 1624), (730, 1602)], [(400, 1716), (500, 1716), (600, 1716), (700, 1716), (820, 1716)]]
+    corps = t(robe, ROSE) + patchwork(robe, g, ('rose', 'fleurs', 'abricot', 'fleurs-rose', 'pois', 'vichy', 'rose', 'raies', 'fleurs', 'fleurs-rose', 'raies', 'pois', 'abricot', 'fleurs', 'rose', 'vichy'),
+                                      ('M440 1524 C530 1586 680 1580 766 1504 L742 1624 H430Z', OMB, .5, 1), ('M420 1640 H800 V1710 H420Z', OMB, .42, 1), ('M392 1350 C450 1400 468 1500 454 1620 H416 L376 1360Z', OMB, .5, 1), ('M508 1432 C566 1424 696 1440 726 1494 C680 1530 566 1530 508 1494Z', '#FFE6D0', .36, 1), ('M700 1330 C752 1400 766 1480 748 1560 L790 1540 V1330Z', OMB, .4, 1)) + t(robe, 'none')
+    corps += l('M512 1656 C506 1674 504 1690 502 1706 M606 1664 L608 1700 M690 1650 C704 1668 712 1686 718 1704', '#5E1F28', 5, .5)
+    cein = 'M438 1588 C522 1644 640 1640 722 1596 L728 1630 C640 1674 510 1676 432 1622Z'
+    corps += t(cein, BRIQUE) + dans(cein, ('M430 1620 C520 1676 650 1672 730 1626 V1690 H430Z', '#4E1420', .5, 1)) + l('M446 1604 C526 1654 640 1652 716 1610', '#DE9A98', 4, .65)
+    # le décolleté : le pelage crème, un liseré de dentelle
+    col = 'M468 1276 L478 1330 L488 1360 L504 1388 L526 1412 L556 1429 L588 1435 L621 1430 L650 1413 L671 1388 L684 1358 L690 1330 L672 1276Z'
+    corps += t(col, CREME, 2) + dans(col, ('M466 1270 H690 V1330 C630 1362 550 1358 488 1318Z', '#8E6654', .55, 1), ('M466 1276 C474 1316 482 1346 500 1370 L520 1350 C508 1326 506 1306 506 1276Z', POIL, .9, 1), ('M650 1360 C666 1370 670 1390 652 1416 L700 1410 V1340Z', '#C89A80', .5, 1))
+    corps += l('M590 1396 l-8 -14 M598 1406 l10 -20 M584 1408 l-7 18', '#C09078', 3, .7)
+    bordure = lisse([(478, 1330), (488, 1360), (504, 1388), (526, 1412), (556, 1429), (588, 1435), (621, 1430), (650, 1413), (671, 1388), (684, 1358), (690, 1330)], False)
+    festons = [(486, 1372), (500, 1396), (519, 1418), (543, 1435), (571, 1445), (600, 1445), (628, 1437), (652, 1421), (672, 1399), (685, 1373)]
+    corps += ''.join(f'<circle cx="{x}" cy="{y}" r="11" fill="#FBF0DE" stroke="{ENCRE}" stroke-width="4"/>' for x, y in festons) + l(bordure, ENCRE, 16) + l(bordure, '#F6E6CE', 8.5)
+    # le ruban au cou et son petit bouton doré
+    corps += l('M490 1322 C536 1348 606 1350 654 1326', ENCRE, 17) + l('M490 1322 C536 1348 606 1350 654 1326', BRIQUE, 9.5) + f'<circle cx="586" cy="1354" r="13" fill="url(#g-laiton)" stroke="{ENCRE}" stroke-width="4.4"/>' + ''.join(f'<circle cx="{586 + a}" cy="{1354 + b}" r="1.9" fill="{ENCRE}"/>' for a in (-3.4, 3.4) for b in (-3.4, 3.4))
+    # le mètre ruban, posé comme une écharpe
+    def metre(p, w=24):
+        d = lisse(p, False)
+        x = l(d, ENCRE, w + 9).replace('round"', 'butt"', 1) + l(d, '#E0B24C', w).replace('round"', 'butt"', 1)
+        for (x0, y0), (x1, y1) in zip(p, p[1:]):
+            n = 4
+            for k in range(n):
+                a, b = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+                u = math.hypot(x1 - x0, y1 - y0); nx, ny = -(y1 - y0) / u, (x1 - x0) / u
+                e = w * (.5 if k == 0 else .22)
+                x += f'<path d="M{a + nx * w * .5:.1f} {b + ny * w * .5:.1f} L{a + nx * (w * .5 - e):.1f} {b + ny * (w * .5 - e):.1f}" stroke="#5A3410" stroke-width="2.6"/>'
+        return x
+    m1 = [(506, 1266), (478, 1314), (456, 1372), (456, 1432), (470, 1486), (474, 1540), (466, 1590)]
+    m2 = [(664, 1272), (692, 1318), (716, 1374), (722, 1430), (716, 1484), (704, 1532), (700, 1574)]
+    metres = metre(m1) + metre(m2)
+    for (x, y), a in ((m1[-1], 10), (m2[-1], 6)):
+        metres += f'<rect x="{x - 15}" y="{y - 4}" width="30" height="13" rx="2" transform="rotate({a} {x} {y})" fill="#D8CFC4" stroke="{ENCRE}" stroke-width="4"/>'
 
-    # ---- le col claudine, sa dentelle et son bouton
-    def col(sg):
-        c = lambda x: 494 + sg * x
-        d = f'M{c(0)} 694 C{c(38)} 666 {c(80)} 654 {c(108)} 664 C{c(132)} 688 {c(128)} 730 {c(96)} 750 C{c(60)} 764 {c(20)} 742 {c(0)} 704Z'
-        fest = [(100, 750), (80, 758), (59, 757), (39, 749), (21, 736), (8, 719), (117, 734), (128, 712), (128, 690)]
-        return ''.join(f'<circle cx="{c(x)}" cy="{y}" r="10.5" fill="#FFFDF6" stroke="{ENCRE}" stroke-width="4.5"/>' for x, y in fest) + t(d, '#FFF8EC', 5.5) + dans(d, (f'M{c(0)} 640 H{c(140)} V696 C{c(100)} 708 {c(40)} 708 {c(0)} 704Z', '#B08A80', .45, 1)) + l(f'M{c(12)} 714 C{c(34)} 738 {c(66)} 749 {c(90)} 739 C{c(112)} 725 {c(118)} 700 {c(110)} 680', ROSE_V, 3.4, .85, 'stroke-dasharray="8 7"')
-    cols = col(-1) + col(1) + f'<circle cx="494" cy="708" r="17" fill="{ORANGE_V}" stroke="{ENCRE}" stroke-width="5.5"/><circle cx="494" cy="708" r="10.5" fill="none" stroke="#FFC08A" stroke-width="2.4"/>' + ''.join(f'<circle cx="{494 + a}" cy="{708 + b}" r="2.5" fill="{ENCRE}"/>' for a in (-4, 4) for b in (-4, 4))
+    # ---- le bras du fond : manche, poignet, main à plat sur l'ouvrage
+    md = 'M698 1324 C742 1336 764 1366 786 1420 C810 1480 842 1546 890 1594 C902 1606 908 1616 906 1626 C880 1636 858 1662 848 1700 L772 1704 C768 1664 748 1640 730 1606 C752 1560 758 1500 744 1412 C736 1382 720 1350 698 1324Z'
+    gd = [[(690, 1306), (780, 1316)], [(738, 1412), (806, 1398)], [(740, 1500), (842, 1470)], [(736, 1590), (884, 1546)], [(760, 1716), (930, 1620)]]
+    bras_d = t('M838 1700 C848 1662 874 1640 908 1636 L934 1650 L886 1704Z', 'url(#m-poil)', 5.5)
+    bras_d += t(md, ROSE) + patchwork(md, gd, ('vichy', 'pois', 'fleurs', 'rose'), ('M700 1330 C752 1390 776 1470 764 1560 L790 1660 L760 1710 H700Z', OMB, .5, 1), ('M744 1340 C786 1390 818 1480 880 1570 L860 1580 C806 1510 770 1420 730 1350Z', '#FFE6D0', .42, 1)) + t(md, 'none')
+    pdg = 'M836 1706 C848 1658 876 1626 912 1614 L920 1636 C890 1646 866 1672 858 1708Z'
+    bras_d += t(pdg, '#F6E6CE', 5.5) + l('M846 1700 C858 1664 880 1638 910 1626', BRIQUE, 2.6, .8, 'stroke-dasharray="6 6"')
+    main_d = ('M878 1690 C882 1666 898 1652 922 1650 C950 1645 978 1652 1000 1667 C1024 1684 1040 1700 1037 1712 C1034 1720 1025 1719 1018 1713 C1020 1727 1008 1731 995 1726 C981 1722 970 1713 959 1702 '
+              'C962 1717 958 1731 945 1731 C925 1731 905 1715 892 1704 C883 1697 877 1695 878 1690Z')
+    bras_d2 = f'<ellipse cx="962" cy="1726" rx="82" ry="11" fill="#1A0A06" opacity=".38" filter="url(#m-fondu)"/>' + t(main_d, 'url(#m-peau)') + l('M957 1703 C949 1691 940 1684 929 1680 M1018 1713 C1011 1697 1000 1684 986 1676 M995 1726 C990 1711 981 1700 969 1692', '#7A3E38', 4.4) + l('M902 1664 C924 1657 948 1657 970 1664', '#F6D2C6', 5, .7)
 
-    # ---- les petites mains roses, posées l'une contre l'autre sur le comptoir
-    mains = '<ellipse cx="494" cy="1086" rx="190" ry="13" fill="#1A0A06" opacity=".45" filter="url(#m-fondu)"/>'
-    for sg in (1, -1):
-        c = lambda x: 494 + sg * x
-        d = f'M{c(120)} 1030 C{c(92)} 1012 {c(62)} 1010 {c(42)} 1020 C{c(24)} 1020 {c(6)} 1030 {c(5)} 1041 C{c(-1)} 1049 {c(2)} 1059 {c(9)} 1062 C{c(8)} 1072 {c(18)} 1080 {c(30)} 1078 C{c(38)} 1088 {c(54)} 1089 {c(64)} 1082 C{c(84)} 1090 {c(108)} 1086 {c(124)} 1076Z'
-        mains += t(d, 'url(#m-peau)', 6) + l(f'M{c(9)} 1062 C{c(20)} 1056 {c(30)} 1055 {c(40)} 1057 M{c(5)} 1041 C{c(18)} 1037 {c(30)} 1037 {c(40)} 1040 M{c(30)} 1078 C{c(38)} 1072 {c(46)} 1070 {c(54)} 1071', '#B0605E', 4.4, .9) + l(f'M{c(56)} 1024 Q{c(76)} 1018 {c(96)} 1028', '#FFEDE8', 6, .85)
+    # ---- l'ouvrage : un carré de patchwork en cours de couture
+    ouv = 'M560 1716 C620 1690 700 1700 770 1688 C830 1680 890 1688 936 1704 C952 1724 938 1748 900 1754 C820 1768 700 1772 616 1762 C566 1756 540 1734 560 1716Z'
+    ouvrage = f'<ellipse cx="750" cy="1756" rx="200" ry="13" fill="#1A0A06" opacity=".4" filter="url(#m-fondu)"/>' + t(ouv, CREME) + patchwork(ouv, [[(530, 1670), (660, 1674), (780, 1668), (960, 1676)], [(530, 1728), (656, 1732), (786, 1726), (960, 1722)], [(530, 1790), (650, 1790), (790, 1790), (960, 1790)]], ('fleurs', 'abricot', 'vichy', 'fleurs-rose', 'raies', 'rose'),
+                                                                                                     ('M540 1744 C640 1770 820 1772 950 1738 V1800 H540Z', OMB, .42, 1), ('M640 1700 C700 1694 760 1696 800 1690 C780 1716 700 1722 640 1716Z', '#FFFFFF', .3, 1)) + t(ouv, 'none')
+    ouvrage += l('M690 1706 C700 1722 698 1740 688 1754 M846 1692 C856 1710 856 1732 846 1752', '#6E2A2C', 4, .4)
 
-    # ---- les manches longues, gonflées à l'épaule, serrées au poignet par un volant de dentelle
-    def cote(sg):
-        c = lambda x: 494 + sg * x
-        man = (f'M{c(110)} 704 C{c(170)} 676 {c(248)} 718 {c(266)} 800 C{c(282)} 872 {c(280)} 954 {c(246)} 1014 C{c(218)} 1056 {c(172)} 1080 {c(122)} 1086 L{c(114)} 1022 '
-               f'C{c(142)} 1012 {c(160)} 986 {c(164)} 950 C{c(168)} 908 {c(158)} 868 {c(144)} 836 C{c(124)} 796 {c(104)} 742 {c(110)} 704Z')
-        g = [[(c(a), b) for a, b in x] for x in (((84, 690), (178, 660), (296, 690)), ((108, 788), (194, 784), (300, 768)), ((140, 874), (212, 878), (306, 872)), ((146, 956), (214, 976), (300, 1006)), ((136, 1004), (176, 1040), (226, 1096)), ((96, 1006), (104, 1050), (112, 1100)))]
-        mo = ('fleurs-rose', 'raies', 'uni-orange', 'vichy', 'fleurs', 'pois', 'raies-rose', 'uni-rose', 'pois', 'fleurs') if sg < 0 else ('pois', 'pois-rose', 'fleurs', 'raies-rose', 'vichy', 'uni-orange', 'raies', 'fleurs-rose', 'pois-rose', 'fleurs')
-        m = f'<ellipse cx="{c(180)}" cy="1080" rx="110" ry="14" fill="#1A0A06" opacity=".4" filter="url(#m-fondu)"/>' + t(man, PECHE)
-        m += patchwork(man, g, mo, (f'M{c(96)} 700 C{c(142)} 740 {c(146)} 836 {c(166)} 900 L{c(176)} 960 L{c(150)} 1010 H{c(100)}Z', OMB, .42, 1), (f'M{c(286)} 860 C{c(290)} 980 {c(240)} 1060 {c(110)} 1092 V1110 H{c(300)}Z', OMB, .42, 1), (f'M{c(180)} 702 C{c(216)} 712 {c(244)} 744 {c(250)} 784 C{c(226)} 764 {c(196)} 744 {c(170)} 736Z', '#FFFFFF', .38, 1),
-                       (f'M{c(200)} 900 C{c(216)} 940 {c(206)} 986 {c(176)} 1018 L{c(200)} 1016 C{c(230)} 980 {c(236)} 940 {c(222)} 896Z', '#FFFFFF', .28, 1)) + t(man, 'none')
-        m += l(f'M{c(168)} 866 C{c(182)} 872 {c(198)} 872 {c(212)} 866 M{c(172)} 892 C{c(188)} 902 {c(208)} 902 {c(224)} 892 M{c(158)} 1010 C{c(160)} 1022 {c(166)} 1034 {c(176)} 1042 M{c(140)} 1022 C{c(140)} 1038 {c(144)} 1052 {c(150)} 1062', '#A8434C', 4.6, .5)
-        m += ''.join(f'<circle cx="{c(x)}" cy="{y}" r="10" fill="#FFFDF6" stroke="{ENCRE}" stroke-width="4.5"/>' for x, y in ((102, 1018), (96, 1034), (95, 1051), (98, 1068), (106, 1084)))
-        poi = f'M{c(102)} 1014 C{c(94)} 1036 {c(96)} 1066 {c(110)} 1090 C{c(118)} 1092 {c(126)} 1090 {c(132)} 1086 C{c(120)} 1064 {c(118)} 1038 {c(126)} 1012 C{c(118)} 1008 {c(108)} 1009 {c(102)} 1014Z'
-        return m + t(poi, ORANGE if sg < 0 else ROSE_V, 5.5)
-
-    s += [couche(f'<g clip-path="url(#so-bord)"><g transform="translate(34 0)">{queue}</g>{fin(robe)}</g>'), couche(fin(mains)), couche(fin(cote(-1) + cote(1))), couche(fin(cols)),
-          couche(f'<g transform="{PENCHE}">{oreilles()}{tete()}{noeud()}</g>'), f'<g transform="{ECH}"><g transform="{PENCHE}">{visage()}</g></g>']
+    # ---- le bras de devant, accoudé, la main qui tient l'aiguille
+    mg = 'M398 1344 C350 1376 304 1444 280 1524 C260 1586 250 1634 262 1676 C276 1724 328 1756 386 1766 L456 1650 C446 1618 452 1588 462 1556 C474 1500 470 1420 442 1374 C430 1356 414 1344 398 1344Z'
+    gg = [[(372, 1330), (430, 1330), (490, 1346)], [(300, 1428), (392, 1432), (490, 1430)], [(248, 1536), (368, 1540), (486, 1530)], [(226, 1640), (350, 1628), (476, 1604)], [(270, 1790), (400, 1730), (470, 1640)]]
+    ppg = 'M376 1770 C392 1722 420 1672 452 1638 L476 1650 C446 1686 422 1728 410 1772Z'
+    bras_g = f'<ellipse cx="380" cy="1764" rx="130" ry="15" fill="#1A0A06" opacity=".45" filter="url(#m-fondu)"/>'
+    poignet = 'M396 1762 L462 1650 C486 1640 508 1640 526 1646 L510 1730 C480 1752 436 1768 396 1762Z'
+    bras_g += t(poignet, 'url(#m-poil)') + dans(poignet, ('M390 1770 C440 1764 490 1744 520 1720 V1780 H390Z', '#5E4A42', .5, 1))
+    bras_g += t(mg, ROSE) + patchwork(mg, gg, ('fleurs-rose', 'fleurs', 'raies', 'pois', 'rose', 'vichy', 'fleurs', 'abricot'), ('M424 1350 C456 1400 466 1500 448 1610 L500 1600 V1340Z', OMB, .5, 1), ('M236 1580 C270 1660 300 1720 400 1780 H236Z', OMB, .5, 1), ('M290 1560 C340 1576 420 1576 462 1600 L470 1550 L320 1520Z', OMB, .3, 1),
+                                                ('M396 1356 C356 1400 312 1480 290 1560 L322 1556 C344 1480 384 1410 424 1376Z', '#FFE6D0', .42, 1)) + t(mg, 'none')
+    bras_g += l('M452 1578 C420 1580 388 1588 358 1602 M446 1598 C424 1604 406 1612 390 1624 M426 1366 C420 1384 412 1398 402 1410', '#5E1F28', 5, .55)
+    bras_g += t(ppg, '#F6E6CE', 5.5) + l('M392 1764 C406 1722 432 1678 462 1648', BRIQUE, 2.6, .8, 'stroke-dasharray="6 6"')
+    # la main, l'aiguille et son fil
+    main_g = ('M494 1730 C486 1696 496 1664 520 1650 C544 1634 576 1624 604 1622 C626 1618 648 1620 653 1630 C656 1640 646 1646 634 1648 C650 1650 654 1662 644 1669 C636 1674 626 1674 618 1673 '
+              'C628 1680 626 1692 614 1696 C606 1699 596 1698 590 1696 C592 1706 584 1714 572 1715 C548 1722 520 1732 504 1738Z')
+    fil = 'M612 1654 C640 1690 664 1650 700 1664 C730 1676 716 1704 742 1712'
+    main = l(fil, '#7A2E2A', 4.6, .5) + l(fil, '#D2604E', 3) + t(main_g, 'url(#m-peau)') + dans(main_g, ('M490 1740 C540 1730 590 1716 620 1690 V1760 H490Z', '#8E4A44', .45, 1)) + l('M634 1648 C618 1648 602 1652 590 1658 M618 1673 C604 1672 592 1676 582 1682 M590 1696 C580 1695 570 1698 562 1704', '#7A3E38', 4.4)
+    main += l('M604 1654 L706 1540', ENCRE, 8) + l('M604 1654 L706 1540', '#E6E2E8', 4.2) + l('M690 1558 L704 1542', '#FFFFFF', 3)
+    main += t('M542 1650 C558 1618 592 1598 624 1599 C640 1601 641 1615 628 1620 C608 1626 590 1638 578 1656 C566 1670 540 1668 542 1650Z', 'url(#m-peau)', 5.5) + l('M560 1640 C574 1622 594 1612 614 1608', '#F6D2C6', 5, .7)
+    # ---- la tête : les oreilles rondes, une perle à l'oreille
+    og, od = oreille(398, 890, 124, 128, -20, 1), oreille(748, 878, 98, 117, 16, -1)
+    tuf = lambda x, y, sg, k=1: ''.join(f'<path d="M{x - 9 * sg * k:.0f} {y} Q{x + (a * .4) * sg * k:.0f} {y + b * .5 * k:.0f} {x + a * sg * k:.0f} {y + b * k:.0f} Q{x + (a * .4 + 12) * sg * k:.0f} {y + b * .4 * k:.0f} {x + 14 * sg * k:.0f} {y + 2}Z" fill="{CREME}" stroke="#B98A7A" stroke-width="2.2" stroke-linejoin="round"/>' for a, b in ((-58, -44), (-40, -72), (-14, -86), (10, -70)))
+    perle = f'<circle cx="304" cy="972" r="15" fill="none" stroke="{ENCRE}" stroke-width="9"/><circle cx="304" cy="972" r="15" fill="none" stroke="#E0B24C" stroke-width="4.4"/><circle cx="301" cy="994" r="9.5" fill="#F8EEDF" stroke="{ENCRE}" stroke-width="3.6"/><circle cx="298" cy="991" r="2.8" fill="#fff"/>'
+    s += [couche(f'<g clip-path="url(#so-bord)">{queue}{corps}{metres}</g>'), couche(bras_d), couche(ouvrage + bras_d2), couche(bras_g + main),
+          couche(f'<g transform="{INCLINE}">{od}{tuf(706, 966, -1, .8)}{og}{tuf(446, 990, 1)}{perle}{tete()}{foulard()}</g>'), f'<g transform="{ECH}"><g transform="{INCLINE}">{visage()}</g></g>']
     return ''.join(s)
 
 
 def paupieres():
     """Les yeux fermés, posés un instant par-dessus : le même visage, découpé autour des yeux."""
-    trous = '<ellipse cx="396" cy="494" rx="60" ry="70"/><ellipse cx="600" cy="492" rx="58" ry="68"/><circle cx="332" cy="460" r="22"/><circle cx="666" cy="458" r="22"/>'
-    return (f'<defs>{tissus()}</defs><mask id="so-m" maskUnits="userSpaceOnUse" x="0" y="0" width="{LM}" height="{HM}"><g transform="{ECH}"><g transform="{PENCHE}" fill="#fff" filter="url(#m-flou)">{trous}</g></g></mask>'
-            f'<g mask="url(#so-m)"><g filter="url(#m-doux)"><g transform="{ECH}"><g transform="{PENCHE}">{tete()}{noeud()}</g></g></g><g transform="{ECH}"><g transform="{PENCHE}">{visage(False)}</g></g></g>')
+    trous = '<ellipse cx="512" cy="1121" rx="78" ry="58"/><ellipse cx="708" cy="1112" rx="60" ry="55"/>'
+    return (f'<defs>{tissus()}</defs><mask id="so-m" maskUnits="userSpaceOnUse" x="0" y="0" width="{LM}" height="{HM}"><g transform="{ECH}"><g transform="{INCLINE}" fill="#fff" filter="url(#m-flou)">{trous}</g></g></mask>'
+            f'<g mask="url(#so-m)"><g filter="url(#m-doux)"><g transform="{ECH}"><g transform="{INCLINE}">{tete()}{foulard()}</g></g></g><g transform="{ECH}"><g transform="{INCLINE}">{visage(False)}</g></g></g>')
 
 
 def degrades(relief, lin):
     """Les dégradés et les matières propres à la souris."""
     return (relief('m-doux', 235, .5, 1.6, .05, '.09', 2.4, .5, graine=7, el=56)
-            + '<filter id="m-fondu" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter><filter id="m-flou"><feGaussianBlur stdDeviation="3"/></filter>'
-            + '<radialGradient id="m-oreille" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FBCFC6"/><stop offset=".55" stop-color="#F3AAA6"/><stop offset="1" stop-color="#D97F84"/></radialGradient>'
-            + '<radialGradient id="m-oeil" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#24110E"/><stop offset=".6" stop-color="#3E1E16"/><stop offset="1" stop-color="#7A4428"/></radialGradient>'
-            + f'<radialGradient id="m-poil" gradientUnits="userSpaceOnUse" cx="480" cy="420" r="620"><stop offset="0" stop-color="#DDD0C7"/><stop offset=".5" stop-color="{POIL}"/><stop offset="1" stop-color="#B09E94"/></radialGradient>'
-            + '<linearGradient id="m-paup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBEB4"/><stop offset=".62" stop-color="#D9CBC1"/><stop offset="1" stop-color="#FBF1E6"/></linearGradient>'
-            + lin('m-peau', ((0, '#FBC9C0'), (1, '#E99C98')), .2, 1))
+            + '<filter id="m-fondu" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter><filter id="m-flou"><feGaussianBlur stdDeviation="3"/></filter>'
+            + '<radialGradient id="m-oreille" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#E9B9AA"/><stop offset=".55" stop-color="#D59A90"/><stop offset="1" stop-color="#A9675F"/></radialGradient>'
+            + '<linearGradient id="m-poil" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#CDBBAD"/><stop offset=".5" stop-color="#B9A496"/><stop offset="1" stop-color="#947E71"/></linearGradient>'
+            + '<radialGradient id="m-tete" cx=".55" cy=".45" r=".7"><stop offset="0" stop-color="#CBB9AB"/><stop offset=".6" stop-color="#B7A294"/><stop offset="1" stop-color="#937C6F"/></radialGradient>'
+            + lin('m-peau', ((0, '#E6B3A6'), (1, '#C07F76')), .3, 1))
