@@ -3414,11 +3414,20 @@
   const normalizePseudo = (name) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 
   // Charge une liste en basculant sur le navigateur si Firebase ne répond pas.
+  // Une lecture en ligne qui échoue (réseau instable sur téléphone, un instant) : on réessaie deux fois avant de passer
+  // sur la copie du navigateur. Avant, un seul échec faisait basculer toute la session sur une vieille copie
+  // (ancien accueil, « vote en maintenance », catalogue et pièces pas à jour).
   async function withFallback(fn) {
     try {
       return await fn(db);
     } catch (e) {
       if (db !== cloudDb) throw e;
+      for (const wait of [1500, 4000]) {
+        crumb(`lecture en ligne ratée (${(e && (e.code || e.message) || 'erreur').toString().slice(0, 60)}) : nouvel essai`);
+        await new Promise((r) => setTimeout(r, wait));
+        try { return await fn(cloudDb); } catch (e2) { e = e2; }
+      }
+      crumb(`en ligne indisponible (${(e && (e.code || e.message) || 'erreur').toString().slice(0, 60)}) : copie du navigateur`);
       console.warn('Firebase indisponible, sauvegarde dans le navigateur', e);
       toast('Sauvegarde en ligne indisponible : tes pièces restent dans ce navigateur.');
       db = localDb;
@@ -3757,6 +3766,12 @@
     const newDay = !!hiddenAt && hiddenDay !== today();
     hiddenAt = null;
     if (!state.profile) return;
+    // Session passée sur la copie du navigateur (en ligne injoignable au démarrage) : en revenant, on retente en ligne.
+    if (cloudDb && db !== cloudDb && navigator.onLine !== false && !busyForReload()) {
+      toast('Reconnexion…');
+      setTimeout(() => location.reload(), 400);
+      return;
+    }
     if ((away >= AWAY_RELOAD_MS || newDay) && !state.isAdmin && !busyForReload()) {
       try { select(null); await saveRoom(); } catch (e) { /* on recharge quand même */ }
       toast('Mise à jour de ta page…');
