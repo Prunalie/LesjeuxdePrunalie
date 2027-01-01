@@ -294,6 +294,16 @@
         return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
       };
       const clean = (v) => JSON.parse(JSON.stringify(v));
+      // Réglages et profil : toujours lus sur le serveur. Une lecture normale rend sans rien dire la copie de l'appareil
+      // quand le serveur ne répond pas (ex. navigateur qui bloque une partie des connexions) : on voyait alors une
+      // très vieille copie (ancien accueil, « vote en maintenance »). La copie ne sert qu'en dernier recours, et c'est noté.
+      const serverFirst = async (ref, what) => {
+        try { return await ref.get({ source: 'server' }); } catch (e) {
+          try { crumb(`${what} : serveur injoignable (${(e && (e.code || e.message) || 'erreur').toString().slice(0, 50)}), copie de l'appareil`); } catch (err) { /* rien */ }
+          if (what === 'réglages') setTimeout(() => { try { toast('Le jeu n\'arrive pas à joindre le serveur depuis ce navigateur : l\'affichage peut être ancien. Essaie avec Chrome.'); } catch (err) { /* rien */ } }, 3000);
+          return ref.get();
+        }
+      };
       const all = async (query) => (await query.get()).docs.map((d) => ({ ...d.data(), id: d.id }));
       // Listes lourdes qui changent peu (catalogue, décor, enveloppes, nouveautés) : on affiche tout de suite
       // la copie gardée sur l'appareil, puis on la remet à jour en arrière-plan (cloudDb.onFresh).
@@ -370,7 +380,7 @@
         putRoom: ({ id, ...room }) => rooms.doc(id).set(clean(room)),
         deleteRoom: (id) => rooms.doc(id).delete(),
         getPlayer: async (id) => {
-          const d = await rooms.doc(id).get();
+          const d = await serverFirst(rooms.doc(id), 'profil');
           return d.exists ? { ...d.data(), id } : null;
         },
         putPlayer: ({ id, ...p }) => rooms.doc(id).set(clean({ ...p, type: 'player' })),
@@ -421,7 +431,7 @@
         },
         listPlayers: () => all(rooms.where('type', '==', 'player')),
         getSettings: async () => {
-          const d = await rooms.doc('settings').get();
+          const d = await serverFirst(rooms.doc('settings'), 'réglages');
           return d.exists ? d.data() : null;
         },
         putSettings: (st) => rooms.doc('settings').set(clean({ ...st, type: 'settings' })),
